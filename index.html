@@ -86,6 +86,7 @@ li.s-done .tx{color:var(--muted);text-decoration:line-through;text-decoration-co
 .sheet.open{display:flex}
 .panel{position:relative;width:100%;max-width:560px;background:var(--bg);border-radius:26px 26px 0 0;padding:30px 22px 30px;max-height:88vh;overflow-y:auto}
 .tape{position:absolute;top:-10px;left:50%;width:84px;height:22px;background:rgba(196,192,236,.7);transform:translateX(-50%) rotate(-2deg)}
+.hx{display:flex;align-items:center;gap:10px}.x{width:34px;height:34px;border-radius:50%;border:0;background:#fff;color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.05)}.x svg{width:18px;height:18px}
 .panel h3{font:700 28px "Amatic SC",cursive;margin-bottom:10px}
 .panel input[type=text]{width:100%;border:none;border-bottom:1.5px solid var(--ink);background:transparent;font-size:17px;padding:6px 0;outline:none}
 .panel input[type=text]:focus{border-bottom-color:var(--acc)}
@@ -407,14 +408,13 @@ function openTask(id){
   const draw=()=>{
     const cur=$('edTx')?$('edTx').value:t.t;
     const gs=[...new Set(tasks.filter(x=>x.a===t.a&&x.g).map(x=>x.g))];
-    $('panel').innerHTML=`<div class="tape"></div><h3>עריכת משימה</h3>
+    $('panel').innerHTML=`<div class="tape"></div><h3 class="hx"><button type="button" class="x" data-x="close" aria-label="סגירה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>עריכת משימה</h3>
       <input type="text" id="edTx" value="${esc(cur)}" autocomplete="off">
       <div class="lbl">סטטוס</div><div class="opts">${STATUS.map(([k,n,c])=>`<button type="button" class="opt ${t.s===k?'on':''}" data-st="${k}"><span class="dot" style="background:${c}"></span>${n}</button>`).join('')}</div>
       <div class="lbl">תחום</div><div class="opts">${areas().map(A=>`<button type="button" class="opt ${t.a===A.id?'on':''}" data-ar="${esc(A.id)}">${nameHTML(A.name)}</button>`).join('')}</div>
       <div class="lbl">קבוצה</div><div class="opts"><button type="button" class="opt ${!t.g?'on':''}" data-gr="">בלי</button>${gs.map(g=>`<button type="button" class="opt ${t.g===g?'on':''}" data-gr="${esc(g)}">${esc(g)}</button>`).join('')}<button type="button" class="opt" data-grnew="1">+ קבוצה חדשה</button></div>
       ${newGE?`<div class="inrow"><input type="text" id="edG" placeholder="שם הקבוצה" autocomplete="off"><button type="button" class="btn main" data-x="gok">הוספה</button></div>`:''}
-      <div class="act"><button class="btn" data-x="arch">${t.arch?'החזרה מהארכיון':'העברה לארכיון'}</button><button class="btn main" data-x="close">סגירה</button></div>
-      <div class="act" style="margin-top:10px"><button class="btn del" data-x="del">מחיקה</button></div>`;
+      <div class="act"><button class="btn" data-x="arch">${t.arch?'החזרה מהארכיון':'העברה לארכיון'}</button><button class="btn del" data-x="del" style="flex:1">מחיקה</button></div>`;
     const P=$('panel');
     P.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{t.s=b.dataset.st;render();safe(store.patchTask(id,{s:t.s}));draw()});
     P.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{if(t.a===b.dataset.ar)return;t.a=b.dataset.ar;delete t.g;render();safe(store.putTask(t));draw()});
