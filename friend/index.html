@@ -196,8 +196,9 @@ const ls={get(k,d){try{const v=localStorage.getItem('friend.'+k);return v==null?
 let tasks=[], storedAreas=null, ready=false, mode='loading';  // mode: loading | db | local | error
 let tab=ls.get('tab','all'), page='main', closed=ls.get('closed',{});
 let db=null, base='';
-const areas=()=>(storedAreas&&storedAreas.length?storedAreas:DEFAULT_AREAS).slice().sort((a,b)=>a.order-b.order);
-const areaOf=id=>areas().find(a=>a.id===id);
+const allAreas=()=>(storedAreas&&storedAreas.length?storedAreas:DEFAULT_AREAS).slice().sort((a,b)=>a.order-b.order);
+const areas=()=>allAreas().filter(a=>!a.arch);   // an archived area lives only on the archive page
+const areaOf=id=>allAreas().find(a=>a.id===id);
 const get=id=>tasks.find(t=>t.id===id);
 
 /* ---------- storage: one JSON file in a private GitHub repo ---------- */
@@ -296,7 +297,7 @@ async function refresh(){
 /* groups stay until deleted by hand: any group a task uses is kept in its area's list */
 function syncGroups(aid){
   const A=(storedAreas||[]).find(x=>x.id===aid);if(!A)return;
-  const used=[...new Set(tasks.filter(t=>t.a===aid&&t.g).sort((a,b)=>a.order-b.order).map(t=>t.g))];
+  const used=[...new Set(tasks.filter(t=>t.a===aid&&t.g&&!t.arch).sort((a,b)=>a.order-b.order).map(t=>t.g))];
   const cur=A.groups||[];if(used.every(g=>cur.includes(g)))return;
   const shown=groupNames(aid);A.groups=[...shown,...used.filter(g=>!shown.includes(g))];queue({k:'area',v:A});
 }
@@ -374,7 +375,7 @@ function render(){
   if(page==='arch'){
     let h=`<button class="back" data-act="home">→ חזרה</button><header><div style="width:66px;margin:0 auto">${ICONS.box}</div><div class="logo">Archive</div></header>${flashEl}`;
     let any=false;
-    for(const A of areas()){
+    for(const A of allAreas()){
       const n=tasks.filter(t=>t.a===A.id&&t.arch).length;if(!n)continue;any=true;
       h+=`<section class="sec"><div class="sec-h" style="cursor:default">${icon(A.icon).replace('<svg','<svg class="ic"')}<span class="nm">${nameHTML(A.name)}</span><span class="ct">${n}</span></div>${listFor(A.id,true)}</section>`;
     }
@@ -434,7 +435,22 @@ function maybeTour(){if(!tourAuto&&mode==='db'&&!ls.get('tourDone',false)&&!edit
 /* ---------- actions ---------- */
 const NEXT={todo:'done',done:'prog',prog:'todo'};
 function cycle(id){const t=get(id);if(!t)return;t.s=NEXT[t.s]||'done';render();safe(store.patchTask(id,{s:t.s}))}
-function setArch(id,v){const t=get(id);if(!t)return;t.arch=v;render();safe(store.patchTask(id,{arch:v}))}
+function setArch(id,v){const t=get(id);if(!t)return;t.arch=v;
+  if(!v){const S=(storedAreas||[]).find(x=>x.id===t.a);if(S&&S.arch){delete S.arch;store.putArea(S)}}   // restoring brings its area back
+  render();safe(store.patchTask(id,{arch:v}));if(!v&&t.g)syncGroups(t.a)}
+/* archiving an area or a group moves all its tasks to the archive; the area or group leaves the page */
+function archiveArea(aid){
+  safe((async()=>{await ensureAreasStored();
+    for(const t of tasks.filter(t=>t.a===aid&&!t.arch)){t.arch=true;store.patchTask(t.id,{arch:true})}
+    const S=storedAreas.find(x=>x.id===aid);if(S){S.arch=true;store.putArea(S)}
+    if(tab===aid){tab='all';ls.set('tab',tab)}render();flash('התחום עבר לארכיון')})());
+}
+function archiveGroup(aid,g){
+  safe((async()=>{await ensureAreasStored();
+    for(const t of tasks.filter(t=>t.a===aid&&t.g===g&&!t.arch)){t.arch=true;store.patchTask(t.id,{arch:true})}
+    const S=storedAreas.find(x=>x.id===aid);if(S){S.groups=groupNames(aid).filter(x=>x!==g);store.putArea(S)}
+    render();flash('הקבוצה עברה לארכיון')})());
+}
 function toNow(t,on){t.now=on;const p={now:on};if(on){t.nowOrder=tasks.reduce((m,x)=>Math.max(m,x.now&&x.nowOrder||0),0)+1;p.nowOrder=t.nowOrder}render();safe(store.patchTask(t.id,p))}
 function nextOrder(){return tasks.reduce((m,t)=>Math.max(m,t.order||0),0)+1}
 
@@ -579,8 +595,9 @@ function openAreaMenu(aid){
   const draw=()=>{const cur=$('mName')?$('mName').value:A.name;
     $('panel').innerHTML=`<div class="tape"></div><input type="text" id="mName" value="${esc(cur)}" autocomplete="off">
       <div class="lbl">אייקון</div><div class="opts">${PICK.map(k=>`<button type="button" class="opt ${ic===k?'on':''}" data-ic="${k}" style="padding:4px 8px" aria-label="${k}">${ICONS[k]}</button>`).join('')}</div>
-      <div class="act"><button class="btn del" data-x="del" style="flex:1">${armed?'למחוק את התחום'+(n?` ואת ${n} המשימות שבו`:'')+'?':'מחיקת התחום'}</button></div>`;
+      <div class="act"><button class="btn" data-x="arch">העברה לארכיון</button><button class="btn del" data-x="del" style="flex:1">${armed?'למחוק את התחום'+(n?` ואת ${n} המשימות שבו`:'')+'?':'מחיקת התחום'}</button></div>`;
     $('panel').querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{ic=b.dataset.ic;draw()});
+    $('panel').querySelector('[data-x=arch]').onclick=()=>{const f=onClose;onClose=null;f&&f();$('sheet').classList.remove('open');archiveArea(aid)};
     $('panel').querySelector('[data-x=del]').onclick=()=>{if(!armed){armed=true;draw();return}
       onClose=null;$('sheet').classList.remove('open');
       deleteArea(aid)};
@@ -593,7 +610,8 @@ function openGroupMenu(aid,g){
   $('panel').innerHTML='';let armed=false;const n=tasks.filter(t=>t.a===aid&&t.g===g).length;
   const draw=()=>{const cur=$('mName')?$('mName').value:g;
     $('panel').innerHTML=`<div class="tape"></div><input type="text" id="mName" value="${esc(cur)}" autocomplete="off">
-      <div class="act"><button class="btn del" data-x="del" style="flex:1">${armed?'למחוק את הקבוצה'+(n?` ואת ${n} המשימות שבה`:'')+'?':'מחיקת הקבוצה'}</button></div>`;
+      <div class="act"><button class="btn" data-x="arch">העברה לארכיון</button><button class="btn del" data-x="del" style="flex:1">${armed?'למחוק את הקבוצה'+(n?` ואת ${n} המשימות שבה`:'')+'?':'מחיקת הקבוצה'}</button></div>`;
+    $('panel').querySelector('[data-x=arch]').onclick=()=>{onClose=null;$('sheet').classList.remove('open');archiveGroup(aid,g)};
     $('panel').querySelector('[data-x=del]').onclick=()=>{if(!armed){armed=true;draw();return}
       onClose=null;$('sheet').classList.remove('open');
       deleteGroup(aid,g)};
