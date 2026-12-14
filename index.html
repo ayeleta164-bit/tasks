@@ -421,7 +421,7 @@ function drawAdd(){
     <div class="lbl">תחום</div><div class="opts">${areas().map(A=>`<button type="button" class="opt ${A.id===draft.a&&!draft.newA?'on':''}" data-da="${esc(A.id)}">${nameHTML(A.name)}</button>`).join('')}<button type="button" class="opt ${draft.newA?'on':''}" data-danew="1">+ תחום חדש</button></div>
     ${draft.newA?`<input type="text" id="newA" placeholder="שם התחום, למשל לימודים" value="${esc(draft.aName||'')}" style="margin-top:12px" autocomplete="off">
       <div class="opts" style="margin-top:8px">${PICK.map(k=>`<button type="button" class="opt ${draft.aIcon===k?'on':''}" data-ic="${k}" style="padding:4px 8px" aria-label="${k}">${ICONS[k]}</button>`).join('')}</div>`:''}
-    <div class="lbl">קבוצה בתוך התחום (לא חובה)</div><div class="opts">
+    <div class="lbl">קבוצה בתוך התחום</div><div class="opts">
       <button type="button" class="opt ${!draft.g&&!draft.newG?'on':''}" data-dg="">בלי</button>
       ${gs.map(g=>`<button type="button" class="opt ${draft.g===g?'on':''}" data-dg="${esc(g)}">${esc(g)}</button>`).join('')}
       <button type="button" class="opt ${draft.newG?'on':''}" data-dnew="1">+ קבוצה חדשה</button></div>
