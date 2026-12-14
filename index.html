@@ -75,6 +75,7 @@ li.s-done .tx[contenteditable]{text-decoration:none;color:var(--ink)}
 li.s-done .tx{color:var(--muted);text-decoration:line-through;text-decoration-color:#555}
 .more{background:none;border:0;width:36px;height:36px;color:var(--muted);font-size:20px;cursor:pointer;flex:none;border-radius:50%}
 .restore{background:none;border:0;font-size:14px;color:var(--acc);cursor:pointer;font-weight:500;flex:none;padding:6px}
+.list>.gblk:last-child>ul>li.task:last-child{border-bottom:0}
 .add{display:flex;gap:10px;align-items:center;padding:11px 6px;color:var(--muted);font-size:15px;cursor:pointer;background:none;border:0;width:100%;text-align:right}
 .add b{font-size:22px;color:var(--acc);font-weight:500;width:24px;text-align:center}
 .arch-link{display:flex;align-items:center;justify-content:center;gap:6px;margin:26px auto 0;font:500 22px Caveat,cursive;color:var(--muted);cursor:pointer;direction:ltr;background:none;border:0}
@@ -335,7 +336,7 @@ function render(){
     const open=tasks.filter(t=>t.a===A.id&&!t.arch&&t.s!=='done').length;
     const isClosed=tab==='all'&&closed[A.id];
     const head=tab==='all'?`<div class="sec-h" data-act="toggle" data-a="${esc(A.id)}">${icon(A.icon).replace('<svg','<svg class="ic"')}<span class="nm">${nameHTML(A.name)}</span><span class="ct">${open}</span>${CHEV}</div>`:'';
-    h+=`<section class="sec ${isClosed?'closed':''}" data-area="${esc(A.id)}">${head}<div class="list">${listFor(A.id,false)}<button class="add" data-act="add" data-a="${esc(A.id)}"><b>+</b>משימה חדשה</button></div></section>`;
+    h+=`<section class="sec ${isClosed?'closed':''}" data-area="${esc(A.id)}">${head}<div class="list">${listFor(A.id,false)}${tasks.some(t=>t.a===A.id&&!t.arch)?'':`<button class="add" data-act="add" data-a="${esc(A.id)}"><b>+</b>משימה חדשה</button>`}</div></section>`;
   }
   const na=tasks.filter(t=>t.arch&&(tab==='all'||t.a===tab)).length;
   h+=`<button class="arch-link" data-act="archive">${ICONS.box} archive (${na})</button>`;
