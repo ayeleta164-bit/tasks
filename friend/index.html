@@ -93,7 +93,8 @@ html,body{overflow-x:hidden}
 .gblk.tmp ul{min-height:40px;border:1.5px dashed var(--line);border-radius:12px;margin:4px 6px 8px}
 .nc-q{font:700 26px "Amatic SC",cursive;margin-bottom:6px;text-align:center}.nc-t{text-align:center;color:var(--muted);font-size:15px;margin-bottom:4px}
 .copy{text-align:center;direction:ltr;color:var(--muted);font:500 13px Fredoka,Arial,sans-serif;opacity:.75;margin:28px 0 0}
-.ib{width:22px;height:22px;border-radius:50%;border:1.3px solid var(--muted);color:var(--muted);font:600 13px Georgia,serif;font-style:italic;display:inline-flex;align-items:center;justify-content:center;background:none;margin-left:10px;cursor:pointer;order:-1}
+.ib{width:22px;height:22px;border-radius:50%;border:1.3px solid var(--muted);color:var(--muted);font:600 13px Georgia,serif;font-style:italic;display:inline-flex;align-items:center;justify-content:center;background:none;cursor:pointer}
+.hd{position:relative}.hd .ib{position:absolute;left:20px;top:50px;width:26px;height:26px;font-size:15px}
 .tz{position:fixed;inset:0;z-index:60;touch-action:none}.hole{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(40,38,70,.45);transition:all .25s ease;pointer-events:none}.tz.nohole{background:rgba(40,38,70,.45)}
 .tc{position:fixed;left:22px;right:22px;max-width:480px;margin:0 auto;background:#fff;border-radius:22px;padding:18px 20px 14px;box-shadow:0 12px 36px rgba(40,38,70,.25);direction:rtl}
 .tc h3{font:700 26px "Amatic SC",cursive;color:var(--ink)}.tc h3 .lat{font:400 22px "Gloria Hallelujah",cursive}.tc p{font-size:15.5px;line-height:1.45;color:var(--ink);margin-top:2px}
@@ -379,7 +380,7 @@ function render(){
   const allClosed=areas().every(A=>closed[A.id]);
   const fold=tab==='all'?`<div class="fold-row"><button class="fold" data-act="foldAll">${allClosed?'פתיחת הכל':'סגירת הכל'}</button></div>`:'';
   const na=tasks.filter(t=>t.arch&&(tab==='all'||t.a===tab)).length;
-  let h=`<header><div class="logo">Tasks</div></header>${tabsHTML()}<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button><button class="ib" data-act="tour" aria-label="סיור">i</button></div><div class="hand">to do</div>${banner}${flashEl}`;
+  let h=`<header class="hd"><div class="logo">Tasks</div><button class="ib" data-act="tour" aria-label="סיור">i</button></header>${tabsHTML()}<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button></div><div class="hand">to do</div>${banner}${flashEl}`;
   if(tab==='all'){const nw=tasks.filter(t=>t.now&&!t.arch).sort((a,b)=>(a.nowOrder||0)-(b.nowOrder||0));
     h+=`<section class="sec nowb" id="nowb"><div class="now-h">now</div><ul class="sortable nowlist">${nw.map(t=>taskLI(t,true)).join('')}</ul>${nw.length?'':'<div class="now-empty" data-act="addNow">גררי לכאן משימות לעכשיו</div>'}</section>`}
   h+=fold;
@@ -395,13 +396,13 @@ function render(){
 
 /* ---------- tour: opens by itself the first time, and again from the i button ---------- */
 const TOUR=[
- {sel:'.tabs',title:'התחומים שלך',text:'כל לשונית היא תחום. ב״הכל״ רואים את כולם ביחד.'},
- {sel:'#root section.sec:not(.nowb) li.task .chkb',title:'סטטוס',text:'לחיצה על הריבוע מעבירה: לביצוע ← בוצע ← בתהליך.'},
- {sel:'#root section.sec:not(.nowb) li.task .tx',title:'עריכה מהירה',text:'לחיצה על משימה כדי לשנות אותה. אנטר פותח משימה חדשה מתחתיה.'},
- {sel:'#root section.sec:not(.nowb)',title:'סידור בגרירה',text:'לחיצה ארוכה וגרירה: על משימה כדי להזיז אותה (גם לקבוצה אחרת), על שם של קבוצה או תחום כדי לשנות את הסדר שלהם.'},
- {sel:'#root section.sec:not(.nowb) li.task .more',sel2:'#root section.sec:not(.nowb) .sec-h .amenu',title:'מחיקה וארכיון',text:'⋯ ליד משימה: עריכה, העברה לארכיון ומחיקה. ⋯ ליד תחום או קבוצה: שינוי שם ומחיקה. בלוח now מחליקים משימה הצידה. טעית? ↶ מחזיר.'},
- {sel:'#nowb',title:'לוח <span class="lat">now</span>',text:'גררי לכאן מה שרלוונטי עכשיו. המשימה נשארת גם ברשימה שלה. החלקה הצידה מורידה מהלוח.'},
- {sel:'#fab',sel2:'#undo',title:'הוספה וחזרה',text:'+ מוסיף משימה, תחום או קבוצה. ↶ מבטל את הפעולה האחרונה. חלון פתוח נסגר ב־X או בגרירה למטה.'}
+ {sel:'.tabs',title:'התחומים שלך',text:'כל לשונית היא תחום. ב״הכל״ רואים הכל.'},
+ {sel:'#root section.sec:not(.nowb) li.task .chkb',title:'סטטוס',text:'לחיצה על הריבוע משנה סטטוס.'},
+ {sel:'#root section.sec:not(.nowb) li.task .tx',title:'עריכה מהירה',text:'לחיצה על משימה לעריכה. אנטר מוסיף משימה.'},
+ {sel:'#root section.sec:not(.nowb)',title:'סידור בגרירה',text:'לחיצה ארוכה וגרירה משנות סדר.'},
+ {sel:'#root section.sec:not(.nowb) li.task .more',sel2:'#root section.sec:not(.nowb) .sec-h .amenu',title:'מחיקה וארכיון',text:'⋯ לעריכה, ארכיון ומחיקה.'},
+ {sel:'#nowb',title:'לוח <span class="lat">now</span>',text:'גררי לכאן את מה שלעכשיו. החלקה הצידה מורידה.'},
+ {sel:'#fab',sel2:'#undo',title:'הוספה וחזרה',text:'+ להוספה, ↶ לביטול.'}
 ];
 const vis=sel=>sel&&[...document.querySelectorAll(sel)].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.height});
 function startTour(){
