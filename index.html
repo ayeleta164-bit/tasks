@@ -30,7 +30,8 @@ html,body{background:var(--bg);color:var(--ink)}
 html{zoom:.9}
 body{font:16px/1.4 Fredoka,"Varela Round",Arial,sans-serif;overflow-x:clip;min-height:100vh}
 button,input{font:inherit;color:inherit}
-.app{max-width:560px;margin:0 auto;padding-bottom:120px;position:relative}
+.app{max-width:560px;margin:0 auto;padding-bottom:120px;position:relative;overflow-x:clip}
+html,body{overscroll-behavior-x:none}
 header{text-align:center;padding:30px 16px 0}
 .logo{font-family:"Gloria Hallelujah",cursive;font-size:46px;line-height:1.1;direction:ltr}
 .tabs{display:flex;gap:2px;padding:16px 10px 4px;overflow-x:auto;scrollbar-width:none}
@@ -309,7 +310,8 @@ function groupsOf(list,aid,arch){
   const named=arch?inList:[...groupNames(aid),...inList.filter(g=>!groupNames(aid).includes(g))];
   const loose=list.filter(t=>!t.g);
   const out=named.map(g=>({g,items:list.filter(t=>t.g===g)}));
-  if(loose.length)out.push({g:named.length?(named.includes('כללי')?'בלי קבוצה':'כללי'):null,loose:true,items:loose});
+  if(loose.length){const L={g:named.length?(named.includes('כללי')?'בלי קבוצה':'כללי'):null,loose:true,items:loose};
+    const A=!arch&&areaOf(aid), at=A&&typeof A.looseAt==='number'?Math.min(A.looseAt,out.length):out.length;out.splice(at,0,L)}
   return out;
 }
 function taskLI(t,inNow){
@@ -324,9 +326,10 @@ function taskLI(t,inNow){
     ${page==='arch'?`<button class="restore" data-act="restore">החזרה</button>`:`<button class="more" data-act="menu" aria-label="אפשרויות">⋯</button>`}
   </li>`;
 }
+const LOOSE='#loose#';
 function listFor(aid,arch){
   const ts=tasks.filter(t=>t.a===aid&&!!t.arch===arch).sort((a,b)=>a.order-b.order);
-  return groupsOf(ts,aid,arch).map(G=>`<div class="gblk${G.loose?' loose':''}"${G.loose?'':` data-gk="${esc(G.g)}"`}>`+(G.g?`<div class="grp"><span>${esc(G.g)}</span>${G.loose||arch?'':`<button class="more gmenu" data-act="groupMenu" data-a="${esc(aid)}" data-g="${esc(G.g)}" aria-label="אפשרויות קבוצה">⋯</button>`}</div>`:'')+
+  return groupsOf(ts,aid,arch).map(G=>`<div class="gblk${G.loose?' loose':''}" data-gk="${G.loose?LOOSE:esc(G.g)}">`+(G.g?`<div class="grp"><span>${esc(G.g)}</span>${G.loose||arch?'':`<button class="more gmenu" data-act="groupMenu" data-a="${esc(aid)}" data-g="${esc(G.g)}" aria-label="אפשרויות קבוצה">⋯</button>`}</div>`:'')+
     `<ul class="sortable" data-a="${esc(aid)}" data-g="${G.loose?'':esc(G.g)}">${G.items.map(t=>taskLI(t)).join('')}</ul>`+
     (!G.items.length&&!arch?`<button class="add" data-act="addIn" data-a="${esc(aid)}" data-g="${esc(G.g)}"><b>+</b>משימה חדשה</button>`:'')+`</div>`).join('');
 }
@@ -662,9 +665,11 @@ document.addEventListener('pointerdown',e=>{
     ev.preventDefault();
     if(board&&!inNow){const r=board.getBoundingClientRect();over=ev.clientY<r.bottom+6&&ev.clientY>r.top-30;board.classList.toggle('drop',over)}
     if(!over){
-      const sibs=[...ul.children].filter(x=>x!==li);
+      let tgt=li.parentNode;
+      if(!inNow){const hit=[...document.querySelectorAll('ul.sortable:not(.nowlist)')].find(u=>{const r=(u.closest('.gblk')||u).getBoundingClientRect();return r.height&&ev.clientY>=r.top&&ev.clientY<r.bottom});if(hit)tgt=hit}
+      const sibs=[...tgt.children].filter(x=>x!==li);
       const after=sibs.find(s=>{const r=s.getBoundingClientRect();return ev.clientY<r.top+r.height/2});
-      if((after||null)!==li.nextElementSibling)flipInsert(ul,li,after||null);
+      if(tgt!==li.parentNode||(after||null)!==li.nextElementSibling)flipInsert(tgt,li,after||null);
     }
     follow(li,ev,false);
   };
@@ -682,10 +687,12 @@ document.addEventListener('pointerdown',e=>{
     const t=get(li.dataset.id);
     if(over){board.classList.remove('drop');if(li.nextElementSibling!==origNext)flipInsert(ul,li,origNext);
       settle(li,()=>{if(!t.now)toNow(t,true)});return}
-    settle(li);
+    const nu=li.parentNode, moved=nu!==ul;
+    settle(li,moved?render:null);
     const K=inNow?'nowOrder':'order', prev=li.previousElementSibling,next=li.nextElementSibling;
     const po=prev?get(prev.dataset.id)[K]||0:null,no=next?get(next.dataset.id)[K]||0:null;
     let o=po==null&&no==null?t[K]:po==null?no-1:no==null?po+1:(po+no)/2;
+    if(moved){const g=nu.dataset.g||null;t[K]=o;t.a=nu.dataset.a;if(g)t.g=g;else delete t.g;safe(store.putTask(t));return}
     if(o!==t[K]){t[K]=o;safe(store.patchTask(t.id,{[K]:o}))}
   };
   document.addEventListener('pointermove',move,{passive:false});
@@ -709,7 +716,7 @@ document.addEventListener('pointerdown',e=>{
     ev.preventDefault();
     const after=peers().find(x=>{const r=x.getBoundingClientRect();
       return horiz?(document.dir==='rtl'||getComputedStyle(box).direction==='rtl'?ev.clientX>r.left+r.width/2:ev.clientX<r.left+r.width/2):ev.clientY<r.top+r.height/2});
-    const ref=after||(horiz?null:grpBlk?(box.querySelector('.gblk.loose')||box.querySelector('.add')):box.querySelector('.arch-link'));
+    const ref=after||(horiz?null:grpBlk?box.querySelector(':scope>.add'):box.querySelector('.arch-link'));
     if(ref!==item.nextElementSibling&&ref!==item)flipInsert(box,item,ref);
     follow(item,ev,horiz);
   };
@@ -722,12 +729,14 @@ document.addEventListener('pointerdown',e=>{
     settle(item,finish);
     function finish(){
     if(grpBlk){
-      const aid=item.querySelector('ul').dataset.a, gs=[...box.children].map(key).filter(Boolean);
+      const aid=item.querySelector('ul').dataset.a, keys=[...box.children].map(key).filter(Boolean);
+      const gs=keys.filter(k=>k!==LOOSE), li0=keys.indexOf(LOOSE), la=li0<0||li0>=gs.length?undefined:li0;
       const ts=tasks.filter(t=>t.a===aid&&!t.arch).sort((a,b)=>a.order-b.order);
-      const slots=ts.map(t=>t.order), seq=[...gs.flatMap(g=>ts.filter(t=>t.g===g)),...ts.filter(t=>!t.g)];
+      const slots=ts.map(t=>t.order), seq=[...keys.flatMap(g=>ts.filter(t=>g===LOOSE?!t.g:t.g===g))];
+      ts.forEach(t=>{if(!seq.includes(t))seq.push(t)});
       seq.forEach((t,i)=>{if(t.order!==slots[i]){t.order=slots[i];safe(store.patchTask(t.id,{order:t.order}))}});
       safe((async()=>{await ensureAreasStored();const A=storedAreas.find(x=>x.id===aid);
-        if(A&&JSON.stringify(A.groups||[])!==JSON.stringify(gs)){A.groups=gs;await store.putArea(A)}render()})());
+        if(A&&(JSON.stringify(A.groups||[])!==JSON.stringify(gs)||A.looseAt!==la)){A.groups=gs;if(la===undefined)delete A.looseAt;else A.looseAt=la;await store.putArea(A)}render()})());
       return;
     }
     const ids=[...box.children].map(key).filter(k=>k&&k!=='all');
