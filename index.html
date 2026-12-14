@@ -311,8 +311,8 @@ function groupsOf(list,aid,arch){
   const named=arch?inList:[...groupNames(aid),...inList.filter(g=>!groupNames(aid).includes(g))];
   const loose=list.filter(t=>!t.g);
   const out=named.map(g=>({g,items:list.filter(t=>t.g===g)}));
-  if(loose.length){const L={g:named.length?(named.includes('כללי')?'בלי קבוצה':'כללי'):null,loose:true,items:loose};
-    const A=!arch&&areaOf(aid), at=A&&typeof A.looseAt==='number'?Math.min(A.looseAt,out.length):out.length;out.splice(at,0,L)}
+  if(loose.length){const A0=areaOf(aid),L={g:named.length?(A0&&A0.looseName||(named.includes('כללי')?'בלי קבוצה':'כללי')):null,loose:true,items:loose};
+    const A=!arch&&A0, at=A&&typeof A.looseAt==='number'?Math.min(A.looseAt,out.length):out.length;out.splice(at,0,L)}
   return out;
 }
 function taskLI(t,inNow){
@@ -330,7 +330,7 @@ function taskLI(t,inNow){
 const LOOSE='#loose#';
 function listFor(aid,arch){
   const ts=tasks.filter(t=>t.a===aid&&!!t.arch===arch).sort((a,b)=>a.order-b.order);
-  return groupsOf(ts,aid,arch).map(G=>`<div class="gblk${G.loose?' loose':''}" data-gk="${G.loose?LOOSE:esc(G.g)}">`+(G.g?`<div class="grp"><span>${esc(G.g)}</span>${G.loose||arch?'':`<button class="more gmenu" data-act="groupMenu" data-a="${esc(aid)}" data-g="${esc(G.g)}" aria-label="אפשרויות קבוצה">⋯</button>`}</div>`:'')+
+  return groupsOf(ts,aid,arch).map(G=>`<div class="gblk${G.loose?' loose':''}" data-gk="${G.loose?LOOSE:esc(G.g)}">`+(G.g?`<div class="grp"><span>${esc(G.g)}</span>${arch?'':G.loose?`<button class="more gmenu" data-act="looseMenu" data-a="${esc(aid)}" aria-label="שינוי שם">⋯</button>`:`<button class="more gmenu" data-act="groupMenu" data-a="${esc(aid)}" data-g="${esc(G.g)}" aria-label="אפשרויות קבוצה">⋯</button>`}</div>`:'')+
     `<ul class="sortable" data-a="${esc(aid)}" data-g="${G.loose?'':esc(G.g)}">${G.items.map(t=>taskLI(t)).join('')}</ul>`+
     (!G.items.length&&!arch?`<button class="add" data-act="addIn" data-a="${esc(aid)}" data-g="${esc(G.g)}"><b>+</b>משימה חדשה</button>`:'')+`</div>`).join('');
 }
@@ -402,6 +402,7 @@ document.addEventListener('click',e=>{
     case 'unnow':{const t=get(id);if(t){t.now=false;render();safe(store.patchTask(id,{now:false}))}break}
     case 'areaMenu':openAreaMenu(el.dataset.a);break;
     case 'groupMenu':openGroupMenu(el.dataset.a,el.dataset.g);break;
+    case 'looseMenu':openLooseMenu(el.dataset.a);break;
     case 'addIn':{const n={id:uid(),t:'',fresh:true,a:el.dataset.a,g:el.dataset.g,s:'todo',arch:false,order:nextOrder(),created:Date.now()};
       tasks.push(n);render();const li=document.querySelector(`li.task[data-id="${n.id}"]`);if(li)startEdit(li);break}
     case 'archive':page='arch';render();window.scrollTo(0,0);break;
@@ -555,6 +556,15 @@ function openGroupMenu(aid,g){
       for(const t of tasks.filter(t=>t.a===aid&&t.g===g)){t.g=v;queue({k:'patch',id:t.id,v:{g:v}})}
       render()})())};
   draw();openSheet();
+}
+
+/* the label of tasks with no group ("כללי") can be renamed; it stays a label, not a group */
+function openLooseMenu(aid){
+  const cur=(document.querySelector(`.gblk.loose ul[data-a="${CSS.escape(aid)}"]`)?.closest('.gblk').querySelector('.grp span')||{}).textContent||'כללי';
+  $('panel').innerHTML=`<div class="tape"></div><input type="text" id="mName" value="${esc(cur)}" autocomplete="off">`;
+  onClose=()=>{const v=($('mName').value||'').trim();if(!v||v===cur)return;
+    safe((async()=>{await ensureAreasStored();const S=storedAreas.find(x=>x.id===aid);if(S){S.looseName=v;await store.putArea(S)}render()})())};
+  openSheet();
 }
 
 /* new area */
