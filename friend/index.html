@@ -91,6 +91,12 @@ html,body{overflow-x:hidden}
 .sheet.center{align-items:center;padding:20px;box-sizing:border-box}.sheet.center .pwrap{max-width:380px}.sheet.center .panel{border-radius:26px}
 .nc-q{font:700 26px "Amatic SC",cursive;margin-bottom:6px;text-align:center}.nc-t{text-align:center;color:var(--muted);font-size:15px;margin-bottom:4px}
 .copy{text-align:center;direction:ltr;color:var(--muted);font:500 13px Fredoka,Arial,sans-serif;opacity:.75;margin:28px 0 0}
+.ib{width:22px;height:22px;border-radius:50%;border:1.3px solid var(--muted);color:var(--muted);font:600 13px Georgia,serif;font-style:italic;display:inline-flex;align-items:center;justify-content:center;background:none;margin-left:10px;cursor:pointer;order:-1}
+.tz{position:fixed;inset:0;z-index:60;touch-action:none}.hole{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(40,38,70,.45);transition:all .25s ease;pointer-events:none}.tz.nohole{background:rgba(40,38,70,.45)}
+.tc{position:fixed;left:22px;right:22px;max-width:480px;margin:0 auto;background:#fff;border-radius:22px;padding:18px 20px 14px;box-shadow:0 12px 36px rgba(40,38,70,.25);direction:rtl}
+.tc h3{font:700 26px "Amatic SC",cursive;color:var(--ink)}.tc h3 .lat{font:400 22px "Gloria Hallelujah",cursive}.tc p{font-size:15.5px;line-height:1.45;color:var(--ink);margin-top:2px}
+.tc .ft{display:flex;align-items:center;justify-content:space-between;margin-top:14px}.tc .dots{display:flex;gap:6px}.tc .dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.tc .dots i.on{background:var(--acc)}
+.tc .nx{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:9px 20px;font:500 15px Fredoka,Arial,sans-serif;cursor:pointer}.tc .sk{background:none;border:0;color:var(--muted);font:500 14px Fredoka,Arial,sans-serif;margin-left:12px;cursor:pointer}
 .arch-row{display:flex;justify-content:flex-end;margin:-2px 16px -14px}.arch-mini{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--muted);font:500 16px Caveat,cursive;direction:ltr;cursor:pointer;padding:2px}.arch-mini svg{width:20px;height:20px}
 .arch-link{display:flex;align-items:center;justify-content:center;gap:6px;margin:26px auto 0;font:500 22px Caveat,cursive;color:var(--muted);cursor:pointer;direction:ltr;background:none;border:0}
 .arch-link svg{width:30px;height:30px}
@@ -366,7 +372,7 @@ function render(){
   const allClosed=areas().every(A=>closed[A.id]);
   const fold=tab==='all'?`<div class="fold-row"><button class="fold" data-act="foldAll">${allClosed?'פתיחת הכל':'סגירת הכל'}</button></div>`:'';
   const na=tasks.filter(t=>t.arch&&(tab==='all'||t.a===tab)).length;
-  let h=`<header><div class="logo">Tasks</div></header>${tabsHTML()}<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button></div><div class="hand">to do</div>${banner}${flashEl}`;
+  let h=`<header><div class="logo">Tasks</div></header>${tabsHTML()}<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button><button class="ib" data-act="tour" aria-label="סיור">i</button></div><div class="hand">to do</div>${banner}${flashEl}`;
   if(tab==='all'){const nw=tasks.filter(t=>t.now&&!t.arch).sort((a,b)=>(a.nowOrder||0)-(b.nowOrder||0));
     h+=`<section class="sec nowb" id="nowb"><div class="now-h">now</div><ul class="sortable nowlist">${nw.map(t=>taskLI(t,true)).join('')}</ul>${nw.length?'':'<div class="now-empty">גררי לכאן משימות לעכשיו</div>'}</section>`}
   h+=fold;
@@ -377,8 +383,41 @@ function render(){
     const head=tab==='all'?`<div class="sec-h" data-act="toggle" data-a="${esc(A.id)}">${icon(A.icon).replace('<svg','<svg class="ic"')}<span class="nm">${nameHTML(A.name)}</span><button class="more amenu" data-act="areaMenu" data-a="${esc(A.id)}" aria-label="אפשרויות תחום">⋯</button><span class="ct">${open}</span>${CHEV}</div>`:'';
     h+=`<section class="sec ${isClosed?'closed':''}" data-area="${esc(A.id)}">${head}<div class="list">${listFor(A.id,false)}${tasks.some(t=>t.a===A.id&&!t.arch)?'':`<button class="add" data-act="add" data-a="${esc(A.id)}"><b>+</b>משימה חדשה</button>`}</div></section>`;
   }
-  root.innerHTML=h;
+  root.innerHTML=h;maybeTour();
 }
+
+/* ---------- tour: opens by itself the first time, and again from the i button ---------- */
+const TOUR=[
+ {sel:'.tabs',title:'התחומים שלך',text:'כל לשונית היא תחום. ב״הכל״ רואים את כולם ביחד.'},
+ {sel:'#root section.sec:not(.nowb) li.task .chkb',title:'סטטוס',text:'לחיצה על הריבוע מעבירה: לביצוע ← בתהליך ← בוצע.'},
+ {sel:'#root section.sec:not(.nowb) li.task .tx',title:'עריכה מהירה',text:'לחיצה על משימה כדי לשנות אותה. אנטר פותח משימה חדשה מתחתיה.'},
+ {sel:'#root section.sec:not(.nowb)',title:'סידור בגרירה',text:'לחיצה ארוכה וגרירה: על משימה כדי להזיז אותה (גם לקבוצה אחרת), על שם של קבוצה או תחום כדי לשנות את הסדר שלהם.'},
+ {sel:'#root section.sec:not(.nowb) li.task .more',sel2:'#root section.sec:not(.nowb) .sec-h .amenu',title:'מחיקה וארכיון',text:'⋯ ליד משימה: עריכה, העברה לארכיון ומחיקה. ⋯ ליד תחום או קבוצה: שינוי שם ומחיקה. בלוח now מחליקים משימה הצידה. טעית? ↶ מחזיר.'},
+ {sel:'#nowb',title:'לוח <span class="lat">now</span>',text:'גררי לכאן מה שרלוונטי עכשיו. המשימה נשארת גם ברשימה שלה. החלקה הצידה מורידה מהלוח.'},
+ {sel:'#fab',sel2:'#undo',title:'הוספה וחזרה',text:'+ מוסיף משימה, תחום או קבוצה. ↶ מבטל את הפעולה האחרונה. חלון פתוח נסגר ב־X או בגרירה למטה.'}
+];
+const vis=sel=>sel&&[...document.querySelectorAll(sel)].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.height});
+function startTour(){
+  if(tab!=='all'||page!=='main'){tab='all';page='main';ls.set('tab',tab);render()}
+  let i=0;const z=document.createElement('div');z.className='tz';document.body.append(z);
+  const end=()=>{z.remove();ls.set('tourDone',true)};
+  const show=()=>{const s=TOUR[i],n=TOUR.length,el=vis(s.sel);
+    if(el)el.scrollIntoView({block:'center'});
+    const Z=parseFloat(getComputedStyle(document.documentElement).zoom)||1,H=innerHeight/Z;
+    let r=null;
+    if(el){r=el.getBoundingClientRect();const e2=vis(s.sel2);if(e2){const q=e2.getBoundingClientRect();r={left:Math.min(r.left,q.left),top:Math.min(r.top,q.top),right:Math.max(r.right,q.right),bottom:Math.max(r.bottom,q.bottom)}}
+      r={left:r.left/Z,top:r.top/Z,right:r.right/Z,bottom:r.bottom/Z}}
+    const pad=6,pos=!r?`top:50%;transform:translateY(-50%)`:r.top>H/2?`bottom:${Math.max(12,H-r.top+20)}px`:`top:${Math.min(H-220,r.bottom+20)}px`;
+    z.classList.toggle('nohole',!r);
+    z.innerHTML=(r?`<div class="hole" style="left:${r.left-pad}px;top:${r.top-pad}px;width:${r.right-r.left+pad*2}px;height:${r.bottom-r.top+pad*2}px"></div>`:'')+
+      `<div class="tc" style="${pos}"><h3>${s.title}</h3><p>${s.text}</p><div class="ft"><div class="dots">${TOUR.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+      <div>${i<n-1?'<button class="sk">דילוג</button>':''}<button class="nx">${i<n-1?'הבא':'יאללה, מתחילות'}</button></div></div></div>`;
+    z.querySelector('.nx').onclick=()=>{if(++i<n)show();else end()};
+    const sk=z.querySelector('.sk');if(sk)sk.onclick=end};
+  show();
+}
+let tourAuto=false;
+function maybeTour(){if(!tourAuto&&mode==='db'&&!ls.get('tourDone',false)&&!editing){tourAuto=true;setTimeout(startTour,500)}}
 
 /* ---------- actions ---------- */
 const NEXT={todo:'prog',prog:'done',done:'todo'};
@@ -404,6 +443,7 @@ document.addEventListener('click',e=>{
     case 'addIn':{const n={id:uid(),t:'',fresh:true,a:el.dataset.a,g:el.dataset.g,s:'todo',arch:false,order:nextOrder(),created:Date.now()};
       tasks.push(n);render();const li=document.querySelector(`li.task[data-id="${n.id}"]`);if(li)startEdit(li);break}
     case 'archive':page='arch';render();window.scrollTo(0,0);break;
+    case 'tour':startTour();break;
     case 'home':page='main';render();break;
     case 'newArea':openAddArea();break;
     case 'connect':{const v=($('tok').value||'').trim();if(!v)return;token=v;ls.set('ghToken',v);mode='loading';render();boot();break}
