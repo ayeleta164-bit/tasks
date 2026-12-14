@@ -739,7 +739,8 @@ function looseSlots(){
 const RA_W=112, TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10.3 11v5.5M13.7 11v5.5"/></svg>';
 function raOf(el){let a=el.querySelector(':scope>.ra');if(!a){a=document.createElement('div');a.className='ra';
   const aid=el.dataset.a;   // an area header carries its area; a task row does not
-  a.innerHTML=el.dataset.ra!=null?`<button class="ra-b ra-r" data-act="restoreBlk" data-a="${esc(el.dataset.ra)}"${el.dataset.rg!=null?` data-g="${esc(el.dataset.rg)}"`:''}>החזרה</button>`
+  a.innerHTML=page==='arch'&&el.matches('li.task')?`<button class="ra-b ra-r" data-act="restore">החזרה</button>`
+    :el.dataset.ra!=null?`<button class="ra-b ra-r" data-act="restoreBlk" data-a="${esc(el.dataset.ra)}"${el.dataset.rg!=null?` data-g="${esc(el.dataset.rg)}"`:''}>החזרה</button>`
     :el.dataset.gg!=null?`<button class="ra-b" data-act="delGroup" data-a="${esc(el.dataset.ga)}" data-g="${esc(el.dataset.gg)}" aria-label="מחיקת הקבוצה">${TRASH}</button><button class="ra-b ra-m" data-act="groupMenu" data-a="${esc(el.dataset.ga)}" data-g="${esc(el.dataset.gg)}" aria-label="אפשרויות קבוצה">⋯</button>`
     :aid?`<button class="ra-b" data-act="delArea" data-a="${esc(aid)}" aria-label="מחיקת התחום">${TRASH}</button><button class="ra-b ra-m" data-act="areaMenu" data-a="${esc(aid)}" aria-label="אפשרויות תחום">⋯</button>`
     :`<button class="ra-b" data-act="delTask" aria-label="מחיקה">${TRASH}</button><button class="ra-b ra-m" data-act="menu" aria-label="אפשרויות">⋯</button>`;
@@ -767,7 +768,8 @@ function restoreBlock(aid,g){
 }
 document.addEventListener('pointerdown',e=>{
   if(page!=='arch'||e.target.closest('.ra'))return;
-  const el=e.target.closest('[data-ra]');if(!el)return;
+  if(e.target.closest('.restore,.chkb'))return;
+  const el=e.target.closest('[data-ra],li.task');if(!el)return;
   const sx=e.clientX,sy=e.clientY;let reveal=null,raW0=0;
   const move=ev=>{
     if(reveal){ev.preventDefault();reveal.style.width=Math.max(0,Math.min(RA_W+30,raW0+ev.clientX-sx))+'px';return}
