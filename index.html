@@ -78,6 +78,8 @@ li.s-done .tx{color:var(--muted);text-decoration:line-through;text-decoration-co
 .connect input:focus{border-color:var(--s-prog)}
 .go{margin-top:12px;background:var(--acc);color:#fff;border:0;border-radius:14px;padding:11px 30px;font:500 16px Fredoka,sans-serif;cursor:pointer}
 .cn-l{display:block;margin-top:14px;color:var(--acc);font-size:14px}.cn-e{margin-top:10px;color:#b46a8a;font-size:13px}
+.undo{position:fixed;left:calc(max(22px,calc(50% - 258px)) + 72px);bottom:34px;width:48px;height:48px;border-radius:50%;background:#fff;border:1.5px solid var(--s-todo);color:var(--acc);cursor:pointer;z-index:5;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(125,121,198,.18);padding:0}
+.undo svg{width:24px;height:24px}.undo:disabled{opacity:.35;cursor:default}
 .note{margin:12px 14px;padding:12px 14px;border-radius:16px;background:#fff;color:var(--muted);font-size:14px;text-align:center}
 .fab{position:fixed;left:max(22px,calc(50% - 258px));bottom:28px;width:60px;height:60px;border-radius:50%;background:var(--acc);color:#fff;border:none;font-size:34px;line-height:1;box-shadow:0 6px 16px rgba(125,121,198,.35);cursor:pointer;z-index:5}
 .sheet{position:fixed;inset:0;background:rgba(44,44,58,.25);display:none;align-items:flex-end;justify-content:center;z-index:9}
@@ -97,6 +99,7 @@ li.s-done .tx{color:var(--muted);text-decoration:line-through;text-decoration-co
 .act{display:flex;gap:10px;margin-top:22px}
 .btn{flex:1;padding:13px;border-radius:14px;border:1.5px solid var(--acc);background:transparent;color:var(--acc);font-size:16px;font-weight:500;cursor:pointer}
 .btn.main{background:var(--acc);color:#fff}
+.inrow{display:flex;gap:8px;margin-top:12px}.inrow input{flex:1;min-width:0}.inrow .btn{flex:0 0 auto;padding:10px 18px}
 .btn.del{border-color:#d9a3a3;color:#b65f5f;flex:0 0 auto;padding:13px 16px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -107,6 +110,7 @@ li.s-done .tx{color:var(--muted);text-decoration:line-through;text-decoration-co
   <div id="root"><header><div class="logo">Tasks</div></header><div class="note">טוען…</div></div>
 </div>
 <button class="fab" id="fab" aria-label="משימה חדשה">+</button>
+<button class="undo" id="undo" aria-label="ביטול הפעולה האחרונה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
 <div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
 
 <script>
@@ -181,15 +185,49 @@ function applyOp(d,op){
   if(op.k==='put'){if(i>=0)d.tasks[i]=op.v;else d.tasks.push(op.v)}
   else if(op.k==='patch'){if(i>=0)Object.assign(d.tasks[i],op.v)}
   else if(op.k==='del'){if(i>=0)d.tasks.splice(i,1)}
+  else if(op.k==='adel'){d.areas=d.areas.filter(a=>a.id!==op.id)}
   else if(op.k==='area'){const j=d.areas.findIndex(a=>a.id===op.v.id);if(j>=0)d.areas[j]=op.v;else d.areas.push(op.v)}
 }
 function adopt(d){
   tasks=JSON.parse(JSON.stringify(d.tasks)).filter(t=>typeof t.t==='string');
   storedAreas=JSON.parse(JSON.stringify(d.areas));
-  for(const op of pending)applyOp({tasks,areas:storedAreas},JSON.parse(JSON.stringify(op)));
+  const st={tasks,areas:storedAreas};for(const op of pending)applyOp(st,JSON.parse(JSON.stringify(op)));storedAreas=st.areas;
+  resetShadow();
   ls.set('cache',{tasks,areas:storedAreas});
 }
-function queue(op){pending.push(JSON.parse(JSON.stringify(op)));ls.set('pending',pending);ls.set('cache',{tasks,areas:storedAreas});
+/* undo history: every change records what it replaced; kept per device, across visits */
+let hist=ls.get('hist',[]), replaying=false, inAction=false, shT=new Map(), shA=new Map();
+const cl=o=>o==null?null:JSON.parse(JSON.stringify(o));
+function resetShadow(){shT=new Map(tasks.map(t=>[t.id,cl(t)]));shA=new Map((storedAreas||[]).map(a=>[a.id,cl(a)]))}
+function record(op){
+  const isA=op.k==='area'||op.k==='adel', id=isA?(op.id||op.v.id):op.id;
+  if(!replaying){
+    let e=hist[hist.length-1];
+    if(!inAction){e=[];hist.push(e);if(hist.length>500)hist.shift();inAction=true;setTimeout(()=>inAction=false,0)}
+    if(!e.some(r=>r.a===isA&&r.id===id))e.push({a:isA,id,prev:cl((isA?shA:shT).get(id))});
+    ls.set('hist',hist);
+  }
+  const cur=isA?(storedAreas||[]).find(a=>a.id===id):get(id);
+  if(cur)(isA?shA:shT).set(id,cl(cur));else (isA?shA:shT).delete(id);
+  updUndo();
+}
+function updUndo(){const u=$('undo');if(u){u.disabled=!hist.length;u.hidden=mode==='loading'||mode==='error'||mode==='auth'}}
+function undo(){
+  const e=hist.pop();ls.set('hist',hist);if(!e){updUndo();return}
+  replaying=true;
+  for(const r of e.slice().reverse()){
+    if(r.a){storedAreas=storedAreas||[];const i=storedAreas.findIndex(a=>a.id===r.id);
+      if(r.prev){if(i>=0)storedAreas[i]=cl(r.prev);else storedAreas.push(cl(r.prev));queue({k:'area',v:r.prev})}
+      else{if(i>=0)storedAreas.splice(i,1);queue({k:'adel',id:r.id})}}
+    else{const i=tasks.findIndex(t=>t.id===r.id);
+      if(r.prev){if(i>=0)tasks[i]=cl(r.prev);else tasks.push(cl(r.prev));queue({k:'put',id:r.id,v:r.prev})}
+      else{if(i>=0)tasks.splice(i,1);queue({k:'del',id:r.id})}}
+  }
+  replaying=false;
+  if(!areaOf(tab)&&tab!=='all')tab='all';
+  render();flash('בוטל');
+}
+function queue(op){record(op);pending.push(JSON.parse(JSON.stringify(op)));ls.set('pending',pending);ls.set('cache',{tasks,areas:storedAreas});
   clearTimeout(flushT);flushT=setTimeout(flush,700);return Promise.resolve()}
 async function flush(){
   if(flushing||!pending.length||!token)return;flushing=true;
@@ -250,12 +288,11 @@ function listFor(aid,arch){
 }
 function tabsHTML(){
   const all=[{id:'all',name:'הכל',icon:'all'},...areas()];
-  return `<nav class="tabs">${all.map(a=>`<button class="tab ${tab===a.id?'on':''}" data-tab="${esc(a.id)}">${icon(a.icon)}<span>${a.id==='all'?'הכל':nameHTML(a.name)}</span></button>`).join('')}
-    <button class="tab" data-act="newArea">${ICONS.plus}<span>חדש</span></button></nav>`;
+  return `<nav class="tabs">${all.map(a=>`<button class="tab ${tab===a.id?'on':''}" data-tab="${esc(a.id)}">${icon(a.icon)}<span>${a.id==='all'?'הכל':nameHTML(a.name)}</span></button>`).join('')}</nav>`;
 }
 function render(){
   const root=$('root');
-  $('fab').hidden=page==='arch'||mode==='loading'||mode==='error'||mode==='auth';
+  $('fab').hidden=page==='arch'||mode==='loading'||mode==='error'||mode==='auth';updUndo();
   if(mode==='loading'){root.innerHTML=`<header><div class="logo">Tasks</div></header><div class="note">טוען…</div>`;return}
   if(mode==='auth'){root.innerHTML=`<header><div class="logo">Tasks</div></header><div class="hand">to do</div>
     <section class="sec connect"><div class="cn-h">חיבור ראשוני</div>
@@ -315,6 +352,7 @@ document.addEventListener('click',e=>{
   }
 });
 $('fab').onclick=()=>openAdd(tab==='all'?null:tab);
+$('undo').onclick=undo;
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if(e.key==='Enter'&&e.target.id==='tok')document.querySelector('[data-act=connect]').click()});
 function openSheet(){$('sheet').classList.add('open')}
@@ -329,17 +367,22 @@ function openAdd(aid){
 }
 function drawAdd(){
   if($('newTx'))draft.text=$('newTx').value;
-  const gs=[...new Set(tasks.filter(t=>t.a===draft.a&&t.g).map(t=>t.g))];
+  if($('newA'))draft.aName=$('newA').value;
+  const gs=draft.newA?[]:[...new Set(tasks.filter(t=>t.a===draft.a&&t.g).map(t=>t.g))];
   $('panel').innerHTML=`<div class="tape"></div><h3>משימה חדשה</h3>
     <form id="addForm"><input type="text" id="newTx" placeholder="מה צריך לעשות?" value="${esc(draft.text)}" autocomplete="off">
-    <div class="lbl">תחום</div><div class="opts">${areas().map(A=>`<button type="button" class="opt ${A.id===draft.a?'on':''}" data-da="${esc(A.id)}">${nameHTML(A.name)}</button>`).join('')}</div>
+    <div class="lbl">תחום</div><div class="opts">${areas().map(A=>`<button type="button" class="opt ${A.id===draft.a&&!draft.newA?'on':''}" data-da="${esc(A.id)}">${nameHTML(A.name)}</button>`).join('')}<button type="button" class="opt ${draft.newA?'on':''}" data-danew="1">+ תחום חדש</button></div>
+    ${draft.newA?`<input type="text" id="newA" placeholder="שם התחום, למשל לימודים" value="${esc(draft.aName||'')}" style="margin-top:12px" autocomplete="off">
+      <div class="opts" style="margin-top:8px">${PICK.map(k=>`<button type="button" class="opt ${draft.aIcon===k?'on':''}" data-ic="${k}" style="padding:4px 8px" aria-label="${k}">${ICONS[k]}</button>`).join('')}</div>`:''}
     <div class="lbl">קבוצה בתוך התחום (לא חובה)</div><div class="opts">
       <button type="button" class="opt ${!draft.g&&!draft.newG?'on':''}" data-dg="">בלי</button>
       ${gs.map(g=>`<button type="button" class="opt ${draft.g===g?'on':''}" data-dg="${esc(g)}">${esc(g)}</button>`).join('')}
       <button type="button" class="opt ${draft.newG?'on':''}" data-dnew="1">+ קבוצה חדשה</button></div>
     ${draft.newG?`<input type="text" id="newG" placeholder="שם הקבוצה, למשל שם חברה" style="margin-top:12px" autocomplete="off">`:''}
     <div class="act"><button class="btn main" type="submit">הוספה</button></div></form>`;
-  $('panel').querySelectorAll('[data-da]').forEach(b=>b.onclick=()=>{draft.a=b.dataset.da;draft.g=null;draft.newG=false;drawAdd()});
+  $('panel').querySelectorAll('[data-da]').forEach(b=>b.onclick=()=>{draft.a=b.dataset.da;draft.newA=false;draft.g=null;draft.newG=false;drawAdd()});
+  $('panel').querySelector('[data-danew]').onclick=()=>{draft.newA=true;draft.aIcon=draft.aIcon||'star';draft.g=null;draft.newG=false;drawAdd();setTimeout(()=>$('newA').focus(),30)};
+  $('panel').querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{draft.aIcon=b.dataset.ic;drawAdd()});
   $('panel').querySelectorAll('[data-dg]').forEach(b=>b.onclick=()=>{draft.g=b.dataset.dg||null;draft.newG=false;drawAdd()});
   const nb=$('panel').querySelector('[data-dnew]');nb.onclick=()=>{draft.newG=true;draft.g=null;drawAdd();setTimeout(()=>$('newG').focus(),30)};
   $('addForm').onsubmit=ev=>{ev.preventDefault();saveNew()};
@@ -347,16 +390,20 @@ function drawAdd(){
 async function saveNew(){
   const text=$('newTx').value.trim();if(!text){$('newTx').focus();return}
   let g=draft.g;if(draft.newG)g=($('newG').value||'').trim()||null;
+  let newArea=null;
+  if(draft.newA){const n=($('newA').value||'').trim();if(!n){$('newA').focus();return}
+    newArea={id:uid(),name:n,icon:draft.aIcon||'star',order:areas().reduce((m,x)=>Math.max(m,x.order),0)+1};draft.a=newArea.id}
   const t={id:uid(),t:text,a:draft.a,s:'todo',arch:false,order:nextOrder(),created:Date.now()};
   if(g)t.g=g;
-  tasks.push(t);closeSheet();render();
-  safe((async()=>{await ensureAreasStored();await store.putTask(t)})());
+  safe((async()=>{await ensureAreasStored();
+    if(newArea){storedAreas.push(newArea);await store.putArea(newArea);if(tab!=='all'){tab=newArea.id;ls.set('tab',tab)}}
+    tasks.push(t);closeSheet();render();await store.putTask(t)})());
 }
 
 /* task menu */
-let delArm=false;
+let delArm=false,newGE=false;
 function openTask(id){
-  const t=get(id);if(!t)return;delArm=false;$('panel').innerHTML='';
+  const t=get(id);if(!t)return;delArm=false;newGE=false;$('panel').innerHTML='';
   const draw=()=>{
     const cur=$('edTx')?$('edTx').value:t.t;
     const gs=[...new Set(tasks.filter(x=>x.a===t.a&&x.g).map(x=>x.g))];
@@ -364,18 +411,20 @@ function openTask(id){
       <input type="text" id="edTx" value="${esc(cur)}" autocomplete="off">
       <div class="lbl">סטטוס</div><div class="opts">${STATUS.map(([k,n,c])=>`<button type="button" class="opt ${t.s===k?'on':''}" data-st="${k}"><span class="dot" style="background:${c}"></span>${n}</button>`).join('')}</div>
       <div class="lbl">תחום</div><div class="opts">${areas().map(A=>`<button type="button" class="opt ${t.a===A.id?'on':''}" data-ar="${esc(A.id)}">${nameHTML(A.name)}</button>`).join('')}</div>
-      <div class="lbl">קבוצה</div><div class="opts"><button type="button" class="opt ${!t.g?'on':''}" data-gr="">בלי</button>${gs.map(g=>`<button type="button" class="opt ${t.g===g?'on':''}" data-gr="${esc(g)}">${esc(g)}</button>`).join('')}</div>
+      <div class="lbl">קבוצה</div><div class="opts"><button type="button" class="opt ${!t.g?'on':''}" data-gr="">בלי</button>${gs.map(g=>`<button type="button" class="opt ${t.g===g?'on':''}" data-gr="${esc(g)}">${esc(g)}</button>`).join('')}<button type="button" class="opt" data-grnew="1">+ קבוצה חדשה</button></div>
+      ${newGE?`<div class="inrow"><input type="text" id="edG" placeholder="שם הקבוצה" autocomplete="off"><button type="button" class="btn main" data-x="gok">הוספה</button></div>`:''}
       <div class="act"><button class="btn" data-x="arch">${t.arch?'החזרה מהארכיון':'העברה לארכיון'}</button><button class="btn main" data-x="close">סגירה</button></div>
-      <div class="act" style="margin-top:10px"><button class="btn del" data-x="del">${delArm?'בטוח? למחוק לגמרי':'מחיקה'}</button></div>`;
+      <div class="act" style="margin-top:10px"><button class="btn del" data-x="del">מחיקה</button></div>`;
     const P=$('panel');
     P.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{t.s=b.dataset.st;render();safe(store.patchTask(id,{s:t.s}));draw()});
     P.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{if(t.a===b.dataset.ar)return;t.a=b.dataset.ar;delete t.g;render();safe(store.putTask(t));draw()});
     P.querySelectorAll('[data-gr]').forEach(b=>b.onclick=()=>{const g=b.dataset.gr||null;if(g)t.g=g;else delete t.g;render();safe(store.putTask(t));draw()});
     P.querySelector('[data-x=arch]').onclick=()=>{onClose=null;commitText();setArch(id,!t.arch);$('sheet').classList.remove('open')};
     P.querySelector('[data-x=close]').onclick=closeSheet;
+    P.querySelector('[data-grnew]').onclick=()=>{newGE=true;draw();setTimeout(()=>$('edG').focus(),30)};
+    const gok=P.querySelector('[data-x=gok]');if(gok){const ok=()=>{const g=$('edG').value.trim();if(!g)return;newGE=false;t.g=g;render();safe(store.putTask(t));draw()};gok.onclick=ok;$('edG').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}}}
     P.querySelector('[data-x=del]').onclick=()=>{
-      if(!delArm){delArm=true;draw();return}
-      onClose=null;tasks=tasks.filter(x=>x.id!==id);$('sheet').classList.remove('open');render();safe(store.delTask(id));
+      onClose=null;commitText();tasks=tasks.filter(x=>x.id!==id);$('sheet').classList.remove('open');render();safe(store.delTask(id));flash('נמחק');
     };
   };
   const commitText=()=>{const v=$('edTx')&&$('edTx').value.trim();if(v&&v!==t.t){t.t=v;render();safe(store.patchTask(id,{t:v}))}};
@@ -437,7 +486,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('li.task'))e.pre
 /* ---------- boot ---------- */
 pending=ls.get('pending',[]);
 const cached=ls.get('cache',null);
-if(token&&cached){tasks=cached.tasks||[];storedAreas=cached.areas||null;mode='db'}
+if(token&&cached){tasks=cached.tasks||[];storedAreas=cached.areas||null;mode='db';resetShadow()}
 else if(!token)mode='auth';
 render();
 async function boot(){
