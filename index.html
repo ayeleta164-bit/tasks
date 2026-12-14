@@ -69,6 +69,8 @@ li.task.dragging{box-shadow:0 6px 18px rgba(125,121,198,.25);border-radius:12px;
 .chk path{stroke:#fff;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
 li.s-prog .chk rect,li.s-done .chk rect{fill:var(--sc)}
 li.s-done .chk path{opacity:1}
+.tx[contenteditable]{outline:none;cursor:text;-webkit-user-select:text;user-select:text;background:var(--bg);border-radius:8px;margin:-3px -6px;padding:3px 6px}
+li.s-done .tx[contenteditable]{text-decoration:none;color:var(--ink)}
 .tx{flex:1;font-size:16.5px;line-height:1.35;overflow-wrap:anywhere}
 li.s-done .tx{color:var(--muted);text-decoration:line-through;text-decoration-color:#555}
 .more{background:none;border:0;width:36px;height:36px;color:var(--muted);font-size:20px;cursor:pointer;flex:none;border-radius:50%}
@@ -255,6 +257,7 @@ async function flush(){
   finally{flushing=false;if(pending.length){clearTimeout(flushT);flushT=setTimeout(flush,5000)}}
 }
 async function refresh(){
+  if(editing)return;
   if(!token||flushing||document.hidden)return;
   try{const old=sha;await pull();if(sha!==old||mode!=='db'){adopt(remote);mode='db';render()}if(pending.length)flush()}
   catch(e){console.error(e);if(e.auth&&mode!=='db'){mode='auth';render()}}
@@ -299,6 +302,7 @@ function tabsHTML(){
   return `<nav class="tabs">${all.map(a=>`<button class="tab ${tab===a.id?'on':''}" data-tab="${esc(a.id)}">${icon(a.icon)}<span>${a.id==='all'?'הכל':nameHTML(a.name)}</span></button>`).join('')}</nav>`;
 }
 function render(){
+  if(editing){renderLater=true;return}
   const root=$('root');
   $('fab').hidden=page==='arch'||mode==='loading'||mode==='error'||mode==='auth';updUndo();
   if(mode==='loading'){root.innerHTML=`<header><div class="logo">Tasks</div></header><div class="note">טוען…</div>`;return}
@@ -468,11 +472,57 @@ function saveArea(){
     const on=document.querySelector('.tab.on');on&&on.scrollIntoView({inline:'center',block:'nearest'});await store.putArea(a)})());
 }
 
+/* ---------- inline edit: tap the text; Enter adds a new task right below ---------- */
+let editing=null, renderLater=false;
+function caretEnd(el){const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}
+function startEdit(li){
+  const tx=li.querySelector('.tx');if(!tx)return;
+  editing=li.dataset.id;tx.setAttribute('contenteditable','plaintext-only');
+  if(tx.contentEditable!=='plaintext-only')tx.setAttribute('contenteditable','true');
+  tx.focus();caretEnd(tx);
+}
+function endEdit(tx,{keep}={}){
+  const id=editing;editing=null;tx.removeAttribute('contenteditable');
+  const t=get(id);if(!t)return;
+  const v=tx.innerText.replace(/\s+/g,' ').trim();
+  if(t.fresh){delete t.fresh;
+    if(v){t.t=v;safe(store.putTask(t))}else tasks=tasks.filter(x=>x.id!==id)}
+  else if(!v){tasks=tasks.filter(x=>x.id!==id);safe(store.delTask(id))}
+  else if(v!==t.t){t.t=v;safe(store.patchTask(id,{t:v}))}
+  if(!keep){renderLater=false;render()}
+}
+document.addEventListener('click',e=>{
+  const tx=e.target.closest('li.task .tx');
+  if(!tx||tx.isContentEditable||page==='arch'||Date.now()-dragEnd<300)return;
+  startEdit(tx.closest('li.task'));
+});
+document.addEventListener('focusout',e=>{
+  const tx=e.target.closest&&e.target.closest('li.task .tx');
+  if(tx&&tx.isContentEditable&&editing)endEdit(tx);
+});
+document.addEventListener('keydown',e=>{
+  const tx=e.target.closest&&e.target.closest('li.task .tx');
+  if(!tx||!tx.isContentEditable)return;
+  if(e.key==='Escape'){e.preventDefault();tx.innerText=get(editing).t;tx.blur();return}
+  if(e.key!=='Enter'||e.isComposing)return;
+  e.preventDefault();
+  const cur=get(editing);
+  if(!tx.innerText.trim()){tx.blur();return}            // Enter on an empty line ends the list
+  endEdit(tx,{keep:true});
+  const sib=tasks.filter(x=>x.a===cur.a&&!x.arch&&(x.g||'')===(cur.g||'')&&x.order>cur.order).sort((a,b)=>a.order-b.order)[0];
+  const n={id:uid(),t:'',fresh:true,a:cur.a,s:'todo',arch:false,order:sib?(cur.order+sib.order)/2:cur.order+0.5,created:Date.now()};
+  if(cur.g)n.g=cur.g;
+  tasks.push(n);renderLater=false;render();
+  const li=document.querySelector(`li.task[data-id="${n.id}"]`);
+  if(li)startEdit(li);
+  // a new task is stored only once it has text (on Enter or when leaving it)
+});
+
 /* ---------- long-press drag to reorder ---------- */
 let dragEnd=0;
 document.addEventListener('pointerdown',e=>{
   const li=e.target.closest('li.task');
-  if(!li||page==='arch'||e.target.closest('.chkb,.more,.restore'))return;
+  if(!li||page==='arch'||e.target.closest('.chkb,.more,.restore,[contenteditable]'))return;
   const ul=li.parentNode;let active=false;const sx=e.clientX,sy=e.clientY;
   const timer=setTimeout(()=>{active=true;li.classList.add('dragging');li.style.touchAction='none';try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}} ,380);
   const move=ev=>{
