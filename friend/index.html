@@ -381,7 +381,7 @@ function render(){
   const na=tasks.filter(t=>t.arch&&(tab==='all'||t.a===tab)).length;
   let h=`<header><div class="logo">Tasks</div></header>${tabsHTML()}<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button><button class="ib" data-act="tour" aria-label="סיור">i</button></div><div class="hand">to do</div>${banner}${flashEl}`;
   if(tab==='all'){const nw=tasks.filter(t=>t.now&&!t.arch).sort((a,b)=>(a.nowOrder||0)-(b.nowOrder||0));
-    h+=`<section class="sec nowb" id="nowb"><div class="now-h">now</div><ul class="sortable nowlist">${nw.map(t=>taskLI(t,true)).join('')}</ul>${nw.length?'':'<div class="now-empty">גררי לכאן משימות לעכשיו</div>'}<button class="add nowadd" data-act="addNow"><b>+</b>משימה חדשה</button></section>`}
+    h+=`<section class="sec nowb" id="nowb"><div class="now-h">now</div><ul class="sortable nowlist">${nw.map(t=>taskLI(t,true)).join('')}</ul>${nw.length?'':'<div class="now-empty" data-act="addNow">גררי לכאן משימות לעכשיו</div>'}</section>`}
   h+=fold;
   const shown=tab==='all'?areas():[areaOf(tab)];
   for(const A of shown){
@@ -694,13 +694,15 @@ document.addEventListener('keydown',e=>{
   if(!tx.innerText.trim()){tx.blur();return}            // Enter on an empty line ends the list
   endEdit(tx,{keep:true});
   const sib=tasks.filter(x=>x.a===cur.a&&!x.arch&&(x.g||'')===(cur.g||'')&&x.order>cur.order).sort((a,b)=>a.order-b.order)[0];
-  const n={id:uid(),t:'',fresh:true,a:cur.a,s:'todo',arch:false,order:sib?(cur.order+sib.order)/2:cur.order+0.5,created:Date.now()};
-  if(cur.g)n.g=cur.g;
-  if(!cur.a){const nx=tasks.filter(x=>x.now&&!x.arch&&(x.nowOrder||0)>(cur.nowOrder||0)).sort((a,b)=>a.nowOrder-b.nowOrder)[0];
+  const onBoard=!!tx.closest('.nowlist');
+  const n={id:uid(),t:'',fresh:true,a:onBoard?'':cur.a,s:'todo',arch:false,order:sib?(cur.order+sib.order)/2:cur.order+0.5,created:Date.now()};
+  if(cur.g&&!onBoard)n.g=cur.g;
+  if(onBoard){const nx=tasks.filter(x=>x.now&&!x.arch&&(x.nowOrder||0)>(cur.nowOrder||0)).sort((a,b)=>a.nowOrder-b.nowOrder)[0];
     n.now=true;n.nowOrder=nx?((cur.nowOrder||0)+nx.nowOrder)/2:(cur.nowOrder||0)+1}
   tasks.push(n);renderLater=false;render();
   const li=document.querySelector(`li.task[data-id="${n.id}"]`);
   if(li)startEdit(li);
+  // Enter on the board adds a task that lives only on the board
   // a new task is stored only once it has text (on Enter or when leaving it)
 });
 
