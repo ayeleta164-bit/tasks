@@ -342,7 +342,7 @@ function taskLI(t,inNow){
   return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
     <button class="chkb" data-act="cycle" aria-label="סטטוס: ${st[1]}">${CHK}</button>
     <div class="tx">${esc(t.t)}</div>
-    ${page==='arch'?`<button class="restore" data-act="restore">החזרה</button>`:''}
+
   </li>`;
 }
 const LOOSE='#loose#';
@@ -373,7 +373,7 @@ function render(){
   const banner='';
   const flashEl=`<div class="note" id="flash" hidden></div>`;
   if(page==='arch'){
-    let h=`<button class="back" data-act="home">→ חזרה</button><header><div style="width:66px;margin:0 auto">${ICONS.box}</div><div class="logo">Archive</div></header>${flashEl}`;
+    let h=`<button class="back" data-act="home">→ למשימות</button><header><div style="width:66px;margin:0 auto">${ICONS.box}</div><div class="logo">Archive</div></header>${flashEl}`;
     let any=false;
     for(const A of allAreas()){
       const n=tasks.filter(t=>t.a===A.id&&t.arch).length;if(!n)continue;any=true;
