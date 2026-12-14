@@ -86,6 +86,7 @@ li.s-done .tx{color:var(--muted);text-decoration:line-through;text-decoration-co
 .nowlist li.task{background:transparent}.nowlist li.task:last-child{border-bottom:0}.txw{flex:1;min-width:0}.from{font-size:12px;color:var(--muted);margin-top:1px}
 .now-empty{color:var(--muted);font-size:14px;text-align:center;padding:10px 6px 14px}
 html,body{overflow-x:hidden}
+.sheet.center{align-items:center;padding:20px;box-sizing:border-box}.sheet.center .pwrap{max-width:380px}.sheet.center .panel{border-radius:26px}
 .nc-q{font:700 26px "Amatic SC",cursive;margin-bottom:6px}.nc-t{color:var(--muted);font-size:15px;margin-bottom:4px}
 .arch-row{display:flex;justify-content:flex-end;margin:-2px 16px -14px}.arch-mini{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--muted);font:500 16px Caveat,cursive;direction:ltr;cursor:pointer;padding:2px}.arch-mini svg{width:20px;height:20px}
 .arch-link{display:flex;align-items:center;justify-content:center;gap:6px;margin:26px auto 0;font:500 22px Caveat,cursive;color:var(--muted);cursor:pointer;direction:ltr;background:none;border:0}
@@ -419,7 +420,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if(e.ke
   P.addEventListener('touchend',()=>{if(y0==null)return;y0=null;if(!on)return;W.classList.remove('drag');
     if(dy>90){W.style.transform='translateY(110%)';setTimeout(()=>{closeSheet();W.style.transform=''},180)}else W.style.transform=''});
 })();
-function openSheet(){$('sheet').classList.add('open')}
+function openSheet(){if(!$('panel').querySelector('.nc-q'))$('sheet').classList.remove('center');$('sheet').classList.add('open')}
 function closeSheet(){if(onClose){const f=onClose;onClose=null;f()}$('sheet').classList.remove('open')}
 let onClose=null;
 
@@ -503,6 +504,7 @@ function openNowChoice(t){
     <div class="act" style="margin-top:10px"><button class="btn del" data-x="del" style="flex:1">למחוק לגמרי</button></div>`;
   const P=$('panel');
   onClose=()=>render();   // closed without choosing: the task stays on the board
+  $('sheet').classList.add('center');
   P.querySelector('[data-x=keep]').onclick=()=>{onClose=null;$('sheet').classList.remove('open');t.now=false;render();safe(store.patchTask(t.id,{now:false}))};
   P.querySelector('[data-x=del]').onclick=()=>{onClose=null;$('sheet').classList.remove('open');tasks=tasks.filter(x=>x.id!==t.id);render();safe(store.delTask(t.id));flash('נמחק')};
   openSheet();
