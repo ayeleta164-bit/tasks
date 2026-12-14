@@ -58,7 +58,8 @@ header{text-align:center;padding:30px 16px 0}
 .grp{font:500 21px Caveat,"Amatic SC",cursive;color:var(--acc);margin:10px 6px 0;text-align:right}
 ul{list-style:none}
 li.task{display:flex;align-items:center;gap:10px;padding:11px 6px;border-bottom:1px solid var(--line);background:var(--card);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.sec-h,.tab,li.task{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.gblk.dragging{background:#fff;border-radius:14px;box-shadow:0 8px 22px rgba(125,121,198,.3);position:relative;z-index:3}
+.sec-h,.tab,li.task,.grp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .sec.dragging{box-shadow:0 10px 28px rgba(125,121,198,.3);position:relative;z-index:3;transform:scale(1.02)}
 .tab.dragging{opacity:1;background:#fff;border-radius:14px;box-shadow:0 6px 16px rgba(125,121,198,.3);position:relative;z-index:3}
 li.task.dragging{box-shadow:0 6px 18px rgba(125,121,198,.25);border-radius:12px;position:relative;z-index:3}
@@ -290,8 +291,8 @@ function taskLI(t){
 }
 function listFor(aid,arch){
   const ts=tasks.filter(t=>t.a===aid&&!!t.arch===arch).sort((a,b)=>a.order-b.order);
-  return groupsOf(ts).map(G=>(G.g?`<div class="grp">${esc(G.g)}</div>`:'')+
-    `<ul class="sortable" data-a="${esc(aid)}" data-g="${G.loose?'':esc(G.g)}">${G.items.map(taskLI).join('')}</ul>`).join('');
+  return groupsOf(ts).map(G=>`<div class="gblk${G.loose?' loose':''}"${G.loose?'':` data-gk="${esc(G.g)}"`}>`+(G.g?`<div class="grp">${esc(G.g)}</div>`:'')+
+    `<ul class="sortable" data-a="${esc(aid)}" data-g="${G.loose?'':esc(G.g)}">${G.items.map(taskLI).join('')}</ul></div>`).join('');
 }
 function tabsHTML(){
   const all=[{id:'all',name:'הכל',icon:'all'},...areas()];
@@ -323,7 +324,7 @@ function render(){
     root.innerHTML=h;return;
   }
   const allClosed=areas().every(A=>closed[A.id]);
-  const fold=tab==='all'?`<div class="fold-row"><button class="fold" data-act="foldAll">${allClosed?'פתיחת הכל':'סגירת הכל'}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${allClosed?'<path d="M7 7l5 5 5-5M7 13l5 5 5-5"/>':'<path d="M7 17l5-5 5 5M7 11l5-5 5 5"/>'}</svg></button></div>`:'';
+  const fold=tab==='all'?`<div class="fold-row"><button class="fold" data-act="foldAll">${allClosed?'פתיחת הכל':'סגירת הכל'}</button></div>`:'';
   let h=`<header><div class="logo">Tasks</div></header>${tabsHTML()}<div class="hand">to do</div>${fold}${banner}${flashEl}`;
   const shown=tab==='all'?areas():[areaOf(tab)];
   for(const A of shown){
@@ -434,7 +435,7 @@ function openTask(id){
     const P=$('panel');
     P.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{t.s=b.dataset.st;render();safe(store.patchTask(id,{s:t.s}));draw()});
     P.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{if(t.a===b.dataset.ar)return;t.a=b.dataset.ar;delete t.g;render();safe(store.putTask(t));draw()});
-    P.querySelectorAll('[data-gr]').forEach(b=>b.onclick=()=>{const g=b.dataset.gr||null;if(g)t.g=g;else delete t.g;render();safe(store.putTask(t));draw()});
+    P.querySelectorAll('[data-gr]').forEach(b=>b.onclick=()=>{const g=b.dataset.gr||null;if((t.g||null)===g)return;if(g)t.g=g;else delete t.g;render();safe(store.putTask(t));draw()});
     P.querySelector('[data-x=arch]').onclick=()=>{onClose=null;commitText();setArch(id,!t.arch);$('sheet').classList.remove('open')};
     P.querySelector('[data-x=del]').onclick=()=>{
       onClose=null;commitText();tasks=tasks.filter(x=>x.id!==id);$('sheet').classList.remove('open');render();safe(store.delTask(id));flash('נמחק');
@@ -499,10 +500,11 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('li.task,.sec-h,
 /* ---------- long-press drag to reorder areas: area cards in "all", and the tabs ---------- */
 document.addEventListener('pointerdown',e=>{
   if(page==='arch')return;
-  const head=e.target.closest('.sec-h'), tb=e.target.closest('.tab');
-  const item=head?head.closest('section.sec'):tb&&tb.dataset.tab&&tb.dataset.tab!=='all'?tb:null;
+  const head=e.target.closest('.sec-h'), tb=e.target.closest('.tab'), gh=e.target.closest('.grp');
+  const grpBlk=gh&&gh.closest('.gblk[data-gk]');
+  const item=grpBlk||(head?head.closest('section.sec'):tb&&tb.dataset.tab&&tb.dataset.tab!=='all'?tb:null);
   if(!item)return;
-  const horiz=!!tb, box=item.parentNode, key=x=>horiz?x.dataset.tab:x.dataset.area;
+  const horiz=!!tb&&!grpBlk, box=item.parentNode, key=x=>grpBlk?x.dataset.gk:horiz?x.dataset.tab:x.dataset.area;
   const peers=()=>[...box.children].filter(x=>x!==item&&key(x)&&key(x)!=='all');
   let active=false;const sx=e.clientX,sy=e.clientY;
   const timer=setTimeout(()=>{active=true;item.classList.add('dragging');item.style.touchAction='none';box.style.touchAction='none';try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},380);
@@ -511,13 +513,20 @@ document.addEventListener('pointerdown',e=>{
     ev.preventDefault();
     const after=peers().find(x=>{const r=x.getBoundingClientRect();
       return horiz?(document.dir==='rtl'||getComputedStyle(box).direction==='rtl'?ev.clientX>r.left+r.width/2:ev.clientX<r.left+r.width/2):ev.clientY<r.top+r.height/2});
-    const ref=after||(horiz?null:box.querySelector('.arch-link'));
+    const ref=after||(horiz?null:grpBlk?(box.querySelector('.gblk.loose')||box.querySelector('.add')):box.querySelector('.arch-link'));
     if(ref!==item.nextElementSibling&&ref!==item)box.insertBefore(item,ref);
   };
   const cancel=()=>{clearTimeout(timer);document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up)};
   const up=()=>{
     cancel();if(!active)return;
     item.classList.remove('dragging');item.style.touchAction='';box.style.touchAction='';dragEnd=Date.now();
+    if(grpBlk){
+      const aid=item.querySelector('ul').dataset.a, gs=[...box.children].map(key).filter(Boolean);
+      const ts=tasks.filter(t=>t.a===aid&&!t.arch).sort((a,b)=>a.order-b.order);
+      const slots=ts.map(t=>t.order), seq=[...gs.flatMap(g=>ts.filter(t=>t.g===g)),...ts.filter(t=>!t.g)];
+      seq.forEach((t,i)=>{if(t.order!==slots[i]){t.order=slots[i];safe(store.patchTask(t.id,{order:t.order}))}});
+      render();return;
+    }
     const ids=[...box.children].map(key).filter(k=>k&&k!=='all');
     safe((async()=>{await ensureAreasStored();
       ids.forEach((id,i)=>{const a=storedAreas.find(x=>x.id===id);if(a&&a.order!==i+1){a.order=i+1;store.putArea(a)}});
