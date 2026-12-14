@@ -89,6 +89,7 @@ li.s-done .tx{color:var(--muted);text-decoration:line-through;text-decoration-co
 .now-empty{color:var(--muted);font-size:14px;text-align:center;padding:10px 6px 14px}
 html,body{overflow-x:hidden}
 .sheet.center{align-items:center;padding:20px;box-sizing:border-box}.sheet.center .pwrap{max-width:380px}.sheet.center .panel{border-radius:26px}
+.nowadd{margin-top:2px}.nc-opts{justify-content:center;margin-top:12px}
 .nc-q{font:700 26px "Amatic SC",cursive;margin-bottom:6px;text-align:center}.nc-t{text-align:center;color:var(--muted);font-size:15px;margin-bottom:4px}
 .copy{text-align:center;direction:ltr;color:var(--muted);font:500 13px Fredoka,Arial,sans-serif;opacity:.75;margin:28px 0 0}
 .ib{width:22px;height:22px;border-radius:50%;border:1.3px solid var(--muted);color:var(--muted);font:600 13px Georgia,serif;font-style:italic;display:inline-flex;align-items:center;justify-content:center;background:none;margin-left:10px;cursor:pointer;order:-1}
@@ -380,7 +381,7 @@ function render(){
   const na=tasks.filter(t=>t.arch&&(tab==='all'||t.a===tab)).length;
   let h=`<header><div class="logo">Tasks</div></header>${tabsHTML()}<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button><button class="ib" data-act="tour" aria-label="סיור">i</button></div><div class="hand">to do</div>${banner}${flashEl}`;
   if(tab==='all'){const nw=tasks.filter(t=>t.now&&!t.arch).sort((a,b)=>(a.nowOrder||0)-(b.nowOrder||0));
-    h+=`<section class="sec nowb" id="nowb"><div class="now-h">now</div><ul class="sortable nowlist">${nw.map(t=>taskLI(t,true)).join('')}</ul>${nw.length?'':'<div class="now-empty">גררי לכאן משימות לעכשיו</div>'}</section>`}
+    h+=`<section class="sec nowb" id="nowb"><div class="now-h">now</div><ul class="sortable nowlist">${nw.map(t=>taskLI(t,true)).join('')}</ul>${nw.length?'':'<div class="now-empty">גררי לכאן משימות לעכשיו</div>'}<button class="add nowadd" data-act="addNow"><b>+</b>משימה חדשה</button></section>`}
   h+=fold;
   const shown=tab==='all'?areas():[areaOf(tab)];
   for(const A of shown){
@@ -447,6 +448,8 @@ document.addEventListener('click',e=>{
     case 'areaMenu':openAreaMenu(el.dataset.a);break;
     case 'groupMenu':openGroupMenu(el.dataset.a,el.dataset.g);break;
     case 'looseMenu':openLooseMenu(el.dataset.a);break;
+    case 'addNow':{const n={id:uid(),t:'',fresh:true,a:'',s:'todo',arch:false,order:nextOrder(),now:true,nowOrder:tasks.reduce((m,x)=>Math.max(m,x.now&&x.nowOrder||0),0)+1,created:Date.now()};
+      tasks.push(n);render();const li=document.querySelector(`.nowlist li.task[data-id="${n.id}"]`);if(li)startEdit(li);break}
     case 'addIn':{const n={id:uid(),t:'',fresh:true,a:el.dataset.a,g:el.dataset.g,s:'todo',arch:false,order:nextOrder(),created:Date.now()};
       tasks.push(n);render();const li=document.querySelector(`li.task[data-id="${n.id}"]`);if(li)startEdit(li);break}
     case 'archive':page='arch';render();window.scrollTo(0,0);break;
@@ -531,13 +534,13 @@ function openTask(id){
       <div class="lbl">סטטוס</div><div class="opts">${STATUS.map(([k,n,c])=>`<button type="button" class="opt ${t.s===k?'on':''}" data-st="${k}"><span class="dot" style="background:${c}"></span>${n}</button>`).join('')}</div>
       <div class="lbl">תחום</div><div class="opts">${areas().map(A=>`<button type="button" class="opt ${t.a===A.id?'on':''}" data-ar="${esc(A.id)}">${nameHTML(A.name)}</button>`).join('')}</div>
       <div class="lbl">קבוצה</div><div class="opts"><button type="button" class="opt ${!t.g?'on':''}" data-gr="">בלי</button>${gs.map(g=>`<button type="button" class="opt ${t.g===g?'on':''}" data-gr="${esc(g)}">${esc(g)}</button>`).join('')}</div>
-      <div class="act"><button class="btn" data-x="now">${t.now?'הסרה מ־now':'הוספה ל־now'}</button></div><div class="act" style="margin-top:10px"><button class="btn" data-x="arch">${t.arch?'החזרה מהארכיון':'העברה לארכיון'}</button><button class="btn del" data-x="del" style="flex:1">מחיקה</button></div>`;
+      ${t.a?`<div class="act"><button class="btn" data-x="now">${t.now?'הסרה מ־now':'הוספה ל־now'}</button></div>`:''}<div class="act" style="margin-top:10px">${t.a?`<button class="btn" data-x="arch">`:'<button class="btn" data-x="arch" hidden>'}${t.arch?'החזרה מהארכיון':'העברה לארכיון'}</button><button class="btn del" data-x="del" style="flex:1">מחיקה</button></div>`;
     const P=$('panel');
     P.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{t.s=b.dataset.st;render();safe(store.patchTask(id,{s:t.s}));draw()});
     P.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{if(t.a===b.dataset.ar)return;t.a=b.dataset.ar;delete t.g;render();safe(store.putTask(t));draw()});
     P.querySelectorAll('[data-gr]').forEach(b=>b.onclick=()=>{const g=b.dataset.gr||null;if((t.g||null)===g)return;if(g)t.g=g;else delete t.g;render();safe(store.putTask(t));draw()});
     P.querySelector('[data-x=arch]').onclick=()=>{onClose=null;commitText();setArch(id,!t.arch);$('sheet').classList.remove('open')};
-    P.querySelector('[data-x=now]').onclick=()=>{toNow(t,!t.now);draw()};
+    const nb=P.querySelector('[data-x=now]');if(nb)nb.onclick=()=>{toNow(t,!t.now);draw()};
     P.querySelector('[data-x=del]').onclick=()=>{
       onClose=null;commitText();tasks=tasks.filter(x=>x.id!==id);$('sheet').classList.remove('open');render();safe(store.delTask(id));flash('נמחק');
     };
@@ -549,6 +552,7 @@ function openTask(id){
 
 /* after swiping a task off the now board */
 function openNowChoice(t){
+  if(!t.a)return openNowOnlyChoice(t);
   $('panel').innerHTML=`<div class="tape"></div><div class="nc-q">להוריד את המשימה מהלוח?</div><div class="nc-t">${esc(t.t)}</div>
     <div class="act"><button class="btn main" data-x="keep">להשאיר ברשימה</button></div>
     <div class="act" style="margin-top:10px"><button class="btn del" data-x="del" style="flex:1">למחוק לגמרי</button></div>`;
@@ -610,6 +614,24 @@ function openLooseMenu(aid){
   onClose=()=>{const v=($('mName').value||'').trim();if(!v||v===cur)return;
     safe((async()=>{await ensureAreasStored();const S=storedAreas.find(x=>x.id===aid);if(S){S.looseName=v;await store.putArea(S)}render()})())};
   openSheet();
+}
+
+/* a task that lives only on the board: swiping it off asks to put it in a list or delete it */
+function openNowOnlyChoice(t){
+  const P=$('panel');let pick=false;
+  const draw=()=>{
+    P.innerHTML=pick?`<div class="tape"></div><div class="nc-q">לאיזה תחום?</div><div class="nc-t">${esc(t.t)}</div>
+      <div class="opts nc-opts">${areas().map(A=>`<button type="button" class="opt" data-ar="${esc(A.id)}">${nameHTML(A.name)}</button>`).join('')}</div>`
+    :`<div class="tape"></div><div class="nc-q">להוריד את המשימה מהלוח?</div><div class="nc-t">${esc(t.t)}</div>
+      <div class="act"><button class="btn main" data-x="list">להוסיף לרשימה</button></div>
+      <div class="act" style="margin-top:10px"><button class="btn del" data-x="del" style="flex:1">למחוק</button></div>`;
+    if(pick)P.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{onClose=null;$('sheet').classList.remove('open');
+      t.a=b.dataset.ar;t.now=false;t.order=nextOrder();render();safe(store.putTask(t));flash('נוסף לרשימה')});
+    else{P.querySelector('[data-x=list]').onclick=()=>{pick=true;draw()};
+      P.querySelector('[data-x=del]').onclick=()=>{onClose=null;$('sheet').classList.remove('open');tasks=tasks.filter(x=>x.id!==t.id);render();safe(store.delTask(t.id));flash('נמחק')}}
+  };
+  onClose=()=>render();
+  $('sheet').classList.add('center');draw();openSheet();
 }
 
 /* new area */
@@ -674,6 +696,8 @@ document.addEventListener('keydown',e=>{
   const sib=tasks.filter(x=>x.a===cur.a&&!x.arch&&(x.g||'')===(cur.g||'')&&x.order>cur.order).sort((a,b)=>a.order-b.order)[0];
   const n={id:uid(),t:'',fresh:true,a:cur.a,s:'todo',arch:false,order:sib?(cur.order+sib.order)/2:cur.order+0.5,created:Date.now()};
   if(cur.g)n.g=cur.g;
+  if(!cur.a){const nx=tasks.filter(x=>x.now&&!x.arch&&(x.nowOrder||0)>(cur.nowOrder||0)).sort((a,b)=>a.nowOrder-b.nowOrder)[0];
+    n.now=true;n.nowOrder=nx?((cur.nowOrder||0)+nx.nowOrder)/2:(cur.nowOrder||0)+1}
   tasks.push(n);renderLater=false;render();
   const li=document.querySelector(`li.task[data-id="${n.id}"]`);
   if(li)startEdit(li);
