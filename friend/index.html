@@ -394,7 +394,7 @@ function render(){
     const open=tasks.filter(t=>t.a===A.id&&!t.arch&&t.s!=='done').length;
     const isClosed=tab==='all'&&closed[A.id];
     const head=tab==='all'?`<div class="sec-h" data-act="toggle" data-a="${esc(A.id)}">${icon(A.icon).replace('<svg','<svg class="ic"')}<span class="nm">${nameHTML(A.name)}</span><span class="ct">${open}</span>${CHEV}</div>`:'';
-    h+=`<section class="sec ${isClosed?'closed':''}" data-area="${esc(A.id)}">${head}<div class="list">${listFor(A.id,false)}${tasks.some(t=>t.a===A.id&&!t.arch)?'':`<button class="add" data-act="add" data-a="${esc(A.id)}"><b>+</b>משימה חדשה</button>`}</div></section>`;
+    h+=`<section class="sec ${isClosed?'closed':''}" data-area="${esc(A.id)}">${head}<div class="list">${listFor(A.id,false)}${tasks.some(t=>t.a===A.id&&!t.arch)||groupNames(A.id).length?'':`<button class="add" data-act="add" data-a="${esc(A.id)}"><b>+</b>משימה חדשה</button>`}</div></section>`;
   }
   root.innerHTML=h;maybeTour();
 }
