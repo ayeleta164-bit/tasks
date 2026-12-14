@@ -86,6 +86,7 @@ li.s-done .tx{color:var(--muted);text-decoration:line-through;text-decoration-co
 .nowlist li.task{background:transparent}.nowlist li.task:last-child{border-bottom:0}.txw{flex:1;min-width:0}.from{font-size:12px;color:var(--muted);margin-top:1px}
 .now-empty{color:var(--muted);font-size:14px;text-align:center;padding:10px 6px 14px}
 html,body{overflow-x:hidden}
+.nc-q{font:700 26px "Amatic SC",cursive;margin-bottom:6px}.nc-t{color:var(--muted);font-size:15px;margin-bottom:4px}
 .arch-row{display:flex;justify-content:flex-end;margin:-2px 16px -14px}.arch-mini{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--muted);font:500 16px Caveat,cursive;direction:ltr;cursor:pointer;padding:2px}.arch-mini svg{width:20px;height:20px}
 .arch-link{display:flex;align-items:center;justify-content:center;gap:6px;margin:26px auto 0;font:500 22px Caveat,cursive;color:var(--muted);cursor:pointer;direction:ltr;background:none;border:0}
 .arch-link svg{width:30px;height:30px}
@@ -495,6 +496,18 @@ function openTask(id){
   draw();openSheet();
 }
 
+/* after swiping a task off the now board */
+function openNowChoice(t){
+  $('panel').innerHTML=`<div class="tape"></div><div class="nc-q">להוריד את המשימה מהלוח?</div><div class="nc-t">${esc(t.t)}</div>
+    <div class="act"><button class="btn main" data-x="keep">להשאיר רק ברשימה</button></div>
+    <div class="act" style="margin-top:10px"><button class="btn del" data-x="del" style="flex:1">למחוק לגמרי</button></div>`;
+  const P=$('panel');
+  onClose=()=>render();   // closed without choosing: the task stays on the board
+  P.querySelector('[data-x=keep]').onclick=()=>{onClose=null;$('sheet').classList.remove('open');t.now=false;render();safe(store.patchTask(t.id,{now:false}))};
+  P.querySelector('[data-x=del]').onclick=()=>{onClose=null;$('sheet').classList.remove('open');tasks=tasks.filter(x=>x.id!==t.id);render();safe(store.delTask(t.id));flash('נמחק')};
+  openSheet();
+}
+
 /* area and group menus: rename, delete */
 function openAreaMenu(aid){
   const A=areaOf(aid);if(!A)return;$('panel').innerHTML='';let ic=A.icon,armed=false;
@@ -659,7 +672,7 @@ document.addEventListener('pointerdown',e=>{
   const up=()=>{
     if(swiping){swiping=false;cancel();dragEnd=Date.now();const t=get(li.dataset.id);li.style.transition='transform .2s ease,opacity .2s ease';
       if(Math.abs(sdx)>90&&t){li.style.transform=`translateX(${sdx>0?'110%':'-110%'})`;li.style.opacity='0';
-        setTimeout(()=>{t.now=false;render();safe(store.patchTask(t.id,{now:false}))},200)}
+        setTimeout(()=>openNowChoice(t),200)}
       else{li.style.transform='';li.style.opacity=''}
       return}
     cancel();if(!active)return;active=false;
