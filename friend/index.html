@@ -90,6 +90,7 @@ li.s-done .tx{color:var(--muted);text-decoration:line-through;text-decoration-co
 html,body{overflow-x:hidden}
 .sheet.center{align-items:center;padding:20px;box-sizing:border-box}.sheet.center .pwrap{max-width:380px}.sheet.center .panel{border-radius:26px}
 .nowadd{margin-top:2px}.nc-opts{justify-content:center;margin-top:12px}
+.gblk.tmp ul{min-height:40px;border:1.5px dashed var(--line);border-radius:12px;margin:4px 6px 8px}
 .nc-q{font:700 26px "Amatic SC",cursive;margin-bottom:6px;text-align:center}.nc-t{text-align:center;color:var(--muted);font-size:15px;margin-bottom:4px}
 .copy{text-align:center;direction:ltr;color:var(--muted);font:500 13px Fredoka,Arial,sans-serif;opacity:.75;margin:28px 0 0}
 .ib{width:22px;height:22px;border-radius:50%;border:1.3px solid var(--muted);color:var(--muted);font:600 13px Georgia,serif;font-style:italic;display:inline-flex;align-items:center;justify-content:center;background:none;margin-left:10px;cursor:pointer;order:-1}
@@ -706,6 +707,16 @@ document.addEventListener('keydown',e=>{
   // a new task is stored only once it has text (on Enter or when leaving it)
 });
 
+/* while a task is dragged, an area whose tasks are all in groups shows an empty no-group block to drop into */
+function looseSlots(){
+  document.querySelectorAll('#root section.sec[data-area]:not(.closed) .list').forEach(L=>{
+    if(L.querySelector('.gblk.loose')||!L.querySelector('.gblk[data-gk]'))return;
+    const aid=L.closest('section').dataset.area,A=areaOf(aid),blks=[...L.querySelectorAll(':scope>.gblk')];
+    const d=document.createElement('div');d.className='gblk loose tmp';d.dataset.gk=LOOSE;
+    d.innerHTML=`<div class="grp"><span>${esc(looseLabel(aid)||'כללי')}</span></div><ul class="sortable" data-a="${esc(aid)}" data-g=""></ul>`;
+    const at=A&&typeof A.looseAt==='number'?A.looseAt:blks.length;L.insertBefore(d,blks[at]||L.querySelector(':scope>.add'))});
+}
+
 /* ---------- long-press drag to reorder ---------- */
 /* On iPhone the browser takes over a moving finger to scroll and cancels the pointer.
    Once a long-press has started a drag, touch events stop the scroll and carry the drag. */
@@ -738,7 +749,7 @@ document.addEventListener('pointerdown',e=>{
   if(!li||page==='arch'||e.target.closest('.chkb,.more,.restore,[contenteditable]'))return;
   const ul=li.parentNode;let active=false;const sx=e.clientX,sy=e.clientY;
   const inNow=ul.classList.contains('nowlist'), board=$('nowb');let over=false,origNext=null,swiping=false,sdx=0;
-  const timer=setTimeout(()=>{active=true;origNext=li.nextElementSibling;li.classList.add('dragging');li.style.touchAction='none';lift(li);li._sx=sx+scrollX;li._sy=sy+scrollY;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}} ,380);
+  const timer=setTimeout(()=>{active=true;origNext=li.nextElementSibling;if(!inNow)looseSlots();li.classList.add('dragging');li.style.touchAction='none';lift(li);li._sx=sx+scrollX;li._sy=sy+scrollY;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}} ,380);
   const move=ev=>{
     if(swiping){ev.preventDefault();sdx=ev.clientX-sx;li.style.transform=`translateX(${sdx}px)`;li.style.opacity=Math.max(.2,1-Math.abs(sdx)/260);return}
     if(!active){const dx=ev.clientX-sx,dy=ev.clientY-sy;
@@ -767,9 +778,11 @@ document.addEventListener('pointerdown',e=>{
     cancel();if(!active)return;active=false;
     li.classList.remove('dragging');li.style.touchAction='';dragEnd=Date.now();
     const t=get(li.dataset.id);
-    if(over){board.classList.remove('drop');if(li.nextElementSibling!==origNext)flipInsert(ul,li,origNext);
+    const dropTmp=()=>document.querySelectorAll('.gblk.tmp').forEach(x=>{if(!x.contains(li))x.remove()});
+    if(over){board.classList.remove('drop');dropTmp();if(li.nextElementSibling!==origNext)flipInsert(ul,li,origNext);
       settle(li,()=>{if(!t.now)toNow(t,true)});return}
     const nu=li.parentNode, moved=nu!==ul;
+    if(!moved)dropTmp();
     settle(li,moved?render:null);
     const K=inNow?'nowOrder':'order', prev=li.previousElementSibling,next=li.nextElementSibling;
     const po=prev?get(prev.dataset.id)[K]||0:null,no=next?get(next.dataset.id)[K]||0:null;
