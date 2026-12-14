@@ -315,6 +315,8 @@ function groupNames(aid,{withEmpty=true}={}){
   const A=areaOf(aid), ex=(A&&A.groups)||[];
   return [...ex.filter(g=>withEmpty||fromTasks.includes(g)),...fromTasks.filter(g=>!ex.includes(g))];
 }
+/* the label of the no-group block, as the list shows it ('' when the area has no groups) */
+function looseLabel(aid){const A=areaOf(aid),g=groupNames(aid);return A&&A.looseName||(g.length?(g.includes('כללי')?'בלי קבוצה':'כללי'):'')}
 function groupsOf(list,aid,arch){
   const inList=[...new Set(list.filter(t=>t.g).map(t=>t.g))];
   const named=arch?inList:[...groupNames(aid),...inList.filter(g=>!groupNames(aid).includes(g))];
@@ -328,7 +330,7 @@ function taskLI(t,inNow){
   const st=STATUS.find(s=>s[0]===t.s)||STATUS[0];
   if(inNow){const A=areaOf(t.a);return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
     <button class="chkb" data-act="cycle" aria-label="סטטוס: ${st[1]}">${CHK}</button>
-    <div class="txw"><div class="tx">${esc(t.t)}</div><div class="from">${A?nameHTML(A.name):''}${t.g?' · '+esc(t.g):''}</div></div>
+    <div class="txw"><div class="tx">${esc(t.t)}</div><div class="from">${A?nameHTML(A.name):''}${t.g?' · '+esc(t.g):looseLabel(t.a)?' · '+esc(looseLabel(t.a)):''}</div></div>
     </li>`}
   return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
     <button class="chkb" data-act="cycle" aria-label="סטטוס: ${st[1]}">${CHK}</button>
