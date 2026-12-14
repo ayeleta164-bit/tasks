@@ -43,6 +43,8 @@ header{text-align:center;padding:30px 16px 0}
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 6' preserveAspectRatio='none'%3E%3Cpath d='M1 4 Q15 1 30 3.5 T59 2.5' stroke='black' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 6' preserveAspectRatio='none'%3E%3Cpath d='M1 4 Q15 1 30 3.5 T59 2.5' stroke='black' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 .lat{font-family:Caveat,cursive;font-weight:500;font-size:.92em}
+.fold-row{display:flex;justify-content:flex-end;margin:-6px 18px -6px}.fold{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--muted);font:400 13px Fredoka,sans-serif;cursor:pointer;padding:6px 2px}.fold svg{width:16px;height:16px}
+.panel.drag{transition:none}.panel{transition:transform .2s}
 .hand{font-family:"Gloria Hallelujah",cursive;color:var(--acc);text-align:center;font-size:24px;margin:12px 0 2px;direction:ltr}
 .sec{background:var(--card);border-radius:22px;padding:2px 14px 6px;margin:14px;box-shadow:0 4px 14px rgba(0,0,0,.04)}
 .sec-h{display:flex;align-items:center;gap:12px;padding:14px 4px 10px;cursor:pointer;border-bottom:1.5px solid var(--line)}
@@ -316,7 +318,9 @@ function render(){
     if(!any)h+=`<div class="empty">הארכיון ריק</div>`;
     root.innerHTML=h;return;
   }
-  let h=`<header><div class="logo">Tasks</div></header>${tabsHTML()}<div class="hand">to do</div>${banner}${flashEl}`;
+  const allClosed=areas().every(A=>closed[A.id]);
+  const fold=tab==='all'?`<div class="fold-row"><button class="fold" data-act="foldAll">${allClosed?'פתיחת הכל':'סגירת הכל'}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${allClosed?'<path d="M7 7l5 5 5-5M7 13l5 5 5-5"/>':'<path d="M7 17l5-5 5 5M7 11l5-5 5 5"/>'}</svg></button></div>`:'';
+  let h=`<header><div class="logo">Tasks</div></header>${tabsHTML()}<div class="hand">to do</div>${fold}${banner}${flashEl}`;
   const shown=tab==='all'?areas():[areaOf(tab)];
   for(const A of shown){
     const open=tasks.filter(t=>t.a===A.id&&!t.arch&&t.s!=='done').length;
@@ -343,6 +347,7 @@ document.addEventListener('click',e=>{
     case 'cycle':if(Date.now()-dragEnd<300)return;cycle(id);break;
     case 'menu':openTask(id);break;
     case 'restore':setArch(id,false);break;
+    case 'foldAll':{const c=!areas().every(A=>closed[A.id]);areas().forEach(A=>closed[A.id]=c);ls.set('closed',closed);render();break}
     case 'toggle':closed[el.dataset.a]=!closed[el.dataset.a];ls.set('closed',closed);render();break;
     case 'add':openAdd(el.dataset.a);break;
     case 'archive':page='arch';render();window.scrollTo(0,0);break;
@@ -356,6 +361,14 @@ $('fab').onclick=()=>openAdd(tab==='all'?null:tab);
 $('undo').onclick=undo;
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if(e.key==='Enter'&&e.target.id==='tok')document.querySelector('[data-act=connect]').click()});
+(()=>{const P=$('panel');let y0=null,dy=0,on=false;
+  P.addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest('input,textarea'))return;y0=e.touches[0].clientY;dy=0;on=false},{passive:true});
+  P.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;
+    if(!on){if(dy>6&&P.scrollTop<=0){on=true;P.classList.add('drag')}else if(Math.abs(dy)>6){y0=null;return}}
+    if(on){e.preventDefault();P.style.transform=`translateY(${Math.max(0,dy)}px)`}},{passive:false});
+  P.addEventListener('touchend',()=>{if(y0==null)return;y0=null;if(!on)return;P.classList.remove('drag');
+    if(dy>90){P.style.transform='translateY(100%)';setTimeout(()=>{closeSheet();P.style.transform=''},180)}else P.style.transform=''});
+})();
 function openSheet(){$('sheet').classList.add('open')}
 function closeSheet(){if(onClose){const f=onClose;onClose=null;f()}$('sheet').classList.remove('open')}
 let onClose=null;
