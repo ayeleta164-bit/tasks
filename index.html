@@ -43,7 +43,7 @@ header{text-align:center;padding:30px 16px 0}
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 6' preserveAspectRatio='none'%3E%3Cpath d='M1 4 Q15 1 30 3.5 T59 2.5' stroke='black' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 6' preserveAspectRatio='none'%3E%3Cpath d='M1 4 Q15 1 30 3.5 T59 2.5' stroke='black' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 .lat{font-family:Caveat,cursive;font-weight:500;font-size:.92em}
-.fold-row{display:flex;justify-content:flex-end;margin:-6px 18px -6px}.fold{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--muted);font:400 13px Fredoka,sans-serif;cursor:pointer;padding:6px 2px}.fold svg{width:16px;height:16px}
+.fold-row{display:flex;justify-content:flex-end;margin:-8px 18px -8px}.fold{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--muted);font:400 13px Fredoka,sans-serif;cursor:pointer;padding:6px 2px}.fold svg{width:16px;height:16px}
 .pwrap{position:relative;width:100%;max-width:560px;transition:transform .2s}.pwrap.drag{transition:none}
 .x-out{position:absolute;top:-17px;right:18px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 3px 10px rgba(44,44,58,.18)}.x-out svg{width:20px;height:20px}
 .hand{font-family:"Gloria Hallelujah",cursive;color:var(--acc);text-align:center;font-size:24px;margin:12px 0 2px;direction:ltr}
@@ -361,9 +361,10 @@ function render(){
   const allClosed=areas().every(A=>closed[A.id]);
   const fold=tab==='all'?`<div class="fold-row"><button class="fold" data-act="foldAll">${allClosed?'פתיחת הכל':'סגירת הכל'}</button></div>`:'';
   const na=tasks.filter(t=>t.arch&&(tab==='all'||t.a===tab)).length;
-  let h=`<header><div class="logo">Tasks</div></header>${tabsHTML()}<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button></div><div class="hand">to do</div>${fold}${banner}${flashEl}`;
+  let h=`<header><div class="logo">Tasks</div></header>${tabsHTML()}<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button></div><div class="hand">to do</div>${banner}${flashEl}`;
   if(tab==='all'){const nw=tasks.filter(t=>t.now&&!t.arch).sort((a,b)=>(a.nowOrder||0)-(b.nowOrder||0));
     h+=`<section class="sec nowb" id="nowb"><div class="now-h">now</div><ul class="sortable nowlist">${nw.map(t=>taskLI(t,true)).join('')}</ul>${nw.length?'':'<div class="now-empty">גררי לכאן משימות לעכשיו</div>'}</section>`}
+  h+=fold;
   const shown=tab==='all'?areas():[areaOf(tab)];
   for(const A of shown){
     const open=tasks.filter(t=>t.a===A.id&&!t.arch&&t.s!=='done').length;
