@@ -309,14 +309,13 @@ function groupNames(aid,{withEmpty=true}={}){
   return [...ex.filter(g=>withEmpty||fromTasks.includes(g)),...fromTasks.filter(g=>!ex.includes(g))];
 }
 /* the label of the no-group block, as the list shows it ('' when the area has no groups) */
-function looseLabel(aid){const A=areaOf(aid),g=groupNames(aid);return A&&A.looseName||(g.length?(g.includes('כללי')?'בלי קבוצה':'כללי'):'')}
+function looseLabel(aid){return ''}
 function groupsOf(list,aid,arch){
   const inList=[...new Set(list.filter(t=>t.g).map(t=>t.g))];
   const named=arch?inList:[...groupNames(aid),...inList.filter(g=>!groupNames(aid).includes(g))];
   const loose=list.filter(t=>!t.g);
   const out=named.map(g=>({g,items:list.filter(t=>t.g===g)}));
-  if(loose.length){const A0=areaOf(aid),L={g:named.length?(A0&&A0.looseName||(named.includes('כללי')?'בלי קבוצה':'כללי')):null,loose:true,items:loose};
-    const A=!arch&&A0, at=A&&typeof A.looseAt==='number'?Math.min(A.looseAt,out.length):out.length;out.splice(at,0,L)}
+  if(loose.length)out.unshift({g:null,loose:true,items:loose});   // tasks outside any group: on top, with no title
   return out;
 }
 function taskLI(t,inNow){
@@ -670,8 +669,8 @@ function looseSlots(){
     if(L.querySelector('.gblk.loose')||!L.querySelector('.gblk[data-gk]'))return;
     const aid=L.closest('section').dataset.area,A=areaOf(aid),blks=[...L.querySelectorAll(':scope>.gblk')];
     const d=document.createElement('div');d.className='gblk loose tmp';d.dataset.gk=LOOSE;
-    d.innerHTML=`<div class="grp"><span>${esc(looseLabel(aid)||'כללי')}</span></div><ul class="sortable" data-a="${esc(aid)}" data-g=""></ul>`;
-    const at=A&&typeof A.looseAt==='number'?A.looseAt:blks.length;L.insertBefore(d,blks[at]||L.querySelector(':scope>.add'))});
+    d.innerHTML=`<ul class="sortable" data-a="${esc(aid)}" data-g=""></ul>`;
+    L.insertBefore(d,blks[0]||null)});
 }
 
 /* ---------- long-press drag to reorder ---------- */
@@ -760,7 +759,7 @@ document.addEventListener('pointerdown',e=>{
   const item=grpBlk||(head?head.closest('section.sec'):tb&&tb.dataset.tab&&tb.dataset.tab!=='all'?tb:null);
   if(!item)return;
   const horiz=!!tb&&!grpBlk, box=item.parentNode, key=x=>grpBlk?x.dataset.gk:horiz?x.dataset.tab:x.dataset.area;
-  const peers=()=>[...box.children].filter(x=>x!==item&&key(x)&&key(x)!=='all');
+  const peers=()=>[...box.children].filter(x=>x!==item&&key(x)&&key(x)!=='all'&&key(x)!==LOOSE);
   let active=false;const sx=e.clientX,sy=e.clientY;
   const timer=setTimeout(()=>{active=true;item.classList.add('dragging');item.style.touchAction='none';box.style.touchAction='none';lift(item);item._sx=sx+scrollX;item._sy=sy+scrollY;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},380);
   const move=ev=>{
