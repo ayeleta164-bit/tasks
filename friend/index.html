@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Tasks</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -456,7 +456,7 @@ document.addEventListener('click',e=>{
     case 'tour':startTour();break;
     case 'home':page='main';render();break;
     case 'newArea':openAddArea();break;
-    case 'connect':{const v=($('tok').value||'').trim();if(!v)return;token=v;ls.set('ghToken',v);mode='loading';render();boot();break}
+    case 'connect':{const v=($('tok').value||'').trim();if(!v)return;$('tok').blur();token=v;ls.set('ghToken',v);mode='loading';render();boot();break}
     case 'reconnect':mode='auth';render();break;
   }
 });
