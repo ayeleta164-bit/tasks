@@ -57,6 +57,9 @@ header{text-align:center;padding:30px 16px 0}
 .grp{font:500 21px Caveat,"Amatic SC",cursive;color:var(--acc);margin:10px 6px 0;text-align:right}
 ul{list-style:none}
 li.task{display:flex;align-items:center;gap:10px;padding:11px 6px;border-bottom:1px solid var(--line);background:var(--card);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sec-h,.tab,li.task{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sec.dragging{box-shadow:0 10px 28px rgba(125,121,198,.3);position:relative;z-index:3;transform:scale(1.02)}
+.tab.dragging{opacity:1;background:#fff;border-radius:14px;box-shadow:0 6px 16px rgba(125,121,198,.3);position:relative;z-index:3}
 li.task.dragging{box-shadow:0 6px 18px rgba(125,121,198,.25);border-radius:12px;position:relative;z-index:3}
 .chkb{background:none;border:0;padding:4px;margin:-4px;cursor:pointer;flex:none;display:flex}
 .chk{width:24px;height:24px}
@@ -326,7 +329,7 @@ function render(){
     const open=tasks.filter(t=>t.a===A.id&&!t.arch&&t.s!=='done').length;
     const isClosed=tab==='all'&&closed[A.id];
     const head=tab==='all'?`<div class="sec-h" data-act="toggle" data-a="${esc(A.id)}">${icon(A.icon).replace('<svg','<svg class="ic"')}<span class="nm">${nameHTML(A.name)}</span><span class="ct">${open}</span>${CHEV}</div>`:'';
-    h+=`<section class="sec ${isClosed?'closed':''}">${head}<div class="list">${listFor(A.id,false)}<button class="add" data-act="add" data-a="${esc(A.id)}"><b>+</b>משימה חדשה</button></div></section>`;
+    h+=`<section class="sec ${isClosed?'closed':''}" data-area="${esc(A.id)}">${head}<div class="list">${listFor(A.id,false)}<button class="add" data-act="add" data-a="${esc(A.id)}"><b>+</b>משימה חדשה</button></div></section>`;
   }
   const na=tasks.filter(t=>t.arch&&(tab==='all'||t.a===tab)).length;
   h+=`<button class="arch-link" data-act="archive">${ICONS.box} archive (${na})</button>`;
@@ -341,14 +344,14 @@ function nextOrder(){return tasks.reduce((m,t)=>Math.max(m,t.order||0),0)+1}
 
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act],[data-tab]');if(!el)return;
-  if(el.dataset.tab){tab=el.dataset.tab;ls.set('tab',tab);render();window.scrollTo(0,0);return}
+  if(el.dataset.tab){if(Date.now()-dragEnd<300)return;tab=el.dataset.tab;ls.set('tab',tab);render();window.scrollTo(0,0);return}
   const li=el.closest('li.task');const id=li&&li.dataset.id;
   switch(el.dataset.act){
     case 'cycle':if(Date.now()-dragEnd<300)return;cycle(id);break;
     case 'menu':openTask(id);break;
     case 'restore':setArch(id,false);break;
     case 'foldAll':{const c=!areas().every(A=>closed[A.id]);areas().forEach(A=>closed[A.id]=c);ls.set('closed',closed);render();break}
-    case 'toggle':closed[el.dataset.a]=!closed[el.dataset.a];ls.set('closed',closed);render();break;
+    case 'toggle':if(Date.now()-dragEnd<300)return;closed[el.dataset.a]=!closed[el.dataset.a];ls.set('closed',closed);render();break;
     case 'add':openAdd(el.dataset.a);break;
     case 'archive':page='arch';render();window.scrollTo(0,0);break;
     case 'home':page='main';render();break;
@@ -494,7 +497,38 @@ document.addEventListener('pointerdown',e=>{
   document.addEventListener('pointermove',move,{passive:false});
   document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
 });
-document.addEventListener('contextmenu',e=>{if(e.target.closest('li.task'))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('li.task,.sec-h,.tab'))e.preventDefault()});
+
+/* ---------- long-press drag to reorder areas: area cards in "all", and the tabs ---------- */
+document.addEventListener('pointerdown',e=>{
+  if(page==='arch')return;
+  const head=e.target.closest('.sec-h'), tb=e.target.closest('.tab');
+  const item=head?head.closest('section.sec'):tb&&tb.dataset.tab&&tb.dataset.tab!=='all'?tb:null;
+  if(!item)return;
+  const horiz=!!tb, box=item.parentNode, key=x=>horiz?x.dataset.tab:x.dataset.area;
+  const peers=()=>[...box.children].filter(x=>x!==item&&key(x)&&key(x)!=='all');
+  let active=false;const sx=e.clientX,sy=e.clientY;
+  const timer=setTimeout(()=>{active=true;item.classList.add('dragging');item.style.touchAction='none';box.style.touchAction='none';try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},380);
+  const move=ev=>{
+    if(!active){if(Math.abs(ev.clientX-sx)>8||Math.abs(ev.clientY-sy)>8)cancel();return}
+    ev.preventDefault();
+    const after=peers().find(x=>{const r=x.getBoundingClientRect();
+      return horiz?(document.dir==='rtl'||getComputedStyle(box).direction==='rtl'?ev.clientX>r.left+r.width/2:ev.clientX<r.left+r.width/2):ev.clientY<r.top+r.height/2});
+    const ref=after||(horiz?null:box.querySelector('.arch-link'));
+    if(ref!==item.nextElementSibling&&ref!==item)box.insertBefore(item,ref);
+  };
+  const cancel=()=>{clearTimeout(timer);document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up)};
+  const up=()=>{
+    cancel();if(!active)return;
+    item.classList.remove('dragging');item.style.touchAction='';box.style.touchAction='';dragEnd=Date.now();
+    const ids=[...box.children].map(key).filter(k=>k&&k!=='all');
+    safe((async()=>{await ensureAreasStored();
+      ids.forEach((id,i)=>{const a=storedAreas.find(x=>x.id===id);if(a&&a.order!==i+1){a.order=i+1;store.putArea(a)}});
+      render()})());
+  };
+  document.addEventListener('pointermove',move,{passive:false});
+  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
+});
 
 /* ---------- boot ---------- */
 pending=ls.get('pending',[]);
