@@ -55,6 +55,8 @@ header{text-align:center;padding:30px 16px 0}
 .chev{width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:1.6;transition:transform .2s}
 .sec.closed .chev{transform:rotate(90deg)}
 .sec.closed .list{display:none}
+.grp{display:flex;align-items:center;justify-content:space-between}
+.grp .gmenu,.sec-h .amenu{padding:0 6px;font-size:18px;margin-inline-start:auto}
 .grp{font:500 21px Caveat,"Amatic SC",cursive;color:var(--acc);margin:10px 6px 0;text-align:right}
 ul{list-style:none}
 li.task{display:flex;align-items:center;gap:10px;padding:11px 6px;border-bottom:1px solid var(--line);background:var(--card);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -78,6 +80,7 @@ li.s-done .tx{color:var(--muted);text-decoration:line-through;text-decoration-co
 .list>.gblk:last-child>ul>li.task:last-child{border-bottom:0}
 .add{display:flex;gap:10px;align-items:center;padding:11px 6px;color:var(--muted);font-size:15px;cursor:pointer;background:none;border:0;width:100%;text-align:right}
 .add b{font-size:22px;color:var(--acc);font-weight:500;width:24px;text-align:center}
+.arch-row{display:flex;justify-content:flex-end;margin:-2px 16px -14px}.arch-mini{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--muted);font:500 16px Caveat,cursive;direction:ltr;cursor:pointer;padding:2px}.arch-mini svg{width:20px;height:20px}
 .arch-link{display:flex;align-items:center;justify-content:center;gap:6px;margin:26px auto 0;font:500 22px Caveat,cursive;color:var(--muted);cursor:pointer;direction:ltr;background:none;border:0}
 .arch-link svg{width:30px;height:30px}
 .back{position:absolute;top:22px;right:18px;font-size:15px;color:var(--acc);cursor:pointer;background:none;border:0;z-index:4}
@@ -263,9 +266,18 @@ async function refresh(){
   try{const old=sha;await pull();if(sha!==old||mode!=='db'){adopt(remote);mode='db';render()}if(pending.length)flush()}
   catch(e){console.error(e);if(e.auth&&mode!=='db'){mode='auth';render()}}
 }
+/* groups stay until deleted by hand: any group a task uses is kept in its area's list */
+function syncGroups(aid){
+  const A=(storedAreas||[]).find(x=>x.id===aid);if(!A)return;
+  const used=[...new Set(tasks.filter(t=>t.a===aid&&t.g).sort((a,b)=>a.order-b.order).map(t=>t.g))];
+  const cur=A.groups||[];if(used.every(g=>cur.includes(g)))return;
+  const shown=groupNames(aid);A.groups=[...shown,...used.filter(g=>!shown.includes(g))];queue({k:'area',v:A});
+}
+function afterTask(id){const t=get(id);if(!t||!t.g)return;
+  if(storedAreas&&storedAreas.length)syncGroups(t.a);else safe(ensureAreasStored().then(()=>syncGroups(t.a)))}
 const store={
-  putTask:t=>queue({k:'put',id:t.id,v:t}),
-  patchTask:(id,p)=>queue({k:'patch',id,v:p}),
+  putTask:t=>{const r=queue({k:'put',id:t.id,v:t});afterTask(t.id);return r},
+  patchTask:(id,p)=>{const r=queue({k:'patch',id,v:p});if('g' in p||'a' in p)afterTask(id);return r},
   delTask:id=>queue({k:'del',id}),
   putArea:a=>queue({k:'area',v:a})
 };
@@ -288,7 +300,7 @@ function groupsOf(list,aid,arch){
   const named=arch?inList:[...groupNames(aid),...inList.filter(g=>!groupNames(aid).includes(g))];
   const loose=list.filter(t=>!t.g);
   const out=named.map(g=>({g,items:list.filter(t=>t.g===g)}));
-  if(loose.length)out.push({g:named.length?'כללי':null,loose:true,items:loose});
+  if(loose.length)out.push({g:named.length?(named.includes('כללי')?'בלי קבוצה':'כללי'):null,loose:true,items:loose});
   return out;
 }
 function taskLI(t){
@@ -301,7 +313,7 @@ function taskLI(t){
 }
 function listFor(aid,arch){
   const ts=tasks.filter(t=>t.a===aid&&!!t.arch===arch).sort((a,b)=>a.order-b.order);
-  return groupsOf(ts,aid,arch).map(G=>`<div class="gblk${G.loose?' loose':''}"${G.loose?'':` data-gk="${esc(G.g)}"`}>`+(G.g?`<div class="grp">${esc(G.g)}</div>`:'')+
+  return groupsOf(ts,aid,arch).map(G=>`<div class="gblk${G.loose?' loose':''}"${G.loose?'':` data-gk="${esc(G.g)}"`}>`+(G.g?`<div class="grp"><span>${esc(G.g)}</span>${G.loose||arch?'':`<button class="more gmenu" data-act="groupMenu" data-a="${esc(aid)}" data-g="${esc(G.g)}" aria-label="אפשרויות קבוצה">⋯</button>`}</div>`:'')+
     `<ul class="sortable" data-a="${esc(aid)}" data-g="${G.loose?'':esc(G.g)}">${G.items.map(taskLI).join('')}</ul>`+
     (!G.items.length&&!arch?`<button class="add" data-act="addIn" data-a="${esc(aid)}" data-g="${esc(G.g)}"><b>+</b>משימה חדשה</button>`:'')+`</div>`).join('');
 }
@@ -337,16 +349,15 @@ function render(){
   }
   const allClosed=areas().every(A=>closed[A.id]);
   const fold=tab==='all'?`<div class="fold-row"><button class="fold" data-act="foldAll">${allClosed?'פתיחת הכל':'סגירת הכל'}</button></div>`:'';
-  let h=`<header><div class="logo">Tasks</div></header>${tabsHTML()}<div class="hand">to do</div>${fold}${banner}${flashEl}`;
+  const na=tasks.filter(t=>t.arch&&(tab==='all'||t.a===tab)).length;
+  let h=`<header><div class="logo">Tasks</div></header>${tabsHTML()}<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button></div><div class="hand">to do</div>${fold}${banner}${flashEl}`;
   const shown=tab==='all'?areas():[areaOf(tab)];
   for(const A of shown){
     const open=tasks.filter(t=>t.a===A.id&&!t.arch&&t.s!=='done').length;
     const isClosed=tab==='all'&&closed[A.id];
-    const head=tab==='all'?`<div class="sec-h" data-act="toggle" data-a="${esc(A.id)}">${icon(A.icon).replace('<svg','<svg class="ic"')}<span class="nm">${nameHTML(A.name)}</span><span class="ct">${open}</span>${CHEV}</div>`:'';
+    const head=tab==='all'?`<div class="sec-h" data-act="toggle" data-a="${esc(A.id)}">${icon(A.icon).replace('<svg','<svg class="ic"')}<span class="nm">${nameHTML(A.name)}</span><span class="ct">${open}</span>${CHEV}<button class="more amenu" data-act="areaMenu" data-a="${esc(A.id)}" aria-label="אפשרויות תחום">⋯</button></div>`:'';
     h+=`<section class="sec ${isClosed?'closed':''}" data-area="${esc(A.id)}">${head}<div class="list">${listFor(A.id,false)}${tasks.some(t=>t.a===A.id&&!t.arch)?'':`<button class="add" data-act="add" data-a="${esc(A.id)}"><b>+</b>משימה חדשה</button>`}</div></section>`;
   }
-  const na=tasks.filter(t=>t.arch&&(tab==='all'||t.a===tab)).length;
-  h+=`<button class="arch-link" data-act="archive">${ICONS.box} archive (${na})</button>`;
   root.innerHTML=h;
 }
 
@@ -367,6 +378,8 @@ document.addEventListener('click',e=>{
     case 'foldAll':{const c=!areas().every(A=>closed[A.id]);areas().forEach(A=>closed[A.id]=c);ls.set('closed',closed);render();break}
     case 'toggle':if(Date.now()-dragEnd<300)return;closed[el.dataset.a]=!closed[el.dataset.a];ls.set('closed',closed);render();break;
     case 'add':openAdd(el.dataset.a);break;
+    case 'areaMenu':openAreaMenu(el.dataset.a);break;
+    case 'groupMenu':openGroupMenu(el.dataset.a,el.dataset.g);break;
     case 'addIn':{const n={id:uid(),t:'',fresh:true,a:el.dataset.a,g:el.dataset.g,s:'todo',arch:false,order:nextOrder(),created:Date.now()};
       tasks.push(n);render();const li=document.querySelector(`li.task[data-id="${n.id}"]`);if(li)startEdit(li);break}
     case 'archive':page='arch';render();window.scrollTo(0,0);break;
@@ -462,6 +475,49 @@ function openTask(id){
   };
   const commitText=()=>{const v=$('edTx')&&$('edTx').value.trim();if(v&&v!==t.t){t.t=v;render();safe(store.patchTask(id,{t:v}))}};
   onClose=commitText;
+  draw();openSheet();
+}
+
+/* area and group menus: rename, delete */
+function openAreaMenu(aid){
+  const A=areaOf(aid);if(!A)return;$('panel').innerHTML='';let ic=A.icon,armed=false;
+  const n=tasks.filter(t=>t.a===aid).length;
+  const draw=()=>{const cur=$('mName')?$('mName').value:A.name;
+    $('panel').innerHTML=`<div class="tape"></div><input type="text" id="mName" value="${esc(cur)}" autocomplete="off">
+      <div class="lbl">אייקון</div><div class="opts">${PICK.map(k=>`<button type="button" class="opt ${ic===k?'on':''}" data-ic="${k}" style="padding:4px 8px" aria-label="${k}">${ICONS[k]}</button>`).join('')}</div>
+      <div class="act"><button class="btn del" data-x="del" style="flex:1">${armed?'למחוק את התחום'+(n?` ואת ${n} המשימות שבו`:'')+'?':'מחיקת התחום'}</button></div>`;
+    $('panel').querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{ic=b.dataset.ic;draw()});
+    $('panel').querySelector('[data-x=del]').onclick=()=>{if(!armed){armed=true;draw();return}
+      onClose=null;$('sheet').classList.remove('open');
+      safe((async()=>{await ensureAreasStored();
+        for(const t of tasks.filter(t=>t.a===aid))store.delTask(t.id);
+        tasks=tasks.filter(t=>t.a!==aid);storedAreas=storedAreas.filter(x=>x.id!==aid);queue({k:'adel',id:aid});
+        if(tab===aid){tab='all';ls.set('tab',tab)}render();flash('התחום נמחק')})());};
+  };
+  onClose=()=>{const v=($('mName').value||'').trim();if((v&&v!==A.name)||ic!==A.icon)safe((async()=>{await ensureAreasStored();
+    const S=storedAreas.find(x=>x.id===aid);if(!S)return;if(v)S.name=v;S.icon=ic;render();await store.putArea(S)})())};
+  draw();openSheet();
+}
+function openGroupMenu(aid,g){
+  $('panel').innerHTML='';let armed=false;const n=tasks.filter(t=>t.a===aid&&t.g===g).length;
+  const draw=()=>{const cur=$('mName')?$('mName').value:g;
+    $('panel').innerHTML=`<div class="tape"></div><input type="text" id="mName" value="${esc(cur)}" autocomplete="off">
+      <div class="act"><button class="btn del" data-x="del" style="flex:1">${armed?'למחוק את הקבוצה'+(n?` ואת ${n} המשימות שבה`:'')+'?':'מחיקת הקבוצה'}</button></div>`;
+    $('panel').querySelector('[data-x=del]').onclick=()=>{if(!armed){armed=true;draw();return}
+      onClose=null;$('sheet').classList.remove('open');
+      safe((async()=>{await ensureAreasStored();
+        const keep=groupNames(aid).filter(x=>x!==g);
+        for(const t of tasks.filter(t=>t.a===aid&&t.g===g))store.delTask(t.id);
+        tasks=tasks.filter(t=>!(t.a===aid&&t.g===g));
+        const S=storedAreas.find(x=>x.id===aid);if(S){S.groups=keep;store.putArea(S)}
+        render();flash('הקבוצה נמחקה')})());};
+  };
+  onClose=()=>{const v=($('mName').value||'').trim();if(!v||v===g)return;
+    safe((async()=>{await ensureAreasStored();const S=storedAreas.find(x=>x.id===aid);
+      const order=groupNames(aid).map(x=>x===g?v:x);
+      if(S){S.groups=[...new Set(order)];store.putArea(S)}
+      for(const t of tasks.filter(t=>t.a===aid&&t.g===g)){t.g=v;queue({k:'patch',id:t.id,v:{g:v}})}
+      render()})())};
   draw();openSheet();
 }
 
@@ -644,7 +700,9 @@ if(token&&cached){tasks=cached.tasks||[];storedAreas=cached.areas||null;mode='db
 else if(!token)mode='auth';
 render();
 async function boot(){
-  try{await pull();adopt(remote);mode='db';render();if(pending.length)flush()}
+  try{await pull();adopt(remote);mode='db';
+    if(storedAreas&&storedAreas.length){replaying=true;areas().forEach(A=>syncGroups(A.id));replaying=false}
+    render();if(pending.length)flush()}
   catch(e){console.error(e);if(e.auth){mode='auth'}else if(mode!=='db'){mode='error'}else flash('אין חיבור כרגע, מציג את השמירה האחרונה');render()}
 }
 if(token)boot();
