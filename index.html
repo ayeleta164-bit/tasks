@@ -503,7 +503,7 @@ function openTask(id){
 /* after swiping a task off the now board */
 function openNowChoice(t){
   $('panel').innerHTML=`<div class="tape"></div><div class="nc-q">להוריד את המשימה מהלוח?</div><div class="nc-t">${esc(t.t)}</div>
-    <div class="act"><button class="btn main" data-x="keep">להשאיר רק ברשימה</button></div>
+    <div class="act"><button class="btn main" data-x="keep">להשאיר ברשימה</button></div>
     <div class="act" style="margin-top:10px"><button class="btn del" data-x="del" style="flex:1">למחוק לגמרי</button></div>`;
   const P=$('panel');
   onClose=()=>render();   // closed without choosing: the task stays on the board
