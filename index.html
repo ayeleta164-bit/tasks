@@ -278,8 +278,14 @@ async function ensureAreasStored(){
 }
 
 /* ---------- render ---------- */
-function groupsOf(list){
-  const named=[...new Set(list.filter(t=>t.g).map(t=>t.g))];
+function groupNames(aid,{withEmpty=true}={}){
+  const fromTasks=[...new Set(tasks.filter(t=>t.a===aid&&!t.arch&&t.g).sort((a,b)=>a.order-b.order).map(t=>t.g))];
+  const A=areaOf(aid), ex=(A&&A.groups)||[];
+  return [...ex.filter(g=>withEmpty||fromTasks.includes(g)),...fromTasks.filter(g=>!ex.includes(g))];
+}
+function groupsOf(list,aid,arch){
+  const inList=[...new Set(list.filter(t=>t.g).map(t=>t.g))];
+  const named=arch?inList:[...groupNames(aid),...inList.filter(g=>!groupNames(aid).includes(g))];
   const loose=list.filter(t=>!t.g);
   const out=named.map(g=>({g,items:list.filter(t=>t.g===g)}));
   if(loose.length)out.push({g:named.length?'כללי':null,loose:true,items:loose});
@@ -295,8 +301,9 @@ function taskLI(t){
 }
 function listFor(aid,arch){
   const ts=tasks.filter(t=>t.a===aid&&!!t.arch===arch).sort((a,b)=>a.order-b.order);
-  return groupsOf(ts).map(G=>`<div class="gblk${G.loose?' loose':''}"${G.loose?'':` data-gk="${esc(G.g)}"`}>`+(G.g?`<div class="grp">${esc(G.g)}</div>`:'')+
-    `<ul class="sortable" data-a="${esc(aid)}" data-g="${G.loose?'':esc(G.g)}">${G.items.map(taskLI).join('')}</ul></div>`).join('');
+  return groupsOf(ts,aid,arch).map(G=>`<div class="gblk${G.loose?' loose':''}"${G.loose?'':` data-gk="${esc(G.g)}"`}>`+(G.g?`<div class="grp">${esc(G.g)}</div>`:'')+
+    `<ul class="sortable" data-a="${esc(aid)}" data-g="${G.loose?'':esc(G.g)}">${G.items.map(taskLI).join('')}</ul>`+
+    (!G.items.length&&!arch?`<button class="add" data-act="addIn" data-a="${esc(aid)}" data-g="${esc(G.g)}"><b>+</b>משימה חדשה</button>`:'')+`</div>`).join('');
 }
 function tabsHTML(){
   const all=[{id:'all',name:'הכל',icon:'all'},...areas()];
@@ -360,6 +367,8 @@ document.addEventListener('click',e=>{
     case 'foldAll':{const c=!areas().every(A=>closed[A.id]);areas().forEach(A=>closed[A.id]=c);ls.set('closed',closed);render();break}
     case 'toggle':if(Date.now()-dragEnd<300)return;closed[el.dataset.a]=!closed[el.dataset.a];ls.set('closed',closed);render();break;
     case 'add':openAdd(el.dataset.a);break;
+    case 'addIn':{const n={id:uid(),t:'',fresh:true,a:el.dataset.a,g:el.dataset.g,s:'todo',arch:false,order:nextOrder(),created:Date.now()};
+      tasks.push(n);render();const li=document.querySelector(`li.task[data-id="${n.id}"]`);if(li)startEdit(li);break}
     case 'archive':page='arch';render();window.scrollTo(0,0);break;
     case 'home':page='main';render();break;
     case 'newArea':openAddArea();break;
@@ -393,7 +402,7 @@ function openAdd(aid){
 function drawAdd(){
   if($('newTx'))draft.text=$('newTx').value;
   if($('newA'))draft.aName=$('newA').value;
-  const gs=draft.newA?[]:[...new Set(tasks.filter(t=>t.a===draft.a&&t.g).map(t=>t.g))];
+  const gs=draft.newA?[]:groupNames(draft.a);
   $('panel').innerHTML=`<div class="tape"></div><h3>משימה חדשה</h3>
     <form id="addForm"><input type="text" id="newTx" placeholder="מה צריך לעשות?" value="${esc(draft.text)}" autocomplete="off">
     <div class="lbl">תחום</div><div class="opts">${areas().map(A=>`<button type="button" class="opt ${A.id===draft.a&&!draft.newA?'on':''}" data-da="${esc(A.id)}">${nameHTML(A.name)}</button>`).join('')}<button type="button" class="opt ${draft.newA?'on':''}" data-danew="1">+ תחום חדש</button></div>
@@ -413,16 +422,21 @@ function drawAdd(){
   $('addForm').onsubmit=ev=>{ev.preventDefault();saveNew()};
 }
 async function saveNew(){
-  const text=$('newTx').value.trim();if(!text){$('newTx').focus();return}
+  const text=$('newTx').value.trim();
   let g=draft.g;if(draft.newG)g=($('newG').value||'').trim()||null;
+  if(!text&&!draft.newA&&!(draft.newG&&g)){$('newTx').focus();return}
   let newArea=null;
   if(draft.newA){const n=($('newA').value||'').trim();if(!n){$('newA').focus();return}
     newArea={id:uid(),name:n,icon:draft.aIcon||'star',order:areas().reduce((m,x)=>Math.max(m,x.order),0)+1};draft.a=newArea.id}
-  const t={id:uid(),t:text,a:draft.a,s:'todo',arch:false,order:nextOrder(),created:Date.now()};
-  if(g)t.g=g;
+  const t=text?{id:uid(),t:text,a:draft.a,s:'todo',arch:false,order:nextOrder(),created:Date.now()}:null;
+  if(t&&g)t.g=g;
   safe((async()=>{await ensureAreasStored();
-    if(newArea){storedAreas.push(newArea);await store.putArea(newArea);if(tab!=='all'){tab=newArea.id;ls.set('tab',tab)}}
-    tasks.push(t);closeSheet();render();await store.putTask(t)})());
+    if(newArea){if(g&&!t)newArea.groups=[g];storedAreas.push(newArea);await store.putArea(newArea);if(tab!=='all'){tab=newArea.id;ls.set('tab',tab)}}
+    else if(g&&!t){const A=storedAreas.find(x=>x.id===draft.a);if(A&&!groupNames(A.id).includes(g)){A.groups=[...groupNames(A.id),g];await store.putArea(A)}}
+    if(t)tasks.push(t);
+    if(!t&&tab!=='all'&&tab!==draft.a){tab=draft.a;ls.set('tab',tab)}
+    if(!t&&closed[draft.a]){closed[draft.a]=false;ls.set('closed',closed)}
+    closeSheet();render();if(t)await store.putTask(t)})());
 }
 
 /* task menu */
@@ -431,7 +445,7 @@ function openTask(id){
   const t=get(id);if(!t)return;delArm=false;newGE=false;$('panel').innerHTML='';
   const draw=()=>{
     const cur=$('edTx')?$('edTx').value:t.t;
-    const gs=[...new Set(tasks.filter(x=>x.a===t.a&&x.g).map(x=>x.g))];
+    const gs=groupNames(t.a);
     $('panel').innerHTML=`<div class="tape"></div><input type="text" id="edTx" value="${esc(cur)}" autocomplete="off">
       <div class="lbl">סטטוס</div><div class="opts">${STATUS.map(([k,n,c])=>`<button type="button" class="opt ${t.s===k?'on':''}" data-st="${k}"><span class="dot" style="background:${c}"></span>${n}</button>`).join('')}</div>
       <div class="lbl">תחום</div><div class="opts">${areas().map(A=>`<button type="button" class="opt ${t.a===A.id?'on':''}" data-ar="${esc(A.id)}">${nameHTML(A.name)}</button>`).join('')}</div>
@@ -589,7 +603,9 @@ document.addEventListener('pointerdown',e=>{
       const ts=tasks.filter(t=>t.a===aid&&!t.arch).sort((a,b)=>a.order-b.order);
       const slots=ts.map(t=>t.order), seq=[...gs.flatMap(g=>ts.filter(t=>t.g===g)),...ts.filter(t=>!t.g)];
       seq.forEach((t,i)=>{if(t.order!==slots[i]){t.order=slots[i];safe(store.patchTask(t.id,{order:t.order}))}});
-      render();return;
+      safe((async()=>{await ensureAreasStored();const A=storedAreas.find(x=>x.id===aid);
+        if(A&&JSON.stringify(A.groups||[])!==JSON.stringify(gs)){A.groups=gs;await store.putArea(A)}render()})());
+      return;
     }
     const ids=[...box.children].map(key).filter(k=>k&&k!=='all');
     safe((async()=>{await ensureAreasStored();
