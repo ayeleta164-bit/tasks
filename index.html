@@ -80,12 +80,12 @@ li.s-done .tx{color:var(--muted);text-decoration:line-through;text-decoration-co
 .list>.gblk:last-child>ul>li.task:last-child{border-bottom:0}
 .add{display:flex;gap:10px;align-items:center;padding:11px 6px;color:var(--muted);font-size:15px;cursor:pointer;background:none;border:0;width:100%;text-align:right}
 .add b{font-size:22px;color:var(--acc);font-weight:500;width:24px;text-align:center}
-.nowb{background:#fbfaff;border:1.5px dashed var(--s-todo);box-shadow:none;transition:background .15s,border-color .15s}
+.nowb{overflow:hidden;background:#fbfaff;border:1.5px dashed var(--s-todo);box-shadow:none;transition:background .15s,border-color .15s}
 .nowb.drop{background:#efedfb;border-color:var(--acc)}
 .now-h{font-family:"Gloria Hallelujah",cursive;color:var(--acc);font-size:21px;direction:ltr;text-align:right;padding:8px 4px 2px}
 .nowlist li.task{background:transparent}.nowlist li.task:last-child{border-bottom:0}.txw{flex:1;min-width:0}.from{font-size:12px;color:var(--muted);margin-top:1px}
 .now-empty{color:var(--muted);font-size:14px;text-align:center;padding:10px 6px 14px}
-.unnow{font-size:14px!important}
+html,body{overflow-x:hidden}
 .arch-row{display:flex;justify-content:flex-end;margin:-2px 16px -14px}.arch-mini{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--muted);font:500 16px Caveat,cursive;direction:ltr;cursor:pointer;padding:2px}.arch-mini svg{width:20px;height:20px}
 .arch-link{display:flex;align-items:center;justify-content:center;gap:6px;margin:26px auto 0;font:500 22px Caveat,cursive;color:var(--muted);cursor:pointer;direction:ltr;background:none;border:0}
 .arch-link svg{width:30px;height:30px}
@@ -315,7 +315,7 @@ function taskLI(t,inNow){
   if(inNow){const A=areaOf(t.a);return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
     <button class="chkb" data-act="cycle" aria-label="סטטוס: ${st[1]}">${CHK}</button>
     <div class="txw"><div class="tx">${esc(t.t)}</div><div class="from">${A?nameHTML(A.name):''}${t.g?' · '+esc(t.g):''}</div></div>
-    <button class="more unnow" data-act="unnow" aria-label="הסרה מ־now">✕</button></li>`}
+    </li>`}
   return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
     <button class="chkb" data-act="cycle" aria-label="סטטוס: ${st[1]}">${CHK}</button>
     <div class="tx">${esc(t.t)}</div>
@@ -636,10 +636,13 @@ document.addEventListener('pointerdown',e=>{
   const li=e.target.closest('li.task');
   if(!li||page==='arch'||e.target.closest('.chkb,.more,.restore,[contenteditable]'))return;
   const ul=li.parentNode;let active=false;const sx=e.clientX,sy=e.clientY;
-  const inNow=ul.classList.contains('nowlist'), board=$('nowb');let over=false,origNext=null;
+  const inNow=ul.classList.contains('nowlist'), board=$('nowb');let over=false,origNext=null,swiping=false,sdx=0;
   const timer=setTimeout(()=>{active=true;origNext=li.nextElementSibling;li.classList.add('dragging');li.style.touchAction='none';lift(li);li._sx=sx+scrollX;li._sy=sy+scrollY;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}} ,380);
   const move=ev=>{
-    if(!active){if(Math.abs(ev.clientX-sx)>8||Math.abs(ev.clientY-sy)>8)cancel();return}
+    if(swiping){ev.preventDefault();sdx=ev.clientX-sx;li.style.transform=`translateX(${sdx}px)`;li.style.opacity=Math.max(.2,1-Math.abs(sdx)/260);return}
+    if(!active){const dx=ev.clientX-sx,dy=ev.clientY-sy;
+      if(inNow&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){swiping=true;clearTimeout(timer);li.style.transition='none';return}
+      if(Math.abs(dx)>8||Math.abs(dy)>8)cancel();return}
     ev.preventDefault();
     if(board&&!inNow){const r=board.getBoundingClientRect();over=ev.clientY<r.bottom+6&&ev.clientY>r.top-30;board.classList.toggle('drop',over)}
     if(!over){
@@ -649,10 +652,15 @@ document.addEventListener('pointerdown',e=>{
     }
     follow(li,ev,false);
   };
-  const pc=()=>{if(!active)cancel()};
+  const pc=()=>{if(!active&&!swiping)cancel()};
   const cancel=()=>{clearTimeout(timer);if(touchDrag&&touchDrag.id===timer)touchDrag=null;document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',pc)};
-  touchDrag={move,end:()=>up(),on:()=>active,id:timer};
+  touchDrag={move,end:()=>up(),on:()=>active||swiping,id:timer};
   const up=()=>{
+    if(swiping){swiping=false;cancel();dragEnd=Date.now();const t=get(li.dataset.id);li.style.transition='transform .2s ease,opacity .2s ease';
+      if(Math.abs(sdx)>90&&t){li.style.transform=`translateX(${sdx>0?'110%':'-110%'})`;li.style.opacity='0';
+        setTimeout(()=>{t.now=false;render();safe(store.patchTask(t.id,{now:false}))},200)}
+      else{li.style.transform='';li.style.opacity=''}
+      return}
     cancel();if(!active)return;active=false;
     li.classList.remove('dragging');li.style.touchAction='';dragEnd=Date.now();
     const t=get(li.dataset.id);
