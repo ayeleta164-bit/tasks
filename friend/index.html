@@ -723,8 +723,9 @@ function renameGroup(aid,g,v){if(!v||v===g)return;if(gclosed[aid+'|'+g]){delete 
     for(const t of tasks.filter(t=>t.a===aid&&t.g===g)){t.g=v;queue({k:'patch',id:t.id,v:{g:v}})}
     render()})())}
 /* Enter on a category's or an area's name: a new task at the top of it */
-function newAtTop(aid,g){const ts=tasks.filter(t=>t.a===aid&&!t.arch&&(g==null?!t.g:t.g===g));
-  const n={id:uid(),t:'',fresh:true,a:aid,s:'todo',arch:false,order:ts.length?Math.min(...ts.map(t=>t.order))-1:nextOrder(),created:Date.now()};if(g!=null)n.g=g;
+function newAtTop(aid,g,atEnd,looseFirst){const ts=tasks.filter(t=>t.a===aid&&!t.arch&&(g==null?!t.g:t.g===g));
+  const n={id:uid(),t:'',fresh:true,a:aid,s:'todo',arch:false,order:!ts.length?nextOrder():atEnd?Math.max(...ts.map(t=>t.order))+1:Math.min(...ts.map(t=>t.order))-1,created:Date.now()};if(g!=null)n.g=g;
+  if(looseFirst&&!ts.length){const S=(storedAreas||[]).find(x=>x.id===aid);if(S&&S.looseAt!=null){delete S.looseAt;safe(store.putArea(S))}}   // tasks with no category, above the first one
   if(g!=null&&gclosed[aid+'|'+g]){delete gclosed[aid+'|'+g];ls.set('gclosed',gclosed)}if(closed[aid]){closed[aid]=false;ls.set('closed',closed)}
   tasks.push(n);renderLater=false;render();const li=document.querySelector(`section[data-area] li.task[data-id="${n.id}"]`);if(li)startEdit(li)}
 function renameArea(aid,v){const A=areaOf(aid);if(!A||!v||v===A.name)return;
@@ -748,9 +749,15 @@ function inlineEdit(key){
   el.setAttribute('contenteditable','plaintext-only');if(el.contentEditable!=='plaintext-only')el.setAttribute('contenteditable','true');
   el.focus();caretEnd(el);
   let done=false;
-  const fin=save=>{if(done)return;done=true;const v=el.innerText.trim();if(save&&k!=='n')setTimeout(()=>save==='add'&&newAtTop(a,k==='g'?(v||g):null),60);el.removeAttribute('contenteditable');editing=null;renderLater=false;
+  const fin=save=>{if(done)return;done=true;const v=el.innerText.trim();el.removeAttribute('contenteditable');editing=null;renderLater=false;
     if(save&&v!==old){if(k==='n')setNote(a,g||null,v);else if(k==='a'){if(v)renameArea(a,v);else render()}else{if(v)renameGroup(a,g,v);else render()}}else render()};
-  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&!(k==='n'&&e.shiftKey)){e.preventDefault();fin(k==='n'?true:'add')}else if(e.key==='Escape'){e.preventDefault();fin(false)}e.stopPropagation()});
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&!(k==='n'&&e.shiftKey)){e.preventDefault();
+    if(k==='n'){fin(true);return}
+    const sl=getSelection(),r0=sl.rangeCount?sl.getRangeAt(0):null;let up=false;   // the caret at the very start of a category's name: the new task goes above the category
+    if(k==='g'&&r0&&r0.collapsed&&el.contains(r0.startContainer)){const r=document.createRange();r.selectNodeContents(el);r.setEnd(r0.startContainer,r0.startOffset);up=!r.toString().length}
+    const pv=up?el.closest('.gblk').previousElementSibling:null,v=el.innerText.trim();
+    fin(true);   // then at once, still inside the key press, so the iPhone keyboard stays open
+    if(!up)newAtTop(a,k==='g'?(v||g):null);else if(pv&&pv.dataset.gk)newAtTop(a,pv.dataset.gk===LOOSE?null:pv.dataset.gk,true);else newAtTop(a,null,false,true)}else if(e.key==='Escape'){e.preventDefault();fin(false)}e.stopPropagation()});
   el.addEventListener('blur',()=>fin(true));
   el.addEventListener('pointerdown',e=>e.stopPropagation());el.addEventListener('click',e=>e.stopPropagation());
 }
