@@ -812,7 +812,7 @@ document.addEventListener('pointerdown',e=>{
   if(!li||page==='arch'||e.target.closest('.chkb,.more,.restore,[contenteditable]'))return;
   const ul=li.parentNode;let active=false,reveal=null,raW0=0;const sx=e.clientX,sy=e.clientY;
   if(!e.target.closest('.ra'))closeRA(li);
-  const inNow=ul.classList.contains('nowlist'), board=$('nowb');let over=false,origNext=null,swiping=false,sdx=0,mv=false;
+  const inNow=ul.classList.contains('nowlist'), board=$('nowb');let over=false,origNext=null,swiping=false,sdx=0,mv=false,out=false;
   const timer=setTimeout(()=>{active=true;origNext=li.nextElementSibling;if(!inNow)looseSlots();li.classList.add('dragging');li.style.touchAction='none';lift(li);li._sx=sx+scrollX;li._sy=sy+scrollY;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}} ,380);
   const move=ev=>{
     if(reveal){ev.preventDefault();reveal.style.width=Math.max(0,Math.min(RA_W+30,raW0+ev.clientX-sx))+'px';return}
@@ -823,7 +823,8 @@ document.addEventListener('pointerdown',e=>{
       if(Math.abs(dx)>8||Math.abs(dy)>8)cancel();return}
     ev.preventDefault();if(!mv&&MV(ev,sx,sy))mv=true;
     if(board&&!inNow){const r=board.getBoundingClientRect();over=ev.clientY<r.bottom+6&&ev.clientY>r.top-30;board.classList.toggle('drop',over)}
-    if(!over){
+    if(inNow&&board){const r=board.getBoundingClientRect();out=ev.clientY>r.bottom+10||ev.clientY<r.top-10;li.style.opacity=out?.55:''}
+    if(!over&&!out){
       let tgt=li.parentNode;
       if(!inNow){const hit=[...document.querySelectorAll('ul.sortable:not(.nowlist)')].find(u=>{const r=(u.closest('.gblk')||u).getBoundingClientRect();return r.height&&ev.clientY>=r.top&&ev.clientY<r.bottom});if(hit)tgt=hit}
       const sibs=[...tgt.children].filter(x=>x!==li&&x.matches('li.task'));
@@ -839,13 +840,14 @@ document.addEventListener('pointerdown',e=>{
     if(reveal){const w=reveal.offsetWidth;cancel();dragEnd=Date.now();reveal.style.transition='';reveal.style.width=w>RA_W/2?RA_W+'px':'0px';if(w<=RA_W/2)setTimeout(()=>closeRA(),200);reveal=null;return}
     if(swiping){swiping=false;cancel();dragEnd=Date.now();const t=get(li.dataset.id);li.style.transition='transform .2s ease,opacity .2s ease';
       if(Math.abs(sdx)>90&&t){li.style.transform=`translateX(${sdx>0?'110%':'-110%'})`;li.style.opacity='0';
-        setTimeout(()=>openNowChoice(t),200)}
+        setTimeout(()=>t.a?toNow(t,false):openNowChoice(t),200)}
       else{li.style.transform='';li.style.opacity=''}
       return}
     cancel();if(!active)return;active=false;
     li.classList.remove('dragging');li.style.touchAction='';dragEnd=Date.now();
     if(!mv){document.querySelectorAll('.gblk.tmp').forEach(x=>x.remove());settle(li);const t0=get(li.dataset.id);
       if(inNow){if(t0)openNowChoice(t0)}else openRA(li);return}
+    if(inNow&&out){li.style.opacity='';const t1=get(li.dataset.id);settle(li,()=>{if(!t1)return;if(t1.a)toNow(t1,false);else{render();openNowChoice(t1)}});return}   // dragged off the board: back to the list
     const t=get(li.dataset.id);
     const dropTmp=()=>document.querySelectorAll('.gblk.tmp').forEach(x=>{if(!x.contains(li))x.remove()});
     if(over){board.classList.remove('drop');dropTmp();if(li.nextElementSibling!==origNext)flipInsert(ul,li,origNext);
