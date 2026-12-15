@@ -502,7 +502,7 @@ function startTour(T=TOUR,I=ILL){
 let tourAuto=false;
 function maybeTour(){if(tourAuto||mode!=='db'||editing||page!=='main'||q!==null)return;
   if(!ls.get('tourDone',false)){tourAuto=true;setTimeout(startTour,500)}
-  else if(!ls.get('wnOv',false)){tourAuto=true;setTimeout(()=>startTour([{sel:'.ov-b',title:"<span class=\"lat\">What's new</span> · מבט על",text:'כפתור ⊞ חדש למעלה: כל התחומים זה לצד זה, בכתב קטן עם ריבוע סטטוס. לחיצה על משימה קופצת אליה, ולחיצה ארוכה וגרירה מזיזות אותה. ההסבר נמצא גם ב־i.'}],[OVILL]),500)}}
+  else if(!ls.get('wnOv',false)){tourAuto=true;setTimeout(()=>startTour([{sel:'.ov-b',title:"<span class=\"lat\">What's new</span> · מבט על",text:'כפתור ⊞ חדש למעלה: כל התחומים זה לצד זה, בכתב קטן עם ריבוע סטטוס. לחיצה על משימה קופצת אליה, ולחיצה ארוכה וגרירה מזיזות אותה.'}],[OVILL]),500)}}
 
 /* ---------- actions ---------- */
 const NEXT={todo:'done',done:'prog',prog:'todo'};
