@@ -84,7 +84,7 @@ li.s-done .tx{color:var(--muted);text-decoration:line-through;text-decoration-co
 .nowb{overflow:hidden;background:#fbfaff;border:1.5px solid var(--s-todo);box-shadow:none;transition:background .15s,border-color .15s}
 .nowb.drop{background:#efedfb;border-color:var(--acc)}
 .now-h{font-family:"Gloria Hallelujah",cursive;color:var(--acc);font-size:21px;direction:ltr;text-align:center;padding:8px 4px 2px}
-.nowlist li.task{align-items:flex-start}
+.nowlist li.task{align-items:flex-start}.nowlist li.nh{list-style:none;justify-content:flex-start;gap:8px;margin:12px 4px 0;padding:0}.nowlist li.nh:first-child{margin-top:2px}.nowlist li.nh small{font:400 12px Fredoka,Arial,sans-serif;color:var(--muted)}
 .nowlist li.task{background:transparent}.nowlist li.task:last-child{border-bottom:0}.txw{flex:1;min-width:0}.from{font-size:12px;color:var(--muted);margin-top:1px}
 .now-empty{color:var(--muted);font-size:14px;text-align:center;padding:10px 6px 14px}
 html,body{overflow-x:hidden}
@@ -323,11 +323,18 @@ function groupsOf(list,aid,arch){
   if(loose.length)out.unshift({g:null,loose:true,items:loose});   // tasks outside any group: on top, with no title
   return out;
 }
-function taskLI(t,inNow){
+/* tasks that came to the board with their area or group stay under its title (nowB = area id, or "area|group") */
+function nowRows(nw){
+  return nw.map((t,i)=>{let h='';const b=t.nowB;
+    if(b&&(i===0||nw[i-1].nowB!==b)){const [aid,g]=b.split('|'),A=areaOf(aid);
+      h=`<li class="grp nh">${g!=null?`<span>${esc(g)}</span><small>${A?nameHTML(A.name):''}</small>`:`<span>${A?nameHTML(A.name):''}</span>`}</li>`}
+    return h+taskLI(t,true,b)}).join('');
+}
+function taskLI(t,inNow,blk){
   const st=STATUS.find(s=>s[0]===t.s)||STATUS[0];
   if(inNow){const A=areaOf(t.a);return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
     <button class="chkb" data-act="cycle" aria-label="סטטוס: ${st[1]}">${CHK}</button>
-    <div class="txw"><div class="tx">${esc(t.t)}</div><div class="from">${A?nameHTML(A.name):''}${t.g?' · '+esc(t.g):looseLabel(t.a)?' · '+esc(looseLabel(t.a)):''}</div></div>
+    <div class="txw"><div class="tx">${esc(t.t)}</div>${blk?(blk.includes('|')||!t.g?'':`<div class="from">${esc(t.g)}</div>`):`<div class="from">${A?nameHTML(A.name):''}${t.g?' · '+esc(t.g):looseLabel(t.a)?' · '+esc(looseLabel(t.a)):''}</div>`}</div>
     </li>`}
   return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
     <button class="chkb" data-act="cycle" aria-label="סטטוס: ${st[1]}">${CHK}</button>
@@ -377,7 +384,7 @@ function render(){
   const na=tasks.filter(t=>t.arch&&(tab==='all'||t.a===tab)).length;
   let h=`<header><div class="logo">Tasks</div></header>${tabsHTML()}<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button></div><div class="hand">to do</div>${banner}${flashEl}`;
   if(tab==='all'){const nw=tasks.filter(t=>t.now&&!t.arch).sort((a,b)=>(a.nowOrder||0)-(b.nowOrder||0));
-    h+=`<section class="sec nowb" id="nowb"><div class="now-h">now</div><ul class="sortable nowlist">${nw.map(t=>taskLI(t,true)).join('')}</ul>${nw.length?'':'<div class="now-empty" data-act="addNow">גררי לכאן משימות לעכשיו</div>'}</section>`}
+    h+=`<section class="sec nowb" id="nowb"><div class="now-h">now</div><ul class="sortable nowlist">${nowRows(nw)}</ul>${nw.length?'':'<div class="now-empty" data-act="addNow">גררי לכאן משימות לעכשיו</div>'}</section>`}
   h+=fold;
   const shown=tab==='all'?areas():[areaOf(tab)];
   for(const A of shown){
@@ -408,12 +415,13 @@ function archiveGroup(aid,g){
     const S=storedAreas.find(x=>x.id===aid);if(S){S.groups=groupNames(aid).filter(x=>x!==g);store.putArea(S)}
     render();flash('הקבוצה עברה לארכיון')})());
 }
-function toNow(t,on){t.now=on;const p={now:on};if(on){t.nowOrder=tasks.reduce((m,x)=>Math.max(m,x.now&&x.nowOrder||0),0)+1;p.nowOrder=t.nowOrder}render();safe(store.patchTask(t.id,p))}
+function toNow(t,on){t.now=on;const p={now:on};if(!on&&t.nowB){t.nowB=null;p.nowB=null}if(on){t.nowOrder=tasks.reduce((m,x)=>Math.max(m,x.now&&x.nowOrder||0),0)+1;p.nowOrder=t.nowOrder}render();safe(store.patchTask(t.id,p))}
 /* a whole area or group dropped on the board: its open tasks join now, in list order */
 function blockToNow(aid,g){
   const ts=tasks.filter(t=>t.a===aid&&!t.arch&&!t.now&&t.s!=='done'&&(g==null||t.g===g)).sort((a,b)=>a.order-b.order);
   let n=tasks.reduce((m,x)=>Math.max(m,x.now&&x.nowOrder||0),0);
-  for(const t of ts){t.now=true;t.nowOrder=++n;store.patchTask(t.id,{now:true,nowOrder:n})}
+  const b=g==null?aid:aid+'|'+g;
+  for(const t of ts){t.now=true;t.nowOrder=++n;t.nowB=b;store.patchTask(t.id,{now:true,nowOrder:n,nowB:b})}
   render();
 }
 function nextOrder(){return tasks.reduce((m,t)=>Math.max(m,t.order||0),0)+1}
@@ -431,7 +439,7 @@ document.addEventListener('click',e=>{
     case 'foldAll':{const c=!areas().every(A=>closed[A.id]);areas().forEach(A=>closed[A.id]=c);ls.set('closed',closed);render();break}
     case 'toggle':if(Date.now()-dragEnd<300)return;closed[el.dataset.a]=!closed[el.dataset.a];ls.set('closed',closed);render();break;
     case 'add':openAdd(el.dataset.a);break;
-    case 'unnow':{const t=get(id);if(t){t.now=false;render();safe(store.patchTask(id,{now:false}))}break}
+    case 'unnow':{const t=get(id);if(t)toNow(t,false);break}
     case 'areaMenu':closeRA();openAreaMenu(el.dataset.a);break;
     case 'delArea':{e.stopPropagation();if(!el.classList.contains('armed')){el.classList.add('armed');el.textContent='למחוק?';break}closeRA();deleteArea(el.dataset.a);break}
     case 'groupMenu':closeRA();openGroupMenu(el.dataset.a,el.dataset.g);break;
@@ -547,7 +555,7 @@ function openNowChoice(t){
   const P=$('panel');
   onClose=()=>render();   // closed without choosing: the task stays on the board
   $('sheet').classList.add('center');
-  P.querySelector('[data-x=keep]').onclick=()=>{onClose=null;$('sheet').classList.remove('open');t.now=false;render();safe(store.patchTask(t.id,{now:false}))};
+  P.querySelector('[data-x=keep]').onclick=()=>{onClose=null;$('sheet').classList.remove('open');toNow(t,false)};
   P.querySelector('[data-x=del]').onclick=()=>{onClose=null;$('sheet').classList.remove('open');tasks=tasks.filter(x=>x.id!==t.id);render();safe(store.delTask(t.id));flash('נמחק')};
   openSheet();
 }
@@ -798,7 +806,7 @@ document.addEventListener('pointerdown',e=>{
     if(!over){
       let tgt=li.parentNode;
       if(!inNow){const hit=[...document.querySelectorAll('ul.sortable:not(.nowlist)')].find(u=>{const r=(u.closest('.gblk')||u).getBoundingClientRect();return r.height&&ev.clientY>=r.top&&ev.clientY<r.bottom});if(hit)tgt=hit}
-      const sibs=[...tgt.children].filter(x=>x!==li);
+      const sibs=[...tgt.children].filter(x=>x!==li&&x.matches('li.task'));
       const after=sibs.find(s=>{const r=s.getBoundingClientRect();return ev.clientY<r.top+r.height/2});
       if(tgt!==li.parentNode||(after||null)!==li.nextElementSibling)flipInsert(tgt,li,after||null);
     }
@@ -824,8 +832,12 @@ document.addEventListener('pointerdown',e=>{
       settle(li,()=>{if(!t.now)toNow(t,true)});return}
     const nu=li.parentNode, moved=nu!==ul;
     if(!moved)dropTmp();
-    settle(li,moved?render:null);
-    const K=inNow?'nowOrder':'order', prev=li.previousElementSibling,next=li.nextElementSibling;
+    settle(li,moved||inNow?render:null);
+    const sib=(el,d)=>{let x=el[d];while(x&&!x.matches('li.task'))x=x[d];return x};
+    const K=inNow?'nowOrder':'order', prev=sib(li,'previousElementSibling'),next=sib(li,'nextElementSibling');
+    if(inNow&&t){const pb=prev&&get(prev.dataset.id).nowB,nb=next&&get(next.dataset.id).nowB;   // join the block it lands in, or leave it
+      const b=pb&&pb===nb?pb:t.nowB&&(pb===t.nowB||nb===t.nowB)?t.nowB:null;
+      if((t.nowB||null)!==b){t.nowB=b;safe(store.patchTask(t.id,{nowB:b}))}}
     const po=prev?get(prev.dataset.id)[K]||0:null,no=next?get(next.dataset.id)[K]||0:null;
     let o=po==null&&no==null?t[K]:po==null?no-1:no==null?po+1:(po+no)/2;
     if(moved){const g=nu.dataset.g||null;t[K]=o;t.a=nu.dataset.a;if(g)t.g=g;else delete t.g;safe(store.putTask(t));return}
