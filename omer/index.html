@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" id="vp" content="width=device-width, initial-scale=1">
 <title>Tasks</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -61,7 +61,7 @@ header{text-align:center;padding:30px 16px 0}
 .grp .gmenu,.sec-h .amenu{padding:0 6px;font-size:18px;margin-inline-start:auto}
 .grp{font:500 21px Caveat,"Amatic SC",cursive;color:var(--acc);margin:10px 6px 0;text-align:right}
 ul{list-style:none}
-li.task{display:flex;align-items:center;gap:10px;padding:11px 6px;border-bottom:1px solid var(--line);background:var(--card);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+li.task{display:flex;align-items:center;gap:10px;padding:11px 6px;border-bottom:1px solid var(--line);background:var(--card);touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .gblk.dragging{background:#fff;border-radius:14px;box-shadow:0 8px 22px rgba(47,75,124,.3);position:relative;z-index:3}
 .sec-h,.tab,li.task,.grp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .sec.dragging{box-shadow:0 10px 28px rgba(47,75,124,.3);position:relative;z-index:3}
@@ -85,7 +85,7 @@ li.s-done .tx{color:var(--muted);text-decoration:line-through;text-decoration-co
 .nowb{overflow:hidden;background:#f9fafd;border:1.5px solid var(--s-todo);box-shadow:none;transition:background .15s,border-color .15s}
 .nowb.drop{background:#e6ebf4;border-color:var(--acc)}
 .now-h{font-family:"Gloria Hallelujah",cursive;color:var(--acc);font-size:21px;direction:ltr;text-align:center;padding:8px 4px 2px}
-.nowlist li.task{align-items:flex-start}.nowlist li.nh{list-style:none;justify-content:flex-start;gap:8px;margin:12px 4px 0;padding:0}.nowlist li.nh:first-child{margin-top:2px}.nowlist .blift{position:relative;z-index:3;background:#fff;box-shadow:0 8px 22px rgba(47,75,124,.25)}.nowlist li.nh{touch-action:pan-y}.nowlist li.nh small{font:400 12px Fredoka,Arial,sans-serif;color:var(--muted)}
+.nowlist li.task{align-items:flex-start}.nowlist li.nh{list-style:none;justify-content:flex-start;gap:8px;margin:12px 4px 0;padding:0}.nowlist li.nh:first-child{margin-top:2px}.nowlist .blift{position:relative;z-index:3;background:#fff;box-shadow:0 8px 22px rgba(47,75,124,.25)}.nowlist li.nh{touch-action:pan-y pinch-zoom}.nowlist li.nh small{font:400 12px Fredoka,Arial,sans-serif;color:var(--muted)}
 .nowlist li.task{background:transparent}.nowlist li.task:last-child{border-bottom:0}.txw{flex:1;min-width:0}.from{font-size:12px;color:var(--muted);margin-top:1px}
 .now-empty{color:var(--muted);font-size:14px;text-align:center;padding:10px 6px 14px}
 html,body{overflow-x:hidden}
@@ -999,6 +999,12 @@ const MV=(ev,sx,sy)=>Math.abs(ev.clientX-sx)>8||Math.abs(ev.clientY-sy)>8;
 function closeRA(keep){document.querySelectorAll('.ra').forEach(a=>{if(keep&&keep.contains(a))return;a.style.width='0px';setTimeout(()=>{if(a.offsetWidth<2)a.remove()},200)})}
 document.addEventListener('scroll',()=>closeRA(),{passive:true});
 
+/* pinch zoom is allowed; only while typing is the page held at its size, so iPhone does not zoom into a field */
+{const vp=document.getElementById('vp'),free='width=device-width, initial-scale=1',held=free+', maximum-scale=1';
+  const ed='input,textarea,[contenteditable],.tx,.sec-h .nm,.grp[data-gg]>span,.nt,.go,.add';
+  document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest(ed))vp.content=held},true);
+  const rel=()=>{const a=document.activeElement;if(!a||!a.matches('input,textarea,[contenteditable="true"]'))vp.content=free};
+  document.addEventListener('pointerup',()=>setTimeout(rel,900),true);document.addEventListener('focusout',()=>setTimeout(rel,350))}
 /* ---------- long-press drag to reorder ---------- */
 /* On iPhone the browser takes over a moving finger to scroll and cancels the pointer.
    Once a long-press has started a drag, touch events stop the scroll and carry the drag. */
