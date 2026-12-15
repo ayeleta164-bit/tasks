@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#f6f1e8">
 <meta name="description" content="ניהול משימות משותף">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Assistant:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Varela+Round&family=Assistant:wght@600;700&display=swap" rel="stylesheet">
 <style>
 [hidden]{display:none!important}
 :root{color-scheme:light;--bg:#f5f5fb;--card:#fff;--ink:#2c2c3a;--muted:#9091a8;--line:#ecedf7;--acc:#7d79c6;--icf:#e4e2f8;
@@ -27,12 +27,12 @@ button,input{font:inherit;color:inherit}
 .app{max-width:560px;margin:0 auto;padding-bottom:120px;position:relative;overflow-x:clip}
 html,body{overscroll-behavior-x:none}
 header{text-align:center;padding:30px 16px 0}
-.logo{font-family:Assistant,sans-serif;font-size:46px;line-height:1.1;direction:ltr}
+.logo{font-family:"Varela Round",sans-serif;font-size:46px;line-height:1.1;direction:ltr}
 .tabs{display:flex;gap:2px;padding:16px 10px 4px;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:1 0 auto;padding:0 7px;white-space:nowrap;text-align:center;cursor:pointer;opacity:.55;transition:opacity .2s;background:none;border:0}
 .tab svg{width:40px;height:40px;display:block;margin:0 auto 2px}
-.tab>span{display:block;font:700 21px/1.1 Assistant,sans-serif;position:relative;padding-bottom:5px}
+.tab>span{display:block;font:700 21px/1.1 "Varela Round",sans-serif;position:relative;padding-bottom:5px}
 .tab.on{opacity:1}
 .tab.on>span::after{content:"";position:absolute;left:5%;right:5%;bottom:0;height:6px;background:var(--acc);
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 6' preserveAspectRatio='none'%3E%3Cpath d='M1 4 Q15 1 30 3.5 T59 2.5' stroke='black' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;
@@ -41,18 +41,18 @@ header{text-align:center;padding:30px 16px 0}
 .fold-row{display:flex;justify-content:flex-end;margin:-8px 18px -8px}.fold{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--muted);font:400 13px Heebo,sans-serif;cursor:pointer;padding:6px 2px}.fold svg{width:16px;height:16px}
 .pwrap{position:relative;width:100%;max-width:560px;transition:transform .2s}.pwrap.drag{transition:none}
 .x-out{position:absolute;top:-17px;right:18px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 3px 10px rgba(44,44,58,.18)}.x-out svg{width:20px;height:20px}
-.hand{font-family:Assistant,sans-serif;color:var(--acc);text-align:center;font-size:24px;margin:12px 0 2px;direction:ltr}
+.hand{font-family:"Varela Round",sans-serif;color:var(--acc);text-align:center;font-size:24px;margin:12px 0 2px;direction:ltr}
 .sec{background:var(--card);border-radius:22px;padding:2px 14px 6px;margin:14px;box-shadow:0 4px 14px rgba(0,0,0,.04)}
 .sec-h{display:flex;align-items:center;gap:12px;padding:14px 4px 10px;cursor:pointer;border-bottom:1.5px solid var(--line)}
 .sec-h svg.ic{width:34px;height:34px;flex:none}
-.sec-h .nm{font:700 30px/1.1 Assistant,sans-serif;flex:1}
+.sec-h .nm{font:700 30px/1.1 "Varela Round",sans-serif;flex:1}
 .sec-h .ct{font-size:17px;color:var(--muted)}
 .chev{width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:1.6;transition:transform .2s}
 .sec.closed .chev{transform:rotate(90deg)}
 .sec.closed .list{display:none}
 .grp{display:flex;align-items:center;justify-content:space-between}
 .grp .gmenu,.sec-h .amenu{padding:0 6px;font-size:18px;margin-inline-start:auto}
-.grp{font:500 21px Caveat,Assistant,sans-serif;color:var(--acc);margin:10px 6px 0;text-align:right}
+.grp{font:500 21px Caveat,"Varela Round",sans-serif;color:var(--acc);margin:10px 6px 0;text-align:right}
 ul{list-style:none}
 li.task{display:flex;align-items:center;gap:10px;padding:11px 6px;border-bottom:1px solid var(--line);background:var(--card);touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .gblk.dragging{background:#fff;border-radius:14px;box-shadow:0 8px 22px rgba(142,59,70,.3);position:relative;z-index:3}
@@ -89,7 +89,7 @@ html,body{overflow-x:hidden}
 .ra-b{flex:0 0 56px;background:none;border:0;border-right:1px solid var(--line);color:var(--s-prog);display:flex;align-items:center;justify-content:center;cursor:pointer}.ra-b svg{width:22px;height:22px}.ra-m{font-size:22px}.ra-r{flex:1;font:500 14px Heebo,Arial,sans-serif}.ra-b.armed{font:500 13px Heebo,Arial,sans-serif;color:var(--acc)}
 .sec-h,.grp{position:relative}.grp .ra-b{flex-basis:52px}
 li.task{position:relative}
-.nc-q{font:700 26px Assistant,sans-serif;margin-bottom:6px;text-align:center}.nc-t{text-align:center;color:var(--muted);font-size:15px;margin-bottom:4px}
+.nc-q{font:700 26px "Varela Round",sans-serif;margin-bottom:6px;text-align:center}.nc-t{text-align:center;color:var(--muted);font-size:15px;margin-bottom:4px}
 .arch-row{display:flex;justify-content:flex-end;margin:-2px 16px -14px}.arch-mini{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--muted);font:500 16px Heebo,sans-serif;direction:ltr;cursor:pointer;padding:2px}.arch-mini svg{width:20px;height:20px}
 .arch-link{display:flex;align-items:center;justify-content:center;gap:6px;margin:26px auto 0;font:500 22px Heebo,sans-serif;color:var(--muted);cursor:pointer;direction:ltr;background:none;border:0}
 .arch-link svg{width:30px;height:30px}
@@ -110,10 +110,10 @@ li.task{position:relative}
 .panel{position:relative;width:100%;max-width:560px;background:var(--bg);border-radius:26px 26px 0 0;padding:30px 22px 30px;max-height:88vh;overflow-y:auto}
 .tape{position:absolute;top:-10px;left:50%;width:84px;height:22px;background:rgba(226,196,190,.75);transform:translateX(-50%) rotate(-2deg)}
 .hx{display:flex;align-items:center;gap:10px}.x{width:34px;height:34px;border-radius:50%;border:0;background:#fff;color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.05)}.x svg{width:18px;height:18px}
-.panel h3{font:700 28px Assistant,sans-serif;margin-bottom:10px}
+.panel h3{font:700 28px "Varela Round",sans-serif;margin-bottom:10px}
 .panel input[type=text]{width:100%;border:none;border-bottom:1.5px solid var(--ink);background:transparent;font-size:17px;padding:6px 0;outline:none}
 .panel input[type=text]:focus{border-bottom-color:var(--acc)}
-.lbl{font:700 20px Assistant,sans-serif;margin:14px 0 6px}
+.lbl{font:700 20px "Varela Round",sans-serif;margin:14px 0 6px}
 .opts{display:flex;flex-wrap:wrap;gap:7px}
 .opt{padding:7px 13px;border-radius:999px;border:1.3px solid var(--line);background:#fff;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .opt.on{border-color:var(--acc);background:var(--acc);color:#fff}
@@ -141,7 +141,7 @@ html{zoom:1}body{font-family:Heebo,Arial,sans-serif;font-size:15px}
 header{padding-top:34px}.logo{font:700 34px/1.1 Assistant,sans-serif;color:var(--acc);direction:rtl}.stp+.lbl{font:500 13px Heebo,sans-serif;color:var(--muted);margin:14px 0 6px}
 .hand{display:none}.tabs{display:none}.fold-row{margin:6px 18px -8px}
 .sec{border:1px solid var(--line);box-shadow:0 2px 10px rgba(80,60,50,.04);border-radius:18px}
-.sec-h svg.ic{display:none}.sec-h .nm{font:700 22px/1.25 Assistant,sans-serif;color:var(--acc)}.sec-h .ct{font-size:13px}
+.sec-h svg.ic{display:none}.sec-h .nm{font:400 19px/1.25 "Varela Round",sans-serif;color:var(--acc)}.sec-h .ct{font-size:13px}
 .grp{font:500 15px Heebo,sans-serif;color:#a8464f}
 .nowb{background:#efe6d8;border:2.5px solid #8e3b46}.now-h{font-family:Assistant,sans-serif;font-weight:700;color:var(--acc);font-size:22px}
 .nowlist li.nh,.nowlist li.inb{border-right-color:#d6a9ae}
@@ -157,7 +157,7 @@ li.task .pill{margin-top:1px}.pill.sm{min-width:0;padding:2px 7px;font-size:10.5
 li.task .txw{flex:1;min-width:0}
 textarea#edNote{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;font-size:14px;background:var(--bg);resize:vertical;outline:none}
 .copy{text-align:center;direction:ltr;color:var(--muted);font:500 13px Heebo,Arial,sans-serif;opacity:.75;margin:28px 0 0}
-.ovt .pill{margin-top:1px}.ova span{font-family:Assistant,sans-serif;color:var(--acc)}
+.ovt .pill{margin-top:1px}.ova span{font-family:"Varela Round",sans-serif;color:var(--acc)}
 </style>
 </head>
 <body>
