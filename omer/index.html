@@ -157,7 +157,7 @@ li.task{position:relative}
 .btn.del{border-color:#d9a3a3;color:#b65f5f;flex:0 0 auto;padding:13px 16px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+.nowlist li.nh{border-right:2.5px solid var(--s-todo);padding-right:10px!important;margin-right:2px!important}.nowlist li.inb{border-right:2.5px solid var(--s-todo);padding-right:10px;margin-right:2px}.nowlist li.inb-last{margin-bottom:12px}</style>
 </head>
 <body>
 <div class="app">
@@ -363,7 +363,7 @@ function nowRows(nw){
   return nw.map((t,i)=>{let h='';const b=t.nowB;
     if(b&&(i===0||nw[i-1].nowB!==b)){const [aid,g]=b.split('|'),A=areaOf(aid);
       h=`<li class="grp nh" data-b="${esc(b)}">${g!=null?`<span>${esc(g)}</span><small>${A?nameHTML(A.name):''}</small>`:`<span>${A?nameHTML(A.name):''}</span>`}</li>`}
-    return h+taskLI(t,true,b)}).join('');
+    const last=b&&(i===nw.length-1||nw[i+1].nowB!==b);return h+taskLI(t,true,b).replace('<li class="task','<li class="task'+(b?' inb'+(last?' inb-last':''):''))}).join('');
 }
 function taskLI(t,inNow,blk){
   const st=STATUS.find(s=>s[0]===t.s)||STATUS[0];
