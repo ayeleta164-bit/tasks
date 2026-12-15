@@ -1016,7 +1016,7 @@ document.addEventListener('pointerdown',e=>{
     const sib=(el,d)=>{let x=el[d];while(x&&!x.matches('li.task'))x=x[d];return x};
     const K=inNow?BK_O:'order', prev=sib(li,'previousElementSibling'),next=sib(li,'nextElementSibling');
     if(inNow&&t){const pb=prev&&get(prev.dataset.id)[BK_B],nb=next&&get(next.dataset.id)[BK_B];   // join the block it lands in, or leave it
-      const pe=li.previousElementSibling,b=pe&&pe.matches('li.nh')?pe.dataset.b:pb||null;   // dropped under a block's title or one of its tasks: it joins that block
+      const pe=li.previousElementSibling,b0=pe&&pe.matches('li.nh')?pe.dataset.b:pb||null,b=b0&&(!t.a||t.a===b0.split('|')[0])?b0:null;   // dropped under a block's title or one of its tasks: it joins that block, if it is of the block's area (or of none); a task of another area stays itself, after the block
       if((t[BK_B]||null)!==b){t[BK_B]=b;
         if(b){const [ba,bg]=b.split('|');if(t.a!==ba||(bg!=null&&t.g!==bg)){if(t.a!==ba)delete t.g;t.a=ba;if(bg!=null)t.g=bg;safe(store.putTask(t))}else safe(store.patchTask(t.id,{[BK_B]:b}))}
         else safe(store.patchTask(t.id,{[BK_B]:null}))}}
