@@ -157,7 +157,7 @@ li.task{position:relative}
 .btn.del{border-color:#d9a3a3;color:#b65f5f;flex:0 0 auto;padding:13px 16px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-.nowlist li.nh{border-right:2.5px solid var(--s-todo);padding-right:10px!important;margin-right:2px!important}.nowlist li.inb{border-right:2.5px solid var(--s-todo);padding-right:10px;margin-right:2px}.nowlist li.inb-last{margin-bottom:12px}</style>
+.nowlist li.nh{border-right:2.5px solid var(--s-todo);padding-right:10px!important;margin-right:2px!important}.nowlist li.inb{border-right:2.5px solid var(--s-todo);padding-right:10px;margin-right:2px}.nowlist li.inb-last{margin-bottom:12px}.nt{font-size:13px;line-height:1.4;color:var(--muted);padding:6px 54px 8px 16px;white-space:pre-wrap;word-break:break-word}.sec>.nt:first-child{padding:4px 16px 6px}.grp+.nt{padding:0 18px 6px}.ied{outline:none;background:var(--bg);border-radius:8px;-webkit-user-select:text;user-select:text;cursor:text}.lbl2{font-size:13px;color:var(--muted);margin:12px 4px 6px}#mNote{width:100%;box-sizing:border-box;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:64px;resize:vertical;background:#fff;color:var(--ink)}</style>
 </head>
 <body>
 <div class="app">
@@ -383,7 +383,7 @@ const LOOSE='#loose#';
 const ARCHIVE=false;
 function listFor(aid,arch){
   const ts=tasks.filter(t=>t.a===aid&&!!t.arch===arch).sort((a,b)=>a.order-b.order);
-  return groupsOf(ts,aid,arch).map(G=>`<div class="gblk${G.loose?' loose':''}" data-gk="${G.loose?LOOSE:esc(G.g)}">`+(G.g?`<div class="grp"${arch?` data-ra="${esc(aid)}" data-rg="${esc(G.g)}"`:` data-ga="${esc(aid)}" data-gg="${esc(G.g)}"`}><span>${esc(G.g)}</span></div>`:'')+
+  return groupsOf(ts,aid,arch).map(G=>`<div class="gblk${G.loose?' loose':''}" data-gk="${G.loose?LOOSE:esc(G.g)}">`+(G.g?`<div class="grp"${arch?` data-ra="${esc(aid)}" data-rg="${esc(G.g)}"`:` data-ga="${esc(aid)}" data-gg="${esc(G.g)}"`}><span>${esc(G.g)}</span></div>`+(arch?'':noteHTML(aid,G.g)):'')+
     `<ul class="sortable" data-a="${esc(aid)}" data-g="${G.loose?'':esc(G.g)}">${G.items.map(t=>taskLI(t)).join('')}</ul>`+
     (!G.items.length&&!arch?`<button class="add" data-act="addIn" data-a="${esc(aid)}" data-g="${esc(G.g)}" aria-label="משימה חדשה"><b>+</b></button>`:'')+`</div>`).join('');
 }
@@ -421,7 +421,7 @@ function render(){
   const fold=tab==='all'?`<div class="fold-row"><button class="fold" data-act="foldAll">${allClosed?'פתיחת הכל':'סגירת הכל'}</button></div>`:'';
   const na=tasks.filter(t=>t.arch&&(tab==='all'||t.a===tab)).length;
   let h=`<header class="hd"><div class="logo">Tasks</div><button class="ib" data-act="tour" aria-label="סיור">i</button></header>${tabsHTML()}${ARCHIVE?`<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button></div>`:''}<div class="hand">to do</div>${banner}${flashEl}`;
-  if(tab==='all'){const nw=tasks.filter(t=>t.now&&!t.arch).sort((a,b)=>(a.nowOrder||0)-(b.nowOrder||0));
+  {const nw=tasks.filter(t=>t.now&&!t.arch).sort((a,b)=>(a.nowOrder||0)-(b.nowOrder||0));
     h+=`<section class="sec nowb" id="nowb"><div class="now-h">now</div><ul class="sortable nowlist">${nowRows(nw)}</ul>${nw.length?'':'<div class="now-empty" data-act="addNow">גרור לכאן משימות לעכשיו</div>'}</section>`}
   h+=fold;
   const shown=tab==='all'?areas():[areaOf(tab)];
@@ -429,7 +429,7 @@ function render(){
     const open=tasks.filter(t=>t.a===A.id&&!t.arch&&t.s!=='done').length;
     const isClosed=tab==='all'&&closed[A.id];
     const head=tab==='all'?`<div class="sec-h" data-act="toggle" data-a="${esc(A.id)}">${icon(A.icon).replace('<svg','<svg class="ic"')}<span class="nm">${nameHTML(A.name)}</span><span class="ct">${open}</span>${CHEV}</div>`:'';
-    h+=`<section class="sec ${isClosed?'closed':''}" data-area="${esc(A.id)}">${head}<div class="list">${listFor(A.id,false)}${tasks.some(t=>t.a===A.id&&!t.arch)||groupNames(A.id).length?'':`<button class="add" data-act="add" data-a="${esc(A.id)}" aria-label="משימה חדשה"><b>+</b></button>`}</div></section>`;
+    h+=`<section class="sec ${isClosed?'closed':''}" data-area="${esc(A.id)}">${head}${isClosed?'':noteHTML(A.id)}<div class="list">${listFor(A.id,false)}${tasks.some(t=>t.a===A.id&&!t.arch)||groupNames(A.id).length?'':`<button class="add" data-act="add" data-a="${esc(A.id)}" aria-label="משימה חדשה"><b>+</b></button>`}</div></section>`;
   }
   root.innerHTML=h;maybeTour();
 }
@@ -691,13 +691,54 @@ function openNowChoice(t){
   openSheet();
 }
 
-/* area and group menus: rename, delete */
+/* notes: a quiet line under an area's title or a category's title (15.12.2026) */
+function noteOf(aid,g){const A=areaOf(aid);if(!A)return '';return (g==null?A.note:(A.gnotes||{})[g])||''}
+const noteHTML=(aid,g)=>{const n=noteOf(aid,g);return n?`<div class="nt" data-na="${esc(aid)}"${g!=null?` data-ng="${esc(g)}"`:''}>${esc(n)}</div>`:''};
+function setNote(aid,g,v){v=(v||'').trim();if(v===noteOf(aid,g))return;
+  safe((async()=>{await ensureAreasStored();const S=storedAreas.find(x=>x.id===aid);if(!S)return;
+    if(g==null){if(v)S.note=v;else delete S.note}else{const m={...(S.gnotes||{})};if(v)m[g]=v;else delete m[g];S.gnotes=m}
+    render();await store.putArea(S)})())}
+function renameGroup(aid,g,v){if(!v||v===g)return;
+  safe((async()=>{await ensureAreasStored();const S=storedAreas.find(x=>x.id===aid);
+    const order=groupNames(aid).map(x=>x===g?v:x);
+    if(S){S.groups=[...new Set(order)];if(S.gnotes&&S.gnotes[g]!=null){const m={...S.gnotes};m[v]=m[g];delete m[g];S.gnotes=m}store.putArea(S)}
+    for(const t of tasks.filter(t=>t.a===aid&&t.g===g)){t.g=v;queue({k:'patch',id:t.id,v:{g:v}})}
+    render()})())}
+function renameArea(aid,v){const A=areaOf(aid);if(!A||!v||v===A.name)return;
+  safe((async()=>{await ensureAreasStored();const S=storedAreas.find(x=>x.id===aid);if(!S)return;S.name=v;render();await store.putArea(S)})())}
+/* a double tap (or double click) on a title or a note edits it in place */
+let lastTap={el:null,t:0};
+document.addEventListener('click',e=>{
+  const el=e.target.closest('.sec-h .nm,.grp[data-gg]>span,.nt');if(!el||page==='arch'||editing){lastTap.el=null;return}
+  const key=el.matches('.nt')?'n|'+el.dataset.na+'|'+(el.dataset.ng??''):el.closest('.sec-h')?'a|'+el.closest('.sec-h').dataset.a:'g|'+el.parentNode.dataset.ga+'|'+el.parentNode.dataset.gg;
+  const now=Date.now();if(lastTap.el===key&&now-lastTap.t<400){lastTap.el=null;setTimeout(()=>inlineEdit(key),30);return}   // the second tap still toggles an area back, then the title opens for editing
+  lastTap={el:key,t:now};
+},true);
+function inlineEdit(key){
+  const [k,a,...rest]=key.split('|'),g=rest.join('|');
+  const el=k==='n'?document.querySelector(`.nt[data-na="${CSS.escape(a)}"]${g?`[data-ng="${CSS.escape(g)}"]`:':not([data-ng])'}`)
+    :k==='a'?document.querySelector(`.sec-h[data-a="${CSS.escape(a)}"] .nm`):document.querySelector(`.grp[data-ga="${CSS.escape(a)}"][data-gg="${CSS.escape(g)}"]>span`);
+  if(!el)return;
+  const old=k==='n'?noteOf(a,g||null):k==='a'?areaOf(a).name:g;
+  editing='#title';el.textContent=old;el.classList.add('ied');
+  el.setAttribute('contenteditable','plaintext-only');if(el.contentEditable!=='plaintext-only')el.setAttribute('contenteditable','true');
+  el.focus();const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);
+  let done=false;
+  const fin=save=>{if(done)return;done=true;const v=el.innerText.trim();el.removeAttribute('contenteditable');editing=null;renderLater=false;
+    if(save&&v!==old){if(k==='n')setNote(a,g||null,v);else if(k==='a'){if(v)renameArea(a,v);else render()}else{if(v)renameGroup(a,g,v);else render()}}else render()};
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&!(k==='n'&&e.shiftKey)){e.preventDefault();fin(true)}else if(e.key==='Escape'){e.preventDefault();fin(false)}e.stopPropagation()});
+  el.addEventListener('blur',()=>fin(true));
+  el.addEventListener('pointerdown',e=>e.stopPropagation());el.addEventListener('click',e=>e.stopPropagation());
+}
+
+/* area and group menus: rename, note, delete */
 function openAreaMenu(aid){
   const A=areaOf(aid);if(!A)return;$('panel').innerHTML='';let ic=A.icon,armed=false;
   const n=tasks.filter(t=>t.a===aid).length;
   const draw=()=>{const cur=$('mName')?$('mName').value:A.name;
     $('panel').innerHTML=`<div class="tape"></div><input type="text" id="mName" value="${esc(cur)}" autocomplete="off">
       <div class="lbl">אייקון</div><div class="opts">${PICK.map(k=>`<button type="button" class="opt ${ic===k?'on':''}" data-ic="${k}" style="padding:4px 8px" aria-label="${k}">${ICONS[k]}</button>`).join('')}</div>
+      <div class="lbl2">הערה</div><textarea id="mNote" rows="2">${esc($('mNote')?$('mNote').value:noteOf(aid))}</textarea>
       <div class="act"><button class="btn" data-x="arch"${ARCHIVE?'':' hidden'}>העברה לארכיון</button><button class="btn del" data-x="del" style="flex:1">${armed?'למחוק את התחום'+(n?` ואת ${n} המשימות שבו`:'')+'?':'מחיקת התחום'}</button></div>`;
     $('panel').querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{ic=b.dataset.ic;draw()});
     $('panel').querySelector('[data-x=arch]').onclick=()=>{const f=onClose;onClose=null;f&&f();$('sheet').classList.remove('open');archiveArea(aid)};
@@ -705,7 +746,7 @@ function openAreaMenu(aid){
       onClose=null;$('sheet').classList.remove('open');
       deleteArea(aid)};
   };
-  onClose=()=>{const v=($('mName').value||'').trim();if((v&&v!==A.name)||ic!==A.icon)safe((async()=>{await ensureAreasStored();
+  onClose=()=>{const v=($('mName').value||'').trim();setNote(aid,null,$('mNote').value);if((v&&v!==A.name)||ic!==A.icon)safe((async()=>{await ensureAreasStored();
     const S=storedAreas.find(x=>x.id===aid);if(!S)return;if(v)S.name=v;S.icon=ic;render();await store.putArea(S)})())};
   draw();openSheet();
 }
@@ -713,18 +754,14 @@ function openGroupMenu(aid,g){
   $('panel').innerHTML='';let armed=false;const n=tasks.filter(t=>t.a===aid&&t.g===g).length;
   const draw=()=>{const cur=$('mName')?$('mName').value:g;
     $('panel').innerHTML=`<div class="tape"></div><input type="text" id="mName" value="${esc(cur)}" autocomplete="off">
+      <div class="lbl2">הערה</div><textarea id="mNote" rows="2">${esc($('mNote')?$('mNote').value:noteOf(aid,g))}</textarea>
       <div class="act"><button class="btn" data-x="arch"${ARCHIVE?'':' hidden'}>העברה לארכיון</button><button class="btn del" data-x="del" style="flex:1">${armed?'למחוק את הקטגוריה'+(n?` ואת ${n} המשימות שבה`:'')+'?':'מחיקת הקטגוריה'}</button></div>`;
     $('panel').querySelector('[data-x=arch]').onclick=()=>{onClose=null;$('sheet').classList.remove('open');archiveGroup(aid,g)};
     $('panel').querySelector('[data-x=del]').onclick=()=>{if(!armed){armed=true;draw();return}
       onClose=null;$('sheet').classList.remove('open');
       deleteGroup(aid,g)};
   };
-  onClose=()=>{const v=($('mName').value||'').trim();if(!v||v===g)return;
-    safe((async()=>{await ensureAreasStored();const S=storedAreas.find(x=>x.id===aid);
-      const order=groupNames(aid).map(x=>x===g?v:x);
-      if(S){S.groups=[...new Set(order)];store.putArea(S)}
-      for(const t of tasks.filter(t=>t.a===aid&&t.g===g)){t.g=v;queue({k:'patch',id:t.id,v:{g:v}})}
-      render()})())};
+  onClose=()=>{const v=($('mName').value||'').trim(),nv=$('mNote').value;if(v&&v!==g){renameGroup(aid,g,v);if(nv.trim()!==noteOf(aid,g))setTimeout(()=>setNote(aid,v,nv),0)}else setNote(aid,g,nv)};
   draw();openSheet();
 }
 
@@ -854,7 +891,7 @@ function deleteGroup(aid,g){
     const keep=groupNames(aid).filter(x=>x!==g);
     for(const t of tasks.filter(t=>t.a===aid&&t.g===g))store.delTask(t.id);
     tasks=tasks.filter(t=>!(t.a===aid&&t.g===g));
-    const S=storedAreas.find(x=>x.id===aid);if(S){S.groups=keep;store.putArea(S)}
+    const S=storedAreas.find(x=>x.id===aid);if(S){S.groups=keep;if(S.gnotes&&S.gnotes[g]!=null){const m={...S.gnotes};delete m[g];S.gnotes=m}store.putArea(S)}
     render();flash('הקטגוריה נמחקה')})());
 }
 function deleteArea(aid){
