@@ -898,8 +898,10 @@ document.addEventListener('pointerdown',e=>{
     const sib=(el,d)=>{let x=el[d];while(x&&!x.matches('li.task'))x=x[d];return x};
     const K=inNow?'nowOrder':'order', prev=sib(li,'previousElementSibling'),next=sib(li,'nextElementSibling');
     if(inNow&&t){const pb=prev&&get(prev.dataset.id).nowB,nb=next&&get(next.dataset.id).nowB;   // join the block it lands in, or leave it
-      const b=pb&&pb===nb?pb:t.nowB&&(pb===t.nowB||nb===t.nowB)?t.nowB:null;
-      if((t.nowB||null)!==b){t.nowB=b;safe(store.patchTask(t.id,{nowB:b}))}}
+      const pe=li.previousElementSibling,b=pe&&pe.matches('li.nh')?pe.dataset.b:pb||null;   // dropped under a block's title or one of its tasks: it joins that block
+      if((t.nowB||null)!==b){t.nowB=b;
+        if(b){const [ba,bg]=b.split('|');if(t.a!==ba||(bg!=null&&t.g!==bg)){if(t.a!==ba)delete t.g;t.a=ba;if(bg!=null)t.g=bg;safe(store.putTask(t))}else safe(store.patchTask(t.id,{nowB:b}))}
+        else safe(store.patchTask(t.id,{nowB:null}))}}
     const po=prev?get(prev.dataset.id)[K]||0:null,no=next?get(next.dataset.id)[K]||0:null;
     let o=po==null&&no==null?t[K]:po==null?no-1:no==null?po+1:(po+no)/2;
     if(moved){const g=nu.dataset.g||null;t[K]=o;t.a=nu.dataset.a;if(g)t.g=g;else delete t.g;safe(store.putTask(t));return}
