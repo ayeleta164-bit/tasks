@@ -117,7 +117,7 @@ li.task{position:relative}
 .ill .sw{display:flex;align-items:stretch;background:#fff;border-radius:11px;overflow:hidden;width:224px;box-shadow:0 1px 3px rgba(40,38,70,.06)}.ill .sw .mr{box-shadow:none;border-radius:0;width:auto;flex:1}
 .ill .rb{flex:0 0 38px;display:flex;align-items:center;justify-content:center;color:var(--s-prog);border-right:1px solid var(--line);order:0;font-size:17px}.ill .rb svg{width:18px;height:18px}
 .ill .nb{border:1.5px solid #c3c1d6;border-radius:14px;padding:4px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:6px}.ill .nb b{font:400 15px "Gloria Hallelujah",cursive;color:var(--acc)}
-.ill .cb{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px}.ill .cb.f{background:var(--acc);color:#fff}.ill .cb.u{background:#fff;border:1.5px solid #c3c1d6;color:var(--acc)}.ill .cb svg{width:20px;height:20px}
+.ill .cb{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px}.ill .cb.f{background:var(--icf);color:var(--acc);font-weight:300;width:36px;height:36px;margin:4px}.ill .cb.u{background:#fff;border:1.5px solid #c3c1d6;color:var(--acc)}.ill .cb svg{width:20px;height:20px}
 .tc .ft{display:flex;align-items:center;justify-content:space-between;margin-top:14px}.tc .dots{display:flex;gap:6px}.tc .dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.tc .dots i.on{background:var(--acc)}
 .tc .nx{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:9px 20px;font:500 15px Fredoka,Arial,sans-serif;cursor:pointer}.tc .sk{background:none;border:0;color:var(--muted);font:500 14px Fredoka,Arial,sans-serif;margin-left:12px;cursor:pointer}
 .arch-row{display:flex;justify-content:flex-end;margin:-2px 16px -14px}.arch-mini{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--muted);font:500 16px Caveat,cursive;direction:ltr;cursor:pointer;padding:2px}.arch-mini svg{width:20px;height:20px}
@@ -131,10 +131,10 @@ li.task{position:relative}
 .connect input:focus{border-color:var(--s-prog)}
 .go{margin-top:12px;background:var(--acc);color:#fff;border:0;border-radius:14px;padding:11px 30px;font:500 16px Fredoka,sans-serif;cursor:pointer}
 .cn-l{display:block;margin-top:14px;color:var(--acc);font-size:14px}.cn-e{margin-top:10px;color:#b46a8a;font-size:13px}
-.undo{position:fixed;left:calc(max(22px,calc(50% - 258px)) + 60px);bottom:34px;width:48px;height:48px;border-radius:50%;background:#fff;border:1.5px solid var(--s-todo);color:var(--acc);cursor:pointer;z-index:5;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(125,121,198,.18);padding:0}.redo{left:calc(max(22px,calc(50% - 258px)) + 116px)}
+.undo{position:fixed;left:calc(max(22px,calc(50% - 258px)) + 50px);bottom:34px;width:48px;height:48px;border-radius:50%;background:#fff;border:1.5px solid var(--s-todo);color:var(--acc);cursor:pointer;z-index:5;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(125,121,198,.18);padding:0}.redo{left:calc(max(22px,calc(50% - 258px)) + 106px)}
 .undo svg{width:24px;height:24px}.undo:disabled{opacity:.35;cursor:default}
 .note{margin:12px 14px;padding:12px 14px;border-radius:16px;background:#fff;color:var(--muted);font-size:14px;text-align:center}
-.fab{position:fixed;left:max(22px,calc(50% - 258px));bottom:34px;width:48px;height:48px;border-radius:50%;background:var(--acc);color:#fff;border:none;font-size:28px;line-height:1;box-shadow:0 6px 16px rgba(125,121,198,.35);cursor:pointer;z-index:5}
+.fab{position:fixed;left:max(22px,calc(50% - 258px));bottom:39px;width:38px;height:38px;border-radius:50%;background:var(--icf);color:var(--acc);border:none;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5}.fab::after{content:"";position:absolute;inset:-6px}
 .sheet{position:fixed;inset:0;background:rgba(44,44,58,.25);display:none;align-items:flex-end;justify-content:center;z-index:9}
 .sheet.open{display:flex}
 .panel{position:relative;width:100%;max-width:560px;background:var(--bg);border-radius:26px 26px 0 0;padding:30px 22px 30px;max-height:88vh;overflow-y:auto}
@@ -164,7 +164,7 @@ li.task{position:relative}
   <div id="root"><header><div class="logo">Tasks</div></header><div class="note">טוען…</div></div>
   <div class="copy">© Ayelet Assael</div>
 </div>
-<button class="fab" id="fab" aria-label="משימה חדשה">+</button>
+<button class="fab" id="fab" aria-label="משימה חדשה"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></button>
 <button class="undo" id="undo" aria-label="ביטול הפעולה האחרונה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
 <button class="undo redo" id="redo" aria-label="החזרת הפעולה שבוטלה" hidden><svg style="transform:scaleX(-1)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
 <div class="sheet" id="sheet"><div class="pwrap" id="pwrap"><button type="button" class="x-out" id="xout" aria-label="סגירה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="panel" id="panel"></div></div></div>
