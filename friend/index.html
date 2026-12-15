@@ -131,7 +131,7 @@ li.task{position:relative}
 .connect input:focus{border-color:var(--s-prog)}
 .go{margin-top:12px;background:var(--acc);color:#fff;border:0;border-radius:14px;padding:11px 30px;font:500 16px Fredoka,sans-serif;cursor:pointer}
 .cn-l{display:block;margin-top:14px;color:var(--acc);font-size:14px}.cn-e{margin-top:10px;color:#b46a8a;font-size:13px}
-.undo{position:fixed;left:calc(max(22px,calc(50% - 258px)) + 72px);bottom:34px;width:48px;height:48px;border-radius:50%;background:#fff;border:1.5px solid var(--s-todo);color:var(--acc);cursor:pointer;z-index:5;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(125,121,198,.18);padding:0}
+.undo{position:fixed;left:calc(max(22px,calc(50% - 258px)) + 72px);bottom:34px;width:48px;height:48px;border-radius:50%;background:#fff;border:1.5px solid var(--s-todo);color:var(--acc);cursor:pointer;z-index:5;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(125,121,198,.18);padding:0}.redo{left:calc(max(22px,calc(50% - 258px)) + 128px)}
 .undo svg{width:24px;height:24px}.undo:disabled{opacity:.35;cursor:default}
 .note{margin:12px 14px;padding:12px 14px;border-radius:16px;background:#fff;color:var(--muted);font-size:14px;text-align:center}
 .fab{position:fixed;left:max(22px,calc(50% - 258px));bottom:28px;width:60px;height:60px;border-radius:50%;background:var(--acc);color:#fff;border:none;font-size:34px;line-height:1;box-shadow:0 6px 16px rgba(125,121,198,.35);cursor:pointer;z-index:5}
@@ -166,6 +166,7 @@ li.task{position:relative}
 </div>
 <button class="fab" id="fab" aria-label="משימה חדשה">+</button>
 <button class="undo" id="undo" aria-label="ביטול הפעולה האחרונה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+<button class="undo redo" id="redo" aria-label="החזרת הפעולה שבוטלה" hidden><svg style="transform:scaleX(-1)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
 <div class="sheet" id="sheet"><div class="pwrap" id="pwrap"><button type="button" class="x-out" id="xout" aria-label="סגירה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="panel" id="panel"></div></div></div>
 
 <script>
@@ -254,14 +255,14 @@ function adopt(d){
   ls.set('cache',{tasks,areas:storedAreas});
 }
 /* undo history: every change records what it replaced; kept per device, across visits */
-let hist=ls.get('hist',[]), replaying=false, inAction=false, shT=new Map(), shA=new Map();
+let hist=ls.get('hist',[]), fut=[], replaying=false, inAction=false, shT=new Map(), shA=new Map();
 const cl=o=>o==null?null:JSON.parse(JSON.stringify(o));
 function resetShadow(){shT=new Map(tasks.map(t=>[t.id,cl(t)]));shA=new Map((storedAreas||[]).map(a=>[a.id,cl(a)]))}
 function record(op){
   const isA=op.k==='area'||op.k==='adel', id=isA?(op.id||op.v.id):op.id;
   if(!replaying){
     let e=hist[hist.length-1];
-    if(!inAction){e=[];hist.push(e);if(hist.length>500)hist.shift();inAction=true;setTimeout(()=>inAction=false,0)}
+    if(!inAction){fut=[];e=[];hist.push(e);if(hist.length>500)hist.shift();inAction=true;setTimeout(()=>inAction=false,0)}
     if(!e.some(r=>r.a===isA&&r.id===id))e.push({a:isA,id,prev:cl((isA?shA:shT).get(id))});
     ls.set('hist',hist);
   }
@@ -269,9 +270,18 @@ function record(op){
   if(cur)(isA?shA:shT).set(id,cl(cur));else (isA?shA:shT).delete(id);
   updUndo();
 }
-function updUndo(){const u=$('undo');if(u){u.disabled=!hist.length;u.hidden=mode==='loading'||mode==='error'||mode==='auth'}}
+function updUndo(){const off=mode==='loading'||mode==='error'||mode==='auth',u=$('undo'),d=$('redo');if(u){u.disabled=!hist.length;u.hidden=off}if(d)d.hidden=off||!fut.length}
+/* ↷ brings back what ↶ took away; any new change clears it, as Ctrl+Y does */
+const snap=e=>e.map(r=>({a:r.a,id:r.id,prev:cl(r.a?(storedAreas||[]).find(a=>a.id===r.id):get(r.id))}));
 function undo(){
   const e=hist.pop();ls.set('hist',hist);if(!e){updUndo();return}
+  fut.push(snap(e));applyStep(e);flash('בוטל');
+}
+function redo(){
+  const e=fut.pop();if(!e){updUndo();return}
+  hist.push(snap(e));ls.set('hist',hist);applyStep(e);flash('הוחזר');
+}
+function applyStep(e){
   replaying=true;
   for(const r of e.slice().reverse()){
     if(r.a){storedAreas=storedAreas||[];const i=storedAreas.findIndex(a=>a.id===r.id);
@@ -283,7 +293,7 @@ function undo(){
   }
   replaying=false;
   if(!areaOf(tab)&&tab!=='all')tab='all';
-  render();flash('בוטל');
+  render();updUndo();
 }
 function queue(op){record(op);pending.push(JSON.parse(JSON.stringify(op)));ls.set('pending',pending);ls.set('cache',{tasks,areas:storedAreas});
   clearTimeout(flushT);flushT=setTimeout(flush,700);return Promise.resolve()}
@@ -562,7 +572,7 @@ document.addEventListener('click',e=>{
   }
 });
 $('fab').onclick=()=>openAdd(tab==='all'?null:tab);
-$('undo').onclick=undo;
+$('undo').onclick=undo;$('redo').onclick=redo;
 $('xout').onclick=closeSheet;
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if(e.key==='Enter'&&e.target.id==='tok')document.querySelector('[data-act=connect]').click()});
