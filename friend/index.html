@@ -488,7 +488,7 @@ function archiveGroup(aid,g){
   safe((async()=>{await ensureAreasStored();
     for(const t of tasks.filter(t=>t.a===aid&&t.g===g&&!t.arch)){t.arch=true;store.patchTask(t.id,{arch:true})}
     const S=storedAreas.find(x=>x.id===aid);if(S){S.groups=groupNames(aid).filter(x=>x!==g);store.putArea(S)}
-    render();flash('הקבוצה עברה לארכיון')})());
+    render();flash('הקטגוריה עברה לארכיון')})());
 }
 function toNow(t,on){t.now=on;const p={now:on};if(!on&&t.nowB){t.nowB=null;p.nowB=null}if(on){t.nowOrder=tasks.reduce((m,x)=>Math.max(m,x.now&&x.nowOrder||0),0)+1;p.nowOrder=t.nowOrder}render();safe(store.patchTask(t.id,p))}
 /* a block's title on the board drags the whole block; dropped outside the board, it leaves now */
@@ -593,11 +593,11 @@ function drawAdd(){
     <div class="lbl">תחום</div><div class="opts">${areas().map(A=>`<button type="button" class="opt ${A.id===draft.a&&!draft.newA?'on':''}" data-da="${esc(A.id)}">${nameHTML(A.name)}</button>`).join('')}<button type="button" class="opt ${draft.newA?'on':''}" data-danew="1">+ תחום חדש</button></div>
     ${draft.newA?`<input type="text" id="newA" placeholder="שם התחום, למשל לימודים" value="${esc(draft.aName||'')}" style="margin-top:12px" autocomplete="off">
       <div class="opts" style="margin-top:8px">${PICK.map(k=>`<button type="button" class="opt ${draft.aIcon===k?'on':''}" data-ic="${k}" style="padding:4px 8px" aria-label="${k}">${ICONS[k]}</button>`).join('')}</div>`:''}
-    <div class="lbl">קבוצה בתוך התחום</div><div class="opts">
+    <div class="lbl">קטגוריה בתוך התחום</div><div class="opts">
       <button type="button" class="opt ${!draft.g&&!draft.newG?'on':''}" data-dg="">בלי</button>
       ${gs.map(g=>`<button type="button" class="opt ${draft.g===g?'on':''}" data-dg="${esc(g)}">${esc(g)}</button>`).join('')}
-      <button type="button" class="opt ${draft.newG?'on':''}" data-dnew="1">+ קבוצה חדשה</button></div>
-    ${draft.newG?`<input type="text" id="newG" placeholder="שם הקבוצה, למשל שם חברה" style="margin-top:12px" autocomplete="off">`:''}
+      <button type="button" class="opt ${draft.newG?'on':''}" data-dnew="1">+ קטגוריה חדשה</button></div>
+    ${draft.newG?`<input type="text" id="newG" placeholder="שם הקטגוריה, למשל שם חברה" style="margin-top:12px" autocomplete="off">`:''}
     <div class="act"><button class="btn main" type="submit">הוספה</button></div></form>`;
   $('panel').querySelectorAll('[data-da]').forEach(b=>b.onclick=()=>{draft.a=b.dataset.da;draft.newA=false;draft.g=null;draft.newG=false;drawAdd()});
   $('panel').querySelector('[data-danew]').onclick=()=>{draft.newA=true;draft.aIcon=draft.aIcon||'star';draft.g=null;draft.newG=false;drawAdd();setTimeout(()=>$('newA').focus(),30)};
@@ -634,7 +634,7 @@ function openTask(id){
     $('panel').innerHTML=`<div class="tape"></div><input type="text" id="edTx" value="${esc(cur)}" autocomplete="off">
       <div class="lbl">סטטוס</div><div class="opts">${STATUS.map(([k,n,c])=>`<button type="button" class="opt ${t.s===k?'on':''}" data-st="${k}"><span class="dot" style="background:${c}"></span>${n}</button>`).join('')}</div>
       <div class="lbl">תחום</div><div class="opts">${areas().map(A=>`<button type="button" class="opt ${t.a===A.id?'on':''}" data-ar="${esc(A.id)}">${nameHTML(A.name)}</button>`).join('')}</div>
-      <div class="lbl">קבוצה</div><div class="opts"><button type="button" class="opt ${!t.g?'on':''}" data-gr="">בלי</button>${gs.map(g=>`<button type="button" class="opt ${t.g===g?'on':''}" data-gr="${esc(g)}">${esc(g)}</button>`).join('')}</div>
+      <div class="lbl">קטגוריה</div><div class="opts"><button type="button" class="opt ${!t.g?'on':''}" data-gr="">בלי</button>${gs.map(g=>`<button type="button" class="opt ${t.g===g?'on':''}" data-gr="${esc(g)}">${esc(g)}</button>`).join('')}</div>
       ${t.a?`<div class="act"><button class="btn" data-x="now">${t.now?'הסרה מ־now':'הוספה ל־now'}</button></div>`:''}<div class="act" style="margin-top:10px">${t.a&&ARCHIVE?`<button class="btn" data-x="arch">`:'<button class="btn" data-x="arch" hidden>'}${t.arch?'החזרה מהארכיון':'העברה לארכיון'}</button><button class="btn del" data-x="del" style="flex:1">מחיקה</button></div>`;
     const P=$('panel');
     P.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{t.s=b.dataset.st;render();safe(store.patchTask(id,{s:t.s}));draw()});
@@ -687,7 +687,7 @@ function openGroupMenu(aid,g){
   $('panel').innerHTML='';let armed=false;const n=tasks.filter(t=>t.a===aid&&t.g===g).length;
   const draw=()=>{const cur=$('mName')?$('mName').value:g;
     $('panel').innerHTML=`<div class="tape"></div><input type="text" id="mName" value="${esc(cur)}" autocomplete="off">
-      <div class="act"><button class="btn" data-x="arch"${ARCHIVE?'':' hidden'}>העברה לארכיון</button><button class="btn del" data-x="del" style="flex:1">${armed?'למחוק את הקבוצה'+(n?` ואת ${n} המשימות שבה`:'')+'?':'מחיקת הקבוצה'}</button></div>`;
+      <div class="act"><button class="btn" data-x="arch"${ARCHIVE?'':' hidden'}>העברה לארכיון</button><button class="btn del" data-x="del" style="flex:1">${armed?'למחוק את הקטגוריה'+(n?` ואת ${n} המשימות שבה`:'')+'?':'מחיקת הקטגוריה'}</button></div>`;
     $('panel').querySelector('[data-x=arch]').onclick=()=>{onClose=null;$('sheet').classList.remove('open');archiveGroup(aid,g)};
     $('panel').querySelector('[data-x=del]').onclick=()=>{if(!armed){armed=true;draw();return}
       onClose=null;$('sheet').classList.remove('open');
@@ -817,7 +817,7 @@ function raOf(el){let a=el.querySelector(':scope>.ra');if(!a){a=document.createE
   const aid=el.dataset.a;   // an area header carries its area; a task row does not
   a.innerHTML=page==='arch'&&el.matches('li.task')?`<button class="ra-b ra-r" data-act="restore">החזרה</button>`
     :el.dataset.ra!=null?`<button class="ra-b ra-r" data-act="restoreBlk" data-a="${esc(el.dataset.ra)}"${el.dataset.rg!=null?` data-g="${esc(el.dataset.rg)}"`:''}>החזרה</button>`
-    :el.dataset.gg!=null?`<button class="ra-b" data-act="delGroup" data-a="${esc(el.dataset.ga)}" data-g="${esc(el.dataset.gg)}" aria-label="מחיקת הקבוצה">${TRASH}</button><button class="ra-b ra-m" data-act="groupMenu" data-a="${esc(el.dataset.ga)}" data-g="${esc(el.dataset.gg)}" aria-label="אפשרויות קבוצה">⋯</button>`
+    :el.dataset.gg!=null?`<button class="ra-b" data-act="delGroup" data-a="${esc(el.dataset.ga)}" data-g="${esc(el.dataset.gg)}" aria-label="מחיקת הקטגוריה">${TRASH}</button><button class="ra-b ra-m" data-act="groupMenu" data-a="${esc(el.dataset.ga)}" data-g="${esc(el.dataset.gg)}" aria-label="אפשרויות קטגוריה">⋯</button>`
     :aid?`<button class="ra-b" data-act="delArea" data-a="${esc(aid)}" aria-label="מחיקת התחום">${TRASH}</button><button class="ra-b ra-m" data-act="areaMenu" data-a="${esc(aid)}" aria-label="אפשרויות תחום">⋯</button>`
     :`<button class="ra-b" data-act="delTask" aria-label="מחיקה">${TRASH}</button><button class="ra-b ra-m" data-act="menu" aria-label="אפשרויות">⋯</button>`;
   el.append(a)}return a}
@@ -828,7 +828,7 @@ function deleteGroup(aid,g){
     for(const t of tasks.filter(t=>t.a===aid&&t.g===g))store.delTask(t.id);
     tasks=tasks.filter(t=>!(t.a===aid&&t.g===g));
     const S=storedAreas.find(x=>x.id===aid);if(S){S.groups=keep;store.putArea(S)}
-    render();flash('הקבוצה נמחקה')})());
+    render();flash('הקטגוריה נמחקה')})());
 }
 function deleteArea(aid){
   safe((async()=>{await ensureAreasStored();
@@ -840,7 +840,7 @@ function deleteArea(aid){
 function restoreBlock(aid,g){
   const S=(storedAreas||[]).find(x=>x.id===aid);if(S&&S.arch){delete S.arch;store.putArea(S)}
   for(const t of tasks.filter(t=>t.a===aid&&t.arch&&(g==null||t.g===g))){t.arch=false;store.patchTask(t.id,{arch:false})}
-  syncGroups(aid);render();flash(g==null?'התחום הוחזר':'הקבוצה הוחזרה');
+  syncGroups(aid);render();flash(g==null?'התחום הוחזר':'הקטגוריה הוחזרה');
 }
 document.addEventListener('pointerdown',e=>{
   if(page!=='arch'||e.target.closest('.ra'))return;
