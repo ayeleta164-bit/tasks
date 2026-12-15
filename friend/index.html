@@ -23,6 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Caveat:wght@500&family=Fredoka:wght@400;500;600&family=Gloria+Hallelujah&display=swap" rel="stylesheet">
 <style>
+[hidden]{display:none!important}
 :root{color-scheme:light;--bg:#f5f5fb;--card:#fff;--ink:#2c2c3a;--muted:#9091a8;--line:#ecedf7;--acc:#7d79c6;--icf:#e4e2f8;
   --s-todo:#c3c1d6;--s-prog:#a7a3c9;--s-done:#c3c1d6}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -368,6 +369,8 @@ function taskLI(t,inNow,blk){
   </li>`;
 }
 const LOOSE='#loose#';
+/* the archive is switched off (15.12.2026); its code stays — set to true to bring it back */
+const ARCHIVE=false;
 function listFor(aid,arch){
   const ts=tasks.filter(t=>t.a===aid&&!!t.arch===arch).sort((a,b)=>a.order-b.order);
   return groupsOf(ts,aid,arch).map(G=>`<div class="gblk${G.loose?' loose':''}" data-gk="${G.loose?LOOSE:esc(G.g)}">`+(G.g?`<div class="grp"${arch?` data-ra="${esc(aid)}" data-rg="${esc(G.g)}"`:` data-ga="${esc(aid)}" data-gg="${esc(G.g)}"`}><span>${esc(G.g)}</span></div>`:'')+
@@ -407,7 +410,7 @@ function render(){
   const allClosed=areas().every(A=>closed[A.id]);
   const fold=tab==='all'?`<div class="fold-row"><button class="fold" data-act="foldAll">${allClosed?'פתיחת הכל':'סגירת הכל'}</button></div>`:'';
   const na=tasks.filter(t=>t.arch&&(tab==='all'||t.a===tab)).length;
-  let h=`<header class="hd"><div class="logo">Tasks</div><button class="ib" data-act="tour" aria-label="סיור">i</button></header>${tabsHTML()}<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button></div><div class="hand">to do</div>${banner}${flashEl}`;
+  let h=`<header class="hd"><div class="logo">Tasks</div><button class="ib" data-act="tour" aria-label="סיור">i</button></header>${tabsHTML()}${ARCHIVE?`<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button></div>`:''}<div class="hand">to do</div>${banner}${flashEl}`;
   if(tab==='all'){const nw=tasks.filter(t=>t.now&&!t.arch).sort((a,b)=>(a.nowOrder||0)-(b.nowOrder||0));
     h+=`<section class="sec nowb" id="nowb"><div class="now-h">now</div><ul class="sortable nowlist">${nowRows(nw)}</ul>${nw.length?'':'<div class="now-empty" data-act="addNow">גררי לכאן משימות לעכשיו</div>'}</section>`}
   h+=fold;
@@ -632,7 +635,7 @@ function openTask(id){
       <div class="lbl">סטטוס</div><div class="opts">${STATUS.map(([k,n,c])=>`<button type="button" class="opt ${t.s===k?'on':''}" data-st="${k}"><span class="dot" style="background:${c}"></span>${n}</button>`).join('')}</div>
       <div class="lbl">תחום</div><div class="opts">${areas().map(A=>`<button type="button" class="opt ${t.a===A.id?'on':''}" data-ar="${esc(A.id)}">${nameHTML(A.name)}</button>`).join('')}</div>
       <div class="lbl">קבוצה</div><div class="opts"><button type="button" class="opt ${!t.g?'on':''}" data-gr="">בלי</button>${gs.map(g=>`<button type="button" class="opt ${t.g===g?'on':''}" data-gr="${esc(g)}">${esc(g)}</button>`).join('')}</div>
-      ${t.a?`<div class="act"><button class="btn" data-x="now">${t.now?'הסרה מ־now':'הוספה ל־now'}</button></div>`:''}<div class="act" style="margin-top:10px">${t.a?`<button class="btn" data-x="arch">`:'<button class="btn" data-x="arch" hidden>'}${t.arch?'החזרה מהארכיון':'העברה לארכיון'}</button><button class="btn del" data-x="del" style="flex:1">מחיקה</button></div>`;
+      ${t.a?`<div class="act"><button class="btn" data-x="now">${t.now?'הסרה מ־now':'הוספה ל־now'}</button></div>`:''}<div class="act" style="margin-top:10px">${t.a&&ARCHIVE?`<button class="btn" data-x="arch">`:'<button class="btn" data-x="arch" hidden>'}${t.arch?'החזרה מהארכיון':'העברה לארכיון'}</button><button class="btn del" data-x="del" style="flex:1">מחיקה</button></div>`;
     const P=$('panel');
     P.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{t.s=b.dataset.st;render();safe(store.patchTask(id,{s:t.s}));draw()});
     P.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{if(t.a===b.dataset.ar)return;t.a=b.dataset.ar;delete t.g;render();safe(store.putTask(t));draw()});
@@ -669,7 +672,7 @@ function openAreaMenu(aid){
   const draw=()=>{const cur=$('mName')?$('mName').value:A.name;
     $('panel').innerHTML=`<div class="tape"></div><input type="text" id="mName" value="${esc(cur)}" autocomplete="off">
       <div class="lbl">אייקון</div><div class="opts">${PICK.map(k=>`<button type="button" class="opt ${ic===k?'on':''}" data-ic="${k}" style="padding:4px 8px" aria-label="${k}">${ICONS[k]}</button>`).join('')}</div>
-      <div class="act"><button class="btn" data-x="arch">העברה לארכיון</button><button class="btn del" data-x="del" style="flex:1">${armed?'למחוק את התחום'+(n?` ואת ${n} המשימות שבו`:'')+'?':'מחיקת התחום'}</button></div>`;
+      <div class="act"><button class="btn" data-x="arch"${ARCHIVE?'':' hidden'}>העברה לארכיון</button><button class="btn del" data-x="del" style="flex:1">${armed?'למחוק את התחום'+(n?` ואת ${n} המשימות שבו`:'')+'?':'מחיקת התחום'}</button></div>`;
     $('panel').querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{ic=b.dataset.ic;draw()});
     $('panel').querySelector('[data-x=arch]').onclick=()=>{const f=onClose;onClose=null;f&&f();$('sheet').classList.remove('open');archiveArea(aid)};
     $('panel').querySelector('[data-x=del]').onclick=()=>{if(!armed){armed=true;draw();return}
@@ -684,7 +687,7 @@ function openGroupMenu(aid,g){
   $('panel').innerHTML='';let armed=false;const n=tasks.filter(t=>t.a===aid&&t.g===g).length;
   const draw=()=>{const cur=$('mName')?$('mName').value:g;
     $('panel').innerHTML=`<div class="tape"></div><input type="text" id="mName" value="${esc(cur)}" autocomplete="off">
-      <div class="act"><button class="btn" data-x="arch">העברה לארכיון</button><button class="btn del" data-x="del" style="flex:1">${armed?'למחוק את הקבוצה'+(n?` ואת ${n} המשימות שבה`:'')+'?':'מחיקת הקבוצה'}</button></div>`;
+      <div class="act"><button class="btn" data-x="arch"${ARCHIVE?'':' hidden'}>העברה לארכיון</button><button class="btn del" data-x="del" style="flex:1">${armed?'למחוק את הקבוצה'+(n?` ואת ${n} המשימות שבה`:'')+'?':'מחיקת הקבוצה'}</button></div>`;
     $('panel').querySelector('[data-x=arch]').onclick=()=>{onClose=null;$('sheet').classList.remove('open');archiveGroup(aid,g)};
     $('panel').querySelector('[data-x=del]').onclick=()=>{if(!armed){armed=true;draw();return}
       onClose=null;$('sheet').classList.remove('open');
