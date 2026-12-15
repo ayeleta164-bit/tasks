@@ -587,7 +587,7 @@ document.addEventListener('click',e=>{
   switch(el.dataset.act){
     case 'cycle':{if(Date.now()-dragEnd<300)return;const onB=!!el.closest('.nowlist');cycle(id);const t=get(id);if(onB&&t&&t.s==='done')openDoneChoice(t);break}   // done on a board: ask what next
     case 'menu':closeRA();openTask(id);break;
-    case 'dmenu':closeRA();if(el.closest('li.nh'))openBlockChoice(el.closest('li.nh').dataset.b);else if(li){const t=get(id);if(!t)break;if(li.closest('.nowlist'))openNowChoice(t);else openTask(id)}else if(el.dataset.g!=null)openGroupMenu(el.dataset.a,el.dataset.g);else openAreaMenu(el.dataset.a);break;   // ⋯ on a computer
+    case 'dmenu':closeRA();if(el.closest('li.nh'))openBlockChoice(el.closest('li.nh').dataset.b);else if(li){const t=get(id);if(!t)break;if(li.closest('.nowlist')&&t.a)openNowChoice(t);else openTask(id)}else if(el.dataset.g!=null)openGroupMenu(el.dataset.a,el.dataset.g);else openAreaMenu(el.dataset.a);break;   // ⋯ on a computer
     case 'delTask':{closeRA();tasks=tasks.filter(x=>x.id!==id);render();safe(store.delTask(id));flash('נמחק');break}
     case 'restore':setArch(id,false);break;
     case 'restoreBlk':closeRA();restoreBlock(el.dataset.a,el.dataset.g);break;
@@ -1100,7 +1100,7 @@ document.addEventListener('pointerdown',e=>{
     cancel();if(!active)return;active=false;
     li.classList.remove('dragging');li.style.touchAction='';dragEnd=Date.now();
     if(!mv){document.querySelectorAll('.gblk.tmp').forEach(x=>x.remove());settle(li);const t0=get(li.dataset.id);
-      if(inNow){if(t0)openNowChoice(t0)}else openRA(li);return}
+      if(inNow){if(t0)t0.a?openNowChoice(t0):openTask(t0.id)}else openRA(li);return}   // a task with no area yet: the task menu, to file it
     if(inNow&&out){li.style.opacity='';const t1=get(li.dataset.id);settle(li,()=>{if(!t1)return;if(t1.a)toNow(t1,false);else{render();openNowChoice(t1)}});return}   // dragged off the board: back to the list
     const t=get(li.dataset.id);
     const dropTmp=()=>document.querySelectorAll('.gblk.tmp').forEach(x=>{if(!x.contains(li))x.remove()});
