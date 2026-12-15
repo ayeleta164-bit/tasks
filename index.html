@@ -641,6 +641,11 @@ function renameGroup(aid,g,v){if(!v||v===g)return;if(gclosed[aid+'|'+g]){delete 
     if(S){S.groups=[...new Set(order)];if(S.gnotes&&S.gnotes[g]!=null){const m={...S.gnotes};m[v]=m[g];delete m[g];S.gnotes=m}store.putArea(S)}
     for(const t of tasks.filter(t=>t.a===aid&&t.g===g)){t.g=v;queue({k:'patch',id:t.id,v:{g:v}})}
     render()})())}
+/* Enter on a category's or an area's name: a new task at the top of it */
+function newAtTop(aid,g){const ts=tasks.filter(t=>t.a===aid&&!t.arch&&(g==null?!t.g:t.g===g));
+  const n={id:uid(),t:'',fresh:true,a:aid,s:'todo',arch:false,order:ts.length?Math.min(...ts.map(t=>t.order))-1:nextOrder(),created:Date.now()};if(g!=null)n.g=g;
+  if(g!=null&&gclosed[aid+'|'+g]){delete gclosed[aid+'|'+g];ls.set('gclosed',gclosed)}if(closed[aid]){closed[aid]=false;ls.set('closed',closed)}
+  tasks.push(n);renderLater=false;render();const li=document.querySelector(`section[data-area] li.task[data-id="${n.id}"]`);if(li)startEdit(li)}
 function renameArea(aid,v){const A=areaOf(aid);if(!A||!v||v===A.name)return;
   safe((async()=>{await ensureAreasStored();const S=storedAreas.find(x=>x.id===aid);if(!S)return;S.name=v;render();await store.putArea(S)})())}
 /* a double tap (or double click) on a title or a note edits it in place */
@@ -662,9 +667,9 @@ function inlineEdit(key){
   el.setAttribute('contenteditable','plaintext-only');if(el.contentEditable!=='plaintext-only')el.setAttribute('contenteditable','true');
   el.focus();const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);
   let done=false;
-  const fin=save=>{if(done)return;done=true;const v=el.innerText.trim();el.removeAttribute('contenteditable');editing=null;renderLater=false;
+  const fin=save=>{if(done)return;done=true;const v=el.innerText.trim();if(save&&k!=='n')setTimeout(()=>save==='add'&&newAtTop(a,k==='g'?(v||g):null),60);el.removeAttribute('contenteditable');editing=null;renderLater=false;
     if(save&&v!==old){if(k==='n')setNote(a,g||null,v);else if(k==='a'){if(v)renameArea(a,v);else render()}else{if(v)renameGroup(a,g,v);else render()}}else render()};
-  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&!(k==='n'&&e.shiftKey)){e.preventDefault();fin(true)}else if(e.key==='Escape'){e.preventDefault();fin(false)}e.stopPropagation()});
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&!(k==='n'&&e.shiftKey)){e.preventDefault();fin(k==='n'?true:'add')}else if(e.key==='Escape'){e.preventDefault();fin(false)}e.stopPropagation()});
   el.addEventListener('blur',()=>fin(true));
   el.addEventListener('pointerdown',e=>e.stopPropagation());el.addEventListener('click',e=>e.stopPropagation());
 }
@@ -804,13 +809,15 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();
   const cur=get(editing);
   if(!tx.innerText.trim()){tx.blur();return}            // Enter on an empty line ends the list
+  const sl=getSelection(),r0=sl.rangeCount?sl.getRangeAt(0):null;let up=false;   // the caret at the very start: the new task goes above
+  if(r0&&r0.collapsed&&tx.contains(r0.startContainer)){const r=document.createRange();r.selectNodeContents(tx);r.setEnd(r0.startContainer,r0.startOffset);up=!r.toString().length}
   endEdit(tx,{keep:true});
-  const sib=tasks.filter(x=>x.a===cur.a&&!x.arch&&(x.g||'')===(cur.g||'')&&x.order>cur.order).sort((a,b)=>a.order-b.order)[0];
+  const sib=tasks.filter(x=>x.a===cur.a&&!x.arch&&(x.g||'')===(cur.g||'')&&(up?x.order<cur.order:x.order>cur.order)).sort((a,b)=>up?b.order-a.order:a.order-b.order)[0];
   const onBoard=!!tx.closest('.nowlist');
-  const n={id:uid(),t:'',fresh:true,a:onBoard?'':cur.a,s:'todo',arch:false,order:sib?(cur.order+sib.order)/2:cur.order+0.5,created:Date.now()};
+  const n={id:uid(),t:'',fresh:true,a:onBoard?'':cur.a,s:'todo',arch:false,order:sib?(cur.order+sib.order)/2:cur.order+(up?-0.5:0.5),created:Date.now()};
   if(cur.g&&!onBoard)n.g=cur.g;
-  if(onBoard){const nx=tasks.filter(x=>x.now&&!x.arch&&(x.nowOrder||0)>(cur.nowOrder||0)).sort((a,b)=>a.nowOrder-b.nowOrder)[0];
-    n.now=true;n.nowOrder=nx?((cur.nowOrder||0)+nx.nowOrder)/2:(cur.nowOrder||0)+1;
+  if(onBoard){const co=cur.nowOrder||0,nx=tasks.filter(x=>x.now&&!x.arch&&(up?(x.nowOrder||0)<co:(x.nowOrder||0)>co)).sort((a,b)=>up?b.nowOrder-a.nowOrder:a.nowOrder-b.nowOrder)[0];
+    n.now=true;n.nowOrder=nx?(co+nx.nowOrder)/2:co+(up?-1:1);
     if(cur.nowB){const [ba,bg]=cur.nowB.split('|');n.nowB=cur.nowB;n.a=ba;if(bg!=null)n.g=bg}}   // a new line inside a block stays in it
   tasks.push(n);renderLater=false;render();
   const li=document.querySelector(`li.task[data-id="${n.id}"]`);
