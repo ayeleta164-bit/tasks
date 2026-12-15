@@ -142,6 +142,9 @@ li.task{position:relative}
 .ovc ul{list-style:none;margin:0;padding:0}.ovt{display:flex;align-items:flex-start;gap:6px;font-size:12.5px;line-height:1.35;padding:3px 0}
 .ovt .chkb{padding:2px;margin:-1px 0 0}.ovt .chk{width:15px;height:15px}.ovt span{cursor:pointer;word-break:break-word}.ovt.s-done span{text-decoration:line-through;color:var(--muted)}
 .ove{font-size:12px;color:var(--muted)}.ovt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#fff;border-radius:8px}.ovt.dragging{position:relative;z-index:5;box-shadow:0 6px 18px rgba(125,121,198,.28)}
+.ask{position:fixed;inset:0;z-index:80;background:rgba(40,38,70,.35);display:flex;align-items:center;justify-content:center;padding:20px}
+.ask-c{background:#fff;border-radius:26px;padding:22px 20px 18px;max-width:360px;width:100%;box-shadow:0 10px 30px rgba(40,38,70,.25)}
+.tnt{font-size:12.5px;color:var(--muted);margin-top:1px;white-space:pre-wrap;word-break:break-word}
 </style>
 </head>
 <body>
@@ -207,24 +210,70 @@ const get=id=>tasks.find(t=>t.id===id);
 /* ---------- storage: one JSON file in a private GitHub repo ---------- */
 const GH={repo:'ayeleta164-bit/tasks-data',path:'data.json'};
 const API=`https://api.github.com/repos/${GH.repo}/contents/${GH.path}`;
+/* the area 'npo' lives in the nonprofit's shared file (tasks-amuta-data): one source, written by both apps (15.12.2026)
+   there each of my categories is a category of its own; my own 'now' is kept on its tasks as pnow… */
+const SH={area:'npo',api:'https://api.github.com/repos/ayeleta164-bit/tasks-amuta-data/contents/data.json'};
 let token=ls.get('ghToken',''), remote=null, sha=null, pending=[], flushing=false, flushT=null;
+let lastGroups=null, mine=null, mineSha=null, shared=null, sharedSha=null, shOK=false, shKnown=new Set();
 const b64e=str=>{const u=new TextEncoder().encode(str);let b='';for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(b)};
 const b64d=str=>new TextDecoder().decode(Uint8Array.from(atob(str.replace(/\s/g,'')),c=>c.charCodeAt(0)));
-async function gh(method,body){
-  const r=await fetch(API+(method==='GET'?'?t='+Date.now():''),{method,cache:'no-store',
+async function gh(method,body,api=API){
+  const r=await fetch(api+(method==='GET'?'?t='+Date.now():''),{method,cache:'no-store',
     headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},
     body:body?JSON.stringify(body):undefined});
   return r;
 }
 async function pull(){
-  const r=await gh('GET');
-  if(r.status===404){remote={areas:[],tasks:[]};sha=null;return}
-  if(r.status===401||r.status===403){const e=new Error('auth');e.auth=true;throw e}
-  if(!r.ok)throw new Error('GET '+r.status);
-  const j=await r.json();sha=j.sha;
-  try{remote=JSON.parse(b64d(j.content))}catch(e){remote={areas:[],tasks:[]}}
-  remote.areas=remote.areas||[];remote.tasks=remote.tasks||[];
+  const [r,r2]=await Promise.all([gh('GET'),gh('GET',null,SH.api).catch(()=>null)]);
+  if(r.status===404){mine={areas:[],tasks:[]};mineSha=null}
+  else{
+    if(r.status===401||r.status===403){const e=new Error('auth');e.auth=true;throw e}
+    if(!r.ok)throw new Error('GET '+r.status);
+    const j=await r.json();mineSha=j.sha;
+    try{mine=JSON.parse(b64d(j.content))}catch(e){mine={areas:[],tasks:[]}}
+    mine.areas=mine.areas||[];mine.tasks=mine.tasks||[];
+  }
+  if(r2&&r2.ok){const j=await r2.json();sharedSha=j.sha;try{shared=JSON.parse(b64d(j.content))}catch(e){shared={areas:[],tasks:[]}}
+    shared.areas=shared.areas||[];shared.tasks=shared.tasks||[];shOK=true}
+  else{shOK=false;shared=null;sharedSha=null;if(r2&&(r2.status===401||r2.status===403||r2.status===404))flashLater('הטוקן לא מורשה לריפו של העמותה, משימות העמותה מוצגות מהעותק הישן')}
+  remote=combine();sha=mineSha+'|'+sharedSha;
 }
+let flashLaterT;function flashLater(m){clearTimeout(flashLaterT);flashLaterT=setTimeout(()=>flash(m),1200)}
+/* the shared file seen as my area 'npo' */
+const shArea=(d,id)=>d.areas.find(a=>a.id===id);
+function fromShared(x,d){const o={...x};for(const k of ['a','g','now','nowOrder','nowB','pnow','pnowOrder','pnowB'])delete o[k];
+  const A=shArea(d,x.a);o.a=SH.area;if(A)o.g=A.name;if(x.g!=null)o._sub=x.g;
+  if(x.now){o._now=x.now;o._nowOrder=x.nowOrder;if(x.nowB!=null)o._nowB=x.nowB}
+  if(x.pnow){o.now=true;o.nowOrder=x.pnowOrder;if(x.pnowB!=null)o.nowB=x.pnowB}return o}
+function catId(d,name){name=name||'כללי';let A=d.areas.find(a=>a.name===name);
+  if(!A){A={id:'c'+uid().replace(/-/g,'').slice(0,8),name,icon:'star',order:d.areas.reduce((m,x)=>Math.max(m,x.order||0),0)+1};d.areas.push(A)}return A.id}
+function toShared(c,d){const o={...c};for(const k of ['a','g','_sub','now','nowOrder','nowB','_now','_nowOrder','_nowB'])delete o[k];
+  o.a=catId(d,c.g);if(c._sub!=null)o.g=c._sub;
+  if(c._now){o.now=c._now;o.nowOrder=c._nowOrder;if(c._nowB!=null)o.nowB=c._nowB}
+  if(c.now){o.pnow=true;o.pnowOrder=c.nowOrder;if(c.nowB!=null)o.pnowB=c.nowB}
+  for(const k in o)if(o[k]===undefined)delete o[k];return o}
+function combine(){
+  const d=JSON.parse(JSON.stringify(mine));if(!shOK)return d;
+  const S=JSON.parse(JSON.stringify(shared)),cats=S.areas.slice().sort((a,b)=>(a.order||0)-(b.order||0));shKnown=new Set(cats.map(a=>a.id));
+  d.tasks=d.tasks.filter(t=>t.a!==SH.area).concat(S.tasks.map(x=>fromShared(x,S)));   // the old copies in my file stay there, unseen
+  let A=d.areas.find(a=>a.id===SH.area);if(!A){A={id:SH.area,name:'עמותה',icon:'para',order:d.areas.reduce((m,x)=>Math.max(m,x.order||0),0)+1};d.areas.push(A)}
+  A.groups=cats.map(c=>c.name);const gn={};for(const c of cats)if(c.note)gn[c.name]=c.note;A.gnotes=gn;delete A.looseAt;
+  return d}
+/* one change, written to the file it belongs to */
+function route(op,d1,d2){
+  if(!shOK)return applyOp(d1,op);
+  if(op.k==='put'){if(op.v.a===SH.area){applyOp(d2,{k:'put',id:op.id,v:{...(d2.tasks.find(t=>t.id===op.id)||{}),...toShared(op.v,d2)}});applyOp(d1,{k:'del',id:op.id})}
+    else{applyOp(d1,op);applyOp(d2,{k:'del',id:op.id})}return}
+  if(op.k==='patch'){applyOp(d1,op);if(d2.tasks.some(t=>t.id===op.id)){const v={...op.v};
+      for(const [a,b] of [['now','pnow'],['nowOrder','pnowOrder'],['nowB','pnowB']])if(a in v){v[b]=v[a];delete v[a]}
+      if('g' in v){v.a=catId(d2,v.g);delete v.g}   // my category there is a category of its own
+      applyOp(d2,{k:'patch',id:op.id,v})}return}
+  if(op.k==='del'){applyOp(d1,op);applyOp(d2,op);return}
+  if(op.k==='area'&&op.v.id===SH.area){const v={...op.v};delete v.groups;delete v.gnotes;applyOp(d1,{k:'area',v});
+    const gs=op.v.groups||[],gn=op.v.gnotes||{};
+    gs.forEach((g,i)=>{const id=catId(d2,g),C=shArea(d2,id);C.order=i+1;if(gn[g])C.note=gn[g];else delete C.note});
+    lastGroups=gs;return}
+  applyOp(d1,op)}
 function applyOp(d,op){
   const i=d.tasks.findIndex(t=>t.id===op.id);
   if(op.k==='put'){if(i>=0)d.tasks[i]=op.v;else d.tasks.push(op.v)}
@@ -234,6 +283,7 @@ function applyOp(d,op){
   else if(op.k==='area'){const j=d.areas.findIndex(a=>a.id===op.v.id);if(j>=0)d.areas[j]=op.v;else d.areas.push(op.v)}
 }
 function adopt(d){
+  d=combine();
   tasks=JSON.parse(JSON.stringify(d.tasks)).filter(t=>typeof t.t==='string');
   storedAreas=JSON.parse(JSON.stringify(d.areas));
   const st={tasks,areas:storedAreas};for(const op of pending)applyOp(st,JSON.parse(JSON.stringify(op)));storedAreas=st.areas;
@@ -259,13 +309,18 @@ function record(op){
 function updUndo(){const off=mode==='loading'||mode==='error'||mode==='auth',u=$('undo'),d=$('redo');if(u){u.disabled=!hist.length;u.hidden=off}if(d)d.hidden=off||!fut.length}
 /* ↷ brings back what ↶ took away; any new change clears it, as Ctrl+Y does */
 const snap=e=>e.map(r=>({a:r.a,id:r.id,prev:cl(r.a?(storedAreas||[]).find(a=>a.id===r.id):get(r.id))}));
+/* ↶/↷ that would put a task (back) into the nonprofit asks first, like any move there */
+function guardStep(e,go){
+  const c=shOK?e.filter(r=>!r.a&&r.prev&&r.prev.a===SH.area&&(get(r.id)||{}).a!==SH.area):[];
+  if(!c.length)return go();
+  ask('להעביר לעמותה?',c.length===1?`״${c[0].prev.t}״ תהיה גלויה גם למנכ״ל`:`${c.length} משימות יהיו גלויות גם למנכ״ל`,'כן, להעביר').then(ok=>ok&&go())}
 function undo(){
-  const e=hist.pop();ls.set('hist',hist);if(!e){updUndo();return}
-  fut.push(snap(e));applyStep(e);flash('בוטל');
+  const e=hist[hist.length-1];if(!e){updUndo();return}
+  guardStep(e,()=>{hist.pop();ls.set('hist',hist);fut.push(snap(e));applyStep(e);flash('בוטל')});
 }
 function redo(){
-  const e=fut.pop();if(!e){updUndo();return}
-  hist.push(snap(e));ls.set('hist',hist);applyStep(e);flash('הוחזר');
+  const e=fut[fut.length-1];if(!e){updUndo();return}
+  guardStep(e,()=>{fut.pop();hist.push(snap(e));ls.set('hist',hist);applyStep(e);flash('הוחזר')});
 }
 function applyStep(e){
   replaying=true;
@@ -289,13 +344,20 @@ async function flush(){
     for(let tries=0;tries<4;tries++){
       if(!remote)await pull();
       const sent=pending.slice();
-      const d=JSON.parse(JSON.stringify(remote));for(const op of sent)applyOp(d,JSON.parse(JSON.stringify(op)));
-      const r=await gh('PUT',{message:'update tasks',content:b64e(JSON.stringify(d,null,1)),...(sha?{sha}:{})});
-      if(r.ok){const j=await r.json();sha=j.content.sha;remote=d;pending=pending.slice(sent.length);ls.set('pending',pending);
+      const d1=JSON.parse(JSON.stringify(mine)),d2=shOK?JSON.parse(JSON.stringify(shared)):null;
+      lastGroups=null;for(const op of sent)route(JSON.parse(JSON.stringify(op)),d1,d2);
+      if(d2&&lastGroups){const gs=lastGroups;d2.areas=d2.areas.filter(C=>gs.includes(C.name)||!shKnown.has(C.id)||d2.tasks.some(t=>t.a===C.id))}   // a category I removed goes; one the other side just added stays
+      const put=async(d,old,api,s0)=>{if(JSON.stringify(d)===JSON.stringify(old))return {ok:true,sha:s0};
+        const r=await gh('PUT',{message:'update tasks',content:b64e(JSON.stringify(d,null,1)),...(s0?{sha:s0}:{})},api);
+        if(r.ok){const j=await r.json();return {ok:true,sha:j.content.sha}}return {ok:false,status:r.status}};
+      const a1=await put(d1,mine,API,mineSha);if(a1.ok){mineSha=a1.sha;mine=d1}
+      const a2=a1.ok&&shOK?await put(d2,shared,SH.api,sharedSha):{ok:true,sha:sharedSha};if(a2.ok&&shOK){sharedSha=a2.sha;shared=d2}
+      if(a1.ok&&a2.ok){remote=combine();sha=mineSha+'|'+sharedSha;pending=pending.slice(sent.length);ls.set('pending',pending);
         if(!pending.length)break;continue}
-      if(r.status===409||r.status===422){await pull();adopt(remote);render();continue}
-      if(r.status===401||r.status===403){flash('החיבור ל־GitHub לא תקין. צריך להדביק טוקן חדש');break}
-      throw new Error('PUT '+r.status);
+      const st=a1.ok?a2.status:a1.status;
+      if(st===409||st===422){await pull();adopt(remote);render();continue}
+      if(st===401||st===403){flash('החיבור ל־GitHub לא תקין. צריך להדביק טוקן חדש');break}
+      throw new Error('PUT '+st);
     }
   }catch(e){console.error(e);flash('לא נשמר כרגע, אנסה שוב')}
   finally{flushing=false;if(pending.length){clearTimeout(flushT);flushT=setTimeout(flush,5000)}}
@@ -315,9 +377,21 @@ function syncGroups(aid){
 }
 function afterTask(id){const t=get(id);if(!t||!t.g)return;
   if(storedAreas&&storedAreas.length)syncGroups(t.a);else safe(ensureAreasStored().then(()=>syncGroups(t.a)))}
+function crossing(t){if(replaying||!shOK)return null;const pv=shT.get(t.id)||cl(remote&&remote.tasks.find(x=>x.id===t.id));
+  if(!pv)return t.a===SH.area?{fresh:true}:null;   // a new task straight into the nonprofit asks too
+  return (pv.a===SH.area)!==(t.a===SH.area)?pv:null}
+function askMove(t,pv){const into=t.a===SH.area;
+  return ask(into?'להעביר לעמותה?':'להוציא מהעמותה?',`״${t.t}״ `+(into?'תהיה גלויה גם למנכ״ל':'כבר לא תופיע אצל המנכ״ל'),into?'כן, להעביר':'כן, להוציא').then(ok=>{
+    if(ok){queue({k:'put',id:t.id,v:t});afterTask(t.id);return}
+    const i=tasks.findIndex(x=>x.id===t.id);if(pv.fresh){if(i>=0)tasks.splice(i,1);flash('המשימה לא נשמרה')}else if(i>=0)tasks[i]=cl(pv);render()})}
+let askOpen=null;
+function ask(q,txt,yes){return new Promise(res=>{
+  const z=document.createElement('div');z.className='ask';z.innerHTML=`<div class="ask-c"><div class="nc-q">${esc(q)}</div><div class="nc-t">${esc(txt)}</div><div class="act"><button class="btn main" data-y>${esc(yes)}</button></div><div class="act" style="margin-top:10px"><button class="btn" data-n style="flex:1">ביטול</button></div></div>`;
+  const done=v=>{z.remove();askOpen=null;res(v)};z.querySelector('[data-y]').onclick=()=>done(true);z.querySelector('[data-n]').onclick=()=>done(false);
+  z.onclick=e=>{if(e.target===z)done(false)};document.body.append(z);askOpen=z})}
 const store={
-  putTask:t=>{const r=queue({k:'put',id:t.id,v:t});afterTask(t.id);return r},
-  patchTask:(id,p)=>{const r=queue({k:'patch',id,v:p});if('g' in p||'a' in p)afterTask(id);return r},
+  putTask:t=>{const pv=crossing(t);if(pv)return askMove(t,pv);const r=queue({k:'put',id:t.id,v:t});afterTask(t.id);return r},
+  patchTask:(id,p)=>{if('a' in p){const t=get(id);if(t&&crossing(t))return store.putTask(t)}const r=queue({k:'patch',id,v:p});if('g' in p||'a' in p)afterTask(id);return r},
   delTask:id=>queue({k:'del',id}),
   putArea:a=>queue({k:'area',v:a})
 };
@@ -355,14 +429,14 @@ function nowRows(nw0){
     const last=b&&(i===nw.length-1||nw[i+1][BK_B]!==b);return h+taskLI(t,true,b).replace('<li class="task','<li class="task'+(b?' inb'+(last?' inb-last':'')+(nclosed[tab+'#'+b]?' bhid':''):''))}).join('');
 }
 function taskLI(t,inNow,blk){
-  const st=STATUS.find(s=>s[0]===t.s)||STATUS[0];
+  const st=STATUS.find(s=>s[0]===effS(t))||STATUS[0];
   if(inNow){const A=areaOf(t.a);return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
     <button class="chkb" data-act="cycle" aria-label="סטטוס: ${st[1]}">${CHK}</button>
-    <div class="txw"><div class="tx">${esc(t.t)}</div>${blk?(blk.includes('|')||!t.g?'':`<div class="from">${esc(t.g)}</div>`):(tab!=='all'?(t.g?`<div class="from">${esc(t.g)}</div>`:''):`<div class="from">${A?nameHTML(A.name):''}${t.g?' · '+esc(t.g):looseLabel(t.a)?' · '+esc(looseLabel(t.a)):''}</div>`)}</div>
+    <div class="txw"><div class="tx">${esc(t.t)}</div>${blk?(blk.includes('|')||!t.g?'':`<div class="from">${esc(t.g)}</div>`):(tab!=='all'?(t.g?`<div class="from">${esc(t.g)}</div>`:''):`<div class="from">${A?nameHTML(A.name):''}${t.g?' · '+esc(t.g):looseLabel(t.a)?' · '+esc(looseLabel(t.a)):''}</div>`)}${subLine(t)}</div>
     <button class="dm" data-act="dmenu" aria-label="אפשרויות">⋯</button></li>`}
   return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
     <button class="chkb" data-act="cycle" aria-label="סטטוס: ${st[1]}">${CHK}</button>
-    <div class="tx">${esc(t.t)}</div>
+    ${t.sl||t.n?`<div class="txw"><div class="tx">${esc(t.t)}</div>${subLine(t)}</div>`:`<div class="tx">${esc(t.t)}</div>`}
     <button class="dm" data-act="dmenu" aria-label="אפשרויות">⋯</button>
   </li>`;
 }
@@ -426,7 +500,10 @@ function render(){
 
 /* ---------- actions ---------- */
 const NEXT={todo:'done',done:'prog',prog:'todo'};
-function cycle(id){const t=get(id);if(!t)return;t.s=NEXT[t.s]||'done';render();safe(store.patchTask(id,{s:t.s}))}
+const effS=t=>t.sl&&t.s!=='done'?'prog':t.s;   // a status written by hand in the nonprofit's app is 'in progress' here
+const subLine=t=>{const x=[t.sl&&t.s!=='done'?t.sl:'',t.n||''].filter(Boolean).join(' · ');return x?`<div class="tnt">${esc(x)}</div>`:''};
+function setS(t,s){t.s=s;const p={s};if(t.sl){delete t.sl;p.sl=null}return p}
+function cycle(id){const t=get(id);if(!t)return;const p=setS(t,NEXT[effS(t)]||'done');render();safe(store.patchTask(id,p))}
 function setArch(id,v){const t=get(id);if(!t)return;t.arch=v;
   if(!v){const S=(storedAreas||[]).find(x=>x.id===t.a);if(S&&S.arch){delete S.arch;store.putArea(S)}}   // restoring brings its area back
   render();safe(store.patchTask(id,{arch:v}));if(!v&&t.g)syncGroups(t.a)}
@@ -532,7 +609,7 @@ document.addEventListener('click',e=>{
     case 'archive':page='arch';render();window.scrollTo(0,0);break;
     case 'home':page='main';render();break;
     case 'overview':page='ov';render();window.scrollTo(0,0);break;
-    case 'ovc':{if(Date.now()-dragEnd<300)break;const t=get(el.dataset.id);if(!t)break;t.s=NEXT[t.s]||'done';render();safe(store.patchTask(t.id,{s:t.s}));break}
+    case 'ovc':{if(Date.now()-dragEnd<300)break;const t=get(el.dataset.id);if(!t)break;const p=setS(t,NEXT[effS(t)]||'done');render();safe(store.patchTask(t.id,p));break}
     case 'ovgo':if(Date.now()-dragEnd<300)break;page='main';qGo(el.dataset.id);break;
     case 'newArea':openAddArea();break;
     case 'connect':{const v=($('tok').value||'').trim();if(!v)return;$('tok').blur();token=v;ls.set('ghToken',v);mode='loading';render();boot();break}
@@ -616,7 +693,7 @@ function openTask(id){
       <div class="lbl">קטגוריה</div><div class="opts"><button type="button" class="opt ${!t.g?'on':''}" data-gr="">בלי</button>${gs.map(g=>`<button type="button" class="opt ${t.g===g?'on':''}" data-gr="${esc(g)}">${esc(g)}</button>`).join('')}</div>
       ${t.a?`<div class="act"><button class="btn" data-x="now">${t[BK_ON]?'הסרה מ־now':'הוספה ל־now'}</button></div>`:''}<div class="act" style="margin-top:10px">${t.a&&ARCHIVE?`<button class="btn" data-x="arch">`:'<button class="btn" data-x="arch" hidden>'}${t.arch?'החזרה מהארכיון':'העברה לארכיון'}</button><button class="btn del" data-x="del" style="flex:1">מחיקה</button></div>`;
     const P=$('panel');
-    P.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{t.s=b.dataset.st;render();safe(store.patchTask(id,{s:t.s}));draw()});
+    P.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const p=setS(t,b.dataset.st);render();safe(store.patchTask(id,p));draw()});
     P.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{if(t.a===b.dataset.ar)return;t.a=b.dataset.ar;delete t.g;render();safe(store.putTask(t));draw()});
     P.querySelectorAll('[data-gr]').forEach(b=>b.onclick=()=>{const g=b.dataset.gr||null;if((t.g||null)===g)return;if(g)t.g=g;else delete t.g;render();safe(store.putTask(t));draw()});
     P.querySelector('[data-x=arch]').onclick=()=>{onClose=null;commitText();setArch(id,!t.arch);$('sheet').classList.remove('open')};
@@ -711,7 +788,7 @@ document.addEventListener('input',e=>{if(e.target.id!=='q')return;q=e.target.val
 /* overview: every area side by side, small, like a page in a notebook (my version only) */
 const OV_IC='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>';
 function overviewHTML(){
-  const row=t=>{const st=STATUS.find(x=>x[0]===t.s)||STATUS[0];return `<li class="ovt s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}"><button class="chkb" data-act="ovc" data-id="${esc(t.id)}" aria-label="סטטוס: ${st[1]}">${CHK}</button><span data-act="ovgo" data-id="${esc(t.id)}">${esc(t.t)}</span></li>`};
+  const row=t=>{const st=STATUS.find(x=>x[0]===effS(t))||STATUS[0];return `<li class="ovt s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}"><button class="chkb" data-act="ovc" data-id="${esc(t.id)}" aria-label="סטטוס: ${st[1]}">${CHK}</button><span data-act="ovgo" data-id="${esc(t.id)}">${esc(t.t)}</span></li>`};
   let h=`<button class="back" data-act="home">→ למשימות</button><header><div class="logo">Overview</div></header><div class="ovg">`;
   for(const A of areas()){const ts=tasks.filter(t=>t.a===A.id&&!t.arch&&t.t);
     h+=`<div class="ovc"><div class="ova"><span>${nameHTML(A.name)}</span></div>`+(ts.length?groupsOf(ts,A.id,false).filter(G=>G.items.length).map(G=>(G.g?`<div class="ovh"><span>${esc(G.g)}</span></div>`:'')+`<ul class="ovl" data-a="${esc(A.id)}" data-g="${esc(G.g||'')}">${G.items.sort((x,y)=>(x.order||0)-(y.order||0)).map(row).join('')}</ul>`).join(''):'<div class="ove">אין משימות</div>')+`</div>`}
@@ -913,6 +990,7 @@ function deleteGroup(aid,g){
     render();flash('הקטגוריה נמחקה')})());
 }
 function deleteArea(aid){
+  if(aid===SH.area&&shOK){flash('את תחום העמותה לא מוחקים מכאן');return}
   safe((async()=>{await ensureAreasStored();
     for(const t of tasks.filter(t=>t.a===aid))store.delTask(t.id);
     tasks=tasks.filter(t=>t.a!==aid);storedAreas=storedAreas.filter(x=>x.id!==aid);queue({k:'adel',id:aid});
