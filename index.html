@@ -84,7 +84,7 @@ li.s-done .tx{color:var(--muted);text-decoration:line-through;text-decoration-co
 .nowb{overflow:hidden;background:#fbfaff;border:1.5px solid var(--s-todo);box-shadow:none;transition:background .15s,border-color .15s}
 .nowb.drop{background:#efedfb;border-color:var(--acc)}
 .now-h{font-family:"Gloria Hallelujah",cursive;color:var(--acc);font-size:21px;direction:ltr;text-align:center;padding:8px 4px 2px}
-.nowlist li.task{align-items:flex-start}.nowlist li.nh{list-style:none;justify-content:flex-start;gap:8px;margin:12px 4px 0;padding:0}.nowlist li.nh:first-child{margin-top:2px}.nowlist li.nh small{font:400 12px Fredoka,Arial,sans-serif;color:var(--muted)}
+.nowlist li.task{align-items:flex-start}.nowlist li.nh{list-style:none;justify-content:flex-start;gap:8px;margin:12px 4px 0;padding:0}.nowlist li.nh:first-child{margin-top:2px}.nowlist .blift{position:relative;z-index:3;background:#fff;box-shadow:0 8px 22px rgba(125,121,198,.25)}.nowlist li.nh{touch-action:pan-y}.nowlist li.nh small{font:400 12px Fredoka,Arial,sans-serif;color:var(--muted)}
 .nowlist li.task{background:transparent}.nowlist li.task:last-child{border-bottom:0}.txw{flex:1;min-width:0}.from{font-size:12px;color:var(--muted);margin-top:1px}
 .now-empty{color:var(--muted);font-size:14px;text-align:center;padding:10px 6px 14px}
 html,body{overflow-x:hidden}
@@ -327,7 +327,7 @@ function groupsOf(list,aid,arch){
 function nowRows(nw){
   return nw.map((t,i)=>{let h='';const b=t.nowB;
     if(b&&(i===0||nw[i-1].nowB!==b)){const [aid,g]=b.split('|'),A=areaOf(aid);
-      h=`<li class="grp nh">${g!=null?`<span>${esc(g)}</span><small>${A?nameHTML(A.name):''}</small>`:`<span>${A?nameHTML(A.name):''}</span>`}</li>`}
+      h=`<li class="grp nh" data-b="${esc(b)}">${g!=null?`<span>${esc(g)}</span><small>${A?nameHTML(A.name):''}</small>`:`<span>${A?nameHTML(A.name):''}</span>`}</li>`}
     return h+taskLI(t,true,b)}).join('');
 }
 function taskLI(t,inNow,blk){
@@ -416,6 +416,26 @@ function archiveGroup(aid,g){
     render();flash('הקבוצה עברה לארכיון')})());
 }
 function toNow(t,on){t.now=on;const p={now:on};if(!on&&t.nowB){t.nowB=null;p.nowB=null}if(on){t.nowOrder=tasks.reduce((m,x)=>Math.max(m,x.now&&x.nowOrder||0),0)+1;p.nowOrder=t.nowOrder}render();safe(store.patchTask(t.id,p))}
+/* a block's title on the board drags the whole block; dropped outside the board, it leaves now */
+document.addEventListener('pointerdown',e=>{
+  const nh=e.target.closest('.nowlist li.nh');if(!nh||page==='arch')return;
+  const b=nh.dataset.b,board=$('nowb'),sx=e.clientX,sy=e.clientY,y0=scrollY;let active=false,out=false,els=[];
+  const timer=setTimeout(()=>{active=true;els=[nh];let x=nh.nextElementSibling;
+    while(x&&x.matches('li.task')&&(get(x.dataset.id)||{}).nowB===b){els.push(x);x=x.nextElementSibling}
+    els.forEach(el=>{el.classList.add('blift');el.style.transition='none'});try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},380);
+  const move=ev=>{
+    if(!active){if(MV(ev,sx,sy))done();return}
+    ev.preventDefault();if(ev.clientY>innerHeight-70)scrollBy(0,12);else if(ev.clientY<70)scrollBy(0,-12);
+    const dy=ev.clientY+scrollY-sy-y0;els.forEach(el=>el.style.transform=`translateY(${dy}px) scale(1.02)`);
+    const r=board.getBoundingClientRect();out=ev.clientY>r.bottom+10||ev.clientY<r.top-10;els.forEach(el=>el.style.opacity=out?.55:'')};
+  const done=()=>{clearTimeout(timer);if(touchDrag&&touchDrag.id===nh)touchDrag=null;document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',pc)};
+  const up=()=>{done();if(!active)return;dragEnd=Date.now();
+    if(out){for(const t of tasks.filter(t=>t.now&&t.nowB===b)){t.now=false;t.nowB=null;store.patchTask(t.id,{now:false,nowB:null})}render();return}
+    els.forEach(el=>{el.style.transition='transform .18s ease,opacity .18s';el.style.transform='';el.style.opacity=''});setTimeout(()=>els.forEach(el=>el.classList.remove('blift')),190)};
+  const pc=()=>{if(!active)done()};
+  touchDrag={move,end:()=>up(),on:()=>active,id:nh};
+  document.addEventListener('pointermove',move,{passive:false});document.addEventListener('pointerup',up);document.addEventListener('pointercancel',pc);
+});
 /* a whole area or group dropped on the board: its open tasks join now, in list order */
 function blockToNow(aid,g){
   const ts=tasks.filter(t=>t.a===aid&&!t.arch&&!t.now&&t.s!=='done'&&(g==null||t.g===g)).sort((a,b)=>a.order-b.order);
