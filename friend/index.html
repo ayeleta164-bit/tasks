@@ -157,7 +157,7 @@ li.task{position:relative}
 .btn.del{border-color:#d9a3a3;color:#b65f5f;flex:0 0 auto;padding:13px 16px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-.nowlist li.nh{border-right:2.5px solid var(--s-todo);padding-right:10px!important;margin-right:2px!important}.nowlist li.inb{border-right:2.5px solid var(--s-todo);padding-right:10px;margin-right:2px}.nowlist li.inb-last{margin-bottom:12px}.nt{font-size:13px;line-height:1.4;color:var(--muted);padding:6px 54px 8px 16px;white-space:pre-wrap;word-break:break-word}.sec>.nt:first-child{padding:4px 16px 6px}.grp+.nt{padding:0 18px 6px}.ied{outline:none;background:var(--bg);border-radius:8px;-webkit-user-select:text;user-select:text;cursor:text}.lbl2{font-size:13px;color:var(--muted);margin:12px 4px 6px}#mNote{width:100%;box-sizing:border-box;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:64px;resize:vertical;background:#fff;color:var(--ink)}</style>
+.nowlist li.nh{border-right:2.5px solid var(--s-todo);padding-right:10px!important;margin-right:2px!important}.nowlist li.inb{border-right:2.5px solid var(--s-todo);padding-right:10px;margin-right:2px}.nowlist li.inb-last{margin-bottom:12px}.nt{font-size:13px;line-height:1.4;color:var(--muted);padding:6px 54px 8px 16px;white-space:pre-wrap;word-break:break-word}.sec>.nt:first-child{padding:4px 16px 6px}.grp+.nt{padding:0 18px 6px}.ied{outline:none;background:var(--bg);border-radius:8px;-webkit-user-select:text;user-select:text;cursor:text}.lbl2{font-size:13px;color:var(--muted);margin:12px 4px 6px}#mNote{width:100%;box-sizing:border-box;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:64px;resize:vertical;background:#fff;color:var(--ink)}.grp.lh{color:var(--muted);font-size:19px}</style>
 </head>
 <body>
 <div class="app">
@@ -356,7 +356,8 @@ function groupsOf(list,aid,arch){
   const named=arch?inList:[...groupNames(aid),...inList.filter(g=>!groupNames(aid).includes(g))];
   const loose=list.filter(t=>!t.g);
   const out=named.map(g=>({g,items:list.filter(t=>t.g===g)}));
-  if(loose.length)out.unshift({g:null,loose:true,items:loose});   // tasks outside any group: on top, with no title
+  const A0=areaOf(aid),at=!arch&&A0&&A0.looseAt>0?Math.min(A0.looseAt,out.length):0;
+  if(loose.length)out.splice(at,0,{g:null,loose:true,items:loose});   // tasks outside any category: on top with no title, or where they were dragged to
   return out;
 }
 /* tasks that came to the board with their area or group stay under its title (nowB = area id, or "area|group") */
@@ -384,7 +385,7 @@ const LOOSE='#loose#';
 const ARCHIVE=false;
 function listFor(aid,arch){
   const ts=tasks.filter(t=>t.a===aid&&!!t.arch===arch).sort((a,b)=>a.order-b.order);
-  return groupsOf(ts,aid,arch).map(G=>`<div class="gblk${G.loose?' loose':''}" data-gk="${G.loose?LOOSE:esc(G.g)}">`+(G.g?`<div class="grp"${arch?` data-ra="${esc(aid)}" data-rg="${esc(G.g)}"`:` data-ga="${esc(aid)}" data-gg="${esc(G.g)}"`}><span>${esc(G.g)}</span></div>`+(arch?'':noteHTML(aid,G.g)):'')+
+  return groupsOf(ts,aid,arch).map((G,gi)=>`<div class="gblk${G.loose?' loose':''}" data-gk="${G.loose?LOOSE:esc(G.g)}">`+(G.loose&&gi>0?`<div class="grp lh"><span>${esc((areaOf(aid)||{}).looseName||'ללא קטגוריה')}</span></div>`:'')+(G.g?`<div class="grp"${arch?` data-ra="${esc(aid)}" data-rg="${esc(G.g)}"`:` data-ga="${esc(aid)}" data-gg="${esc(G.g)}"`}><span>${esc(G.g)}</span></div>`+(arch?'':noteHTML(aid,G.g)):'')+
     `<ul class="sortable" data-a="${esc(aid)}" data-g="${G.loose?'':esc(G.g)}">${G.items.map(t=>taskLI(t)).join('')}</ul>`+
     (!G.items.length&&!arch?`<button class="add" data-act="addIn" data-a="${esc(aid)}" data-g="${esc(G.g)}" aria-label="משימה חדשה"><b>+</b></button>`:'')+`</div>`).join('');
 }
@@ -972,7 +973,7 @@ document.addEventListener('pointerdown',e=>{
       if(!inNow&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){clearTimeout(timer);reveal=raOf(li);raW0=reveal.offsetWidth;reveal.style.transition='none';return}
       if(Math.abs(dx)>8||Math.abs(dy)>8){if(e.pointerType==='mouse'){clearTimeout(timer);go()}else cancel()}return}
     ev.preventDefault();if(!mv&&MV(ev,sx,sy))mv=true;
-    if(board&&!inNow){const r=board.getBoundingClientRect();over=ev.clientY<r.bottom+6;board.classList.toggle('drop',over)}
+    if(board&&!inNow){const r=board.getBoundingClientRect();over=ev.clientY<r.bottom-8;board.classList.toggle('drop',over)}
     if(inNow&&board){const r=board.getBoundingClientRect();out=ev.clientY>r.bottom+10||ev.clientY<r.top-10;li.style.opacity=out?.55:''}
     if(!over&&!out){
       let tgt=li.parentNode;
@@ -1031,7 +1032,7 @@ document.addEventListener('pointerdown',e=>{
   const item=grpBlk||(head?head.closest('section.sec'):tb&&tb.dataset.tab&&tb.dataset.tab!=='all'?tb:null);
   if(!item)return;
   const horiz=!!tb&&!grpBlk, box=item.parentNode, key=x=>grpBlk?x.dataset.gk:horiz?x.dataset.tab:x.dataset.area;
-  const peers=()=>[...box.children].filter(x=>x!==item&&key(x)&&key(x)!=='all'&&key(x)!==LOOSE);
+  const peers=()=>[...box.children].filter(x=>x!==item&&key(x)&&key(x)!=='all'&&!(x.classList.contains('tmp')));
   let active=false,mv=false,over=false,origNext=null;const sx=e.clientX,sy=e.clientY,board=!horiz&&$('nowb');
   const sw0=grpBlk?(gh.dataset.gg!==undefined?gh:null):head&&!tb?head:null;
   const go=()=>{active=true;origNext=item.nextElementSibling;item.classList.add('dragging');item.style.touchAction='none';box.style.touchAction='none';lift(item);item._sx=sx+scrollX;item._sy=sy+scrollY;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},timer=setTimeout(go,380);
@@ -1043,7 +1044,7 @@ document.addEventListener('pointerdown',e=>{
       if(sw&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){clearTimeout(timer);reveal=raOf(sw);raW0=reveal.offsetWidth;reveal.style.transition='none';return}
       if(Math.abs(dx)>8||Math.abs(dy)>8){if(e.pointerType==='mouse'){clearTimeout(timer);go()}else cancel()}return}
     ev.preventDefault();if(!mv&&MV(ev,sx,sy))mv=true;
-    if(board){const r=board.getBoundingClientRect();over=ev.clientY<r.bottom+6;board.classList.toggle('drop',over);if(over){follow(item,ev,horiz);return}}
+    if(board){const r=board.getBoundingClientRect();over=ev.clientY<r.bottom-8;board.classList.toggle('drop',over);if(over){follow(item,ev,horiz);return}}
     const after=peers().find(x=>{const r=x.getBoundingClientRect();
       return horiz?(document.dir==='rtl'||getComputedStyle(box).direction==='rtl'?ev.clientX>r.left+r.width/2:ev.clientX<r.left+r.width/2):ev.clientY<r.top+r.height/2});
     const ref=after||(horiz?null:grpBlk?box.querySelector(':scope>.add'):box.querySelector('.arch-link'));
@@ -1064,7 +1065,7 @@ document.addEventListener('pointerdown',e=>{
     function finish(){
     if(grpBlk){
       const aid=item.querySelector('ul').dataset.a, keys=[...box.children].map(key).filter(Boolean);
-      const gs=keys.filter(k=>k!==LOOSE), li0=keys.indexOf(LOOSE), la=li0<0||li0>=gs.length?undefined:li0;
+      const gs=keys.filter(k=>k!==LOOSE), li0=keys.indexOf(LOOSE), la=li0<=0?undefined:li0;
       const ts=tasks.filter(t=>t.a===aid&&!t.arch).sort((a,b)=>a.order-b.order);
       const slots=ts.map(t=>t.order), seq=[...keys.flatMap(g=>ts.filter(t=>g===LOOSE?!t.g:t.g===g))];
       ts.forEach(t=>{if(!seq.includes(t))seq.push(t)});
