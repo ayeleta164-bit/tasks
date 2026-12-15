@@ -350,7 +350,7 @@ function listFor(aid,arch){
   const ts=tasks.filter(t=>t.a===aid&&!!t.arch===arch).sort((a,b)=>a.order-b.order);
   return groupsOf(ts,aid,arch).map(G=>`<div class="gblk${G.loose?' loose':''}" data-gk="${G.loose?LOOSE:esc(G.g)}">`+(G.g?`<div class="grp"${arch?` data-ra="${esc(aid)}" data-rg="${esc(G.g)}"`:` data-ga="${esc(aid)}" data-gg="${esc(G.g)}"`}><span>${esc(G.g)}</span></div>`:'')+
     `<ul class="sortable" data-a="${esc(aid)}" data-g="${G.loose?'':esc(G.g)}">${G.items.map(t=>taskLI(t)).join('')}</ul>`+
-    (!G.items.length&&!arch?`<button class="add" data-act="addIn" data-a="${esc(aid)}" data-g="${esc(G.g)}"><b>+</b>משימה חדשה</button>`:'')+`</div>`).join('');
+    (!G.items.length&&!arch?`<button class="add" data-act="addIn" data-a="${esc(aid)}" data-g="${esc(G.g)}" aria-label="משימה חדשה"><b>+</b></button>`:'')+`</div>`).join('');
 }
 function tabsHTML(){
   const all=[{id:'all',name:'הכל',icon:'all'},...areas()];
@@ -394,7 +394,7 @@ function render(){
     const open=tasks.filter(t=>t.a===A.id&&!t.arch&&t.s!=='done').length;
     const isClosed=tab==='all'&&closed[A.id];
     const head=tab==='all'?`<div class="sec-h" data-act="toggle" data-a="${esc(A.id)}">${icon(A.icon).replace('<svg','<svg class="ic"')}<span class="nm">${nameHTML(A.name)}</span><span class="ct">${open}</span>${CHEV}</div>`:'';
-    h+=`<section class="sec ${isClosed?'closed':''}" data-area="${esc(A.id)}">${head}<div class="list">${listFor(A.id,false)}${tasks.some(t=>t.a===A.id&&!t.arch)||groupNames(A.id).length?'':`<button class="add" data-act="add" data-a="${esc(A.id)}"><b>+</b>משימה חדשה</button>`}</div></section>`;
+    h+=`<section class="sec ${isClosed?'closed':''}" data-area="${esc(A.id)}">${head}<div class="list">${listFor(A.id,false)}${tasks.some(t=>t.a===A.id&&!t.arch)||groupNames(A.id).length?'':`<button class="add" data-act="add" data-a="${esc(A.id)}" aria-label="משימה חדשה"><b>+</b></button>`}</div></section>`;
   }
   root.innerHTML=h;
 }
