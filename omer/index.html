@@ -568,7 +568,7 @@ document.addEventListener('click',e=>{
   if(el.dataset.tab){if(Date.now()-dragEnd<300)return;tab=el.dataset.tab;ls.set('tab',tab);render();window.scrollTo(0,0);return}
   const li=el.closest('li.task');const id=li&&li.dataset.id;
   switch(el.dataset.act){
-    case 'cycle':if(Date.now()-dragEnd<300)return;cycle(id);break;
+    case 'cycle':{if(Date.now()-dragEnd<300)return;const onB=!!el.closest('.nowlist');cycle(id);const t=get(id);if(onB&&t&&t.s==='done')openDoneChoice(t);break}   // done on a board: ask what next
     case 'menu':closeRA();openTask(id);break;
     case 'dmenu':closeRA();if(el.closest('li.nh'))openBlockChoice(el.closest('li.nh').dataset.b);else if(li){const t=get(id);if(!t)break;if(li.closest('.nowlist'))openNowChoice(t);else openTask(id)}else if(el.dataset.g!=null)openGroupMenu(el.dataset.a,el.dataset.g);else openAreaMenu(el.dataset.a);break;   // ⋯ on a computer
     case 'delTask':{closeRA();tasks=tasks.filter(x=>x.id!==id);render();safe(store.delTask(id));flash('נמחק');break}
@@ -733,8 +733,8 @@ let lastTap={el:null,t:0};
 document.addEventListener('click',e=>{
   const el=e.target.closest('.sec-h .nm,.grp[data-gg]>span,.nt');if(!el||page==='arch'||editing){lastTap.el=null;return}
   const key=el.matches('.nt')?'n|'+el.dataset.na+'|'+(el.dataset.ng??''):el.closest('.sec-h')?'a|'+el.closest('.sec-h').dataset.a:'g|'+el.parentNode.dataset.ga+'|'+el.parentNode.dataset.gg;
-  if(key[0]!=='a'){if(Date.now()-dragEnd>300){lastTap.el=null;setTimeout(()=>inlineEdit(key),30)}return}   // a category's name and a note open on one tap; an area's name (whose tap folds it) on two
-  const now=Date.now();if(lastTap.el===key&&now-lastTap.t<400){lastTap.el=null;setTimeout(()=>inlineEdit(key),30);return}   // the second tap still toggles an area back, then the title opens for editing
+  if(key[0]!=='a'){if(Date.now()-dragEnd>300){lastTap.el=null;inlineEdit(key)}return}   // at once, inside the tap: iPhone opens the keyboard only then   // a category's name and a note open on one tap; an area's name (whose tap folds it) on two
+  const now=Date.now();if(lastTap.el===key&&now-lastTap.t<400){lastTap.el=null;e.stopPropagation();const a=key.slice(2);closed[a]=!closed[a];ls.set('closed',closed);render();inlineEdit(key);return}   // the first tap folded the area: undo that, then edit   // the second tap still toggles an area back, then the title opens for editing
   lastTap={el:key,t:now};
 },true);
 function inlineEdit(key){
@@ -745,7 +745,7 @@ function inlineEdit(key){
   const old=k==='n'?noteOf(a,g||null):k==='a'?areaOf(a).name:g;
   editing='#title';el.textContent=old;el.classList.add('ied');
   el.setAttribute('contenteditable','plaintext-only');if(el.contentEditable!=='plaintext-only')el.setAttribute('contenteditable','true');
-  el.focus();const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);
+  el.focus();caretEnd(el);
   let done=false;
   const fin=save=>{if(done)return;done=true;const v=el.innerText.trim();if(save&&k!=='n')setTimeout(()=>save==='add'&&newAtTop(a,k==='g'?(v||g):null),60);el.removeAttribute('contenteditable');editing=null;renderLater=false;
     if(save&&v!==old){if(k==='n')setNote(a,g||null,v);else if(k==='a'){if(v)renameArea(a,v);else render()}else{if(v)renameGroup(a,g,v);else render()}}else render()};
@@ -810,6 +810,20 @@ function openLooseMenu(aid){
   $('panel').innerHTML=`<div class="tape"></div><input type="text" id="mName" value="${esc(cur)}" autocomplete="off">`;
   onClose=()=>{const v=($('mName').value||'').trim();if(!v||v===cur)return;
     safe((async()=>{await ensureAreasStored();const S=storedAreas.find(x=>x.id===aid);if(S){S.looseName=v;await store.putArea(S)}render()})())};
+  openSheet();
+}
+
+/* a task marked done on a board: keep it there, delete it, or leave it in the list only */
+function openDoneChoice(t){
+  $('panel').innerHTML=`<div class="tape"></div><div class="nc-q">בוצע! מה עכשיו?</div><div class="nc-t">${esc(t.t)}</div>
+    <div class="act"><button class="btn main" data-x="stay">להשאיר ב־now</button></div>
+    ${t.a?`<div class="act" style="margin-top:10px"><button class="btn" data-x="list" style="flex:1">להשאיר ברשימה</button></div>`:''}
+    <div class="act" style="margin-top:10px"><button class="btn del" data-x="del" style="flex:1">למחוק</button></div>`;
+  const P=$('panel');onClose=null;$('sheet').classList.add('center');
+  const shut=()=>{onClose=null;$('sheet').classList.remove('open')};
+  P.querySelector('[data-x=stay]').onclick=shut;
+  const L=P.querySelector('[data-x=list]');if(L)L.onclick=()=>{shut();toNow(t,false)};
+  P.querySelector('[data-x=del]').onclick=()=>{shut();tasks=tasks.filter(x=>x.id!==t.id);render();safe(store.delTask(t.id));flash('נמחק')};
   openSheet();
 }
 
