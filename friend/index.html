@@ -360,7 +360,8 @@ function groupsOf(list,aid,arch){
   return out;
 }
 /* tasks that came to the board with their area or group stay under its title (nowB = area id, or "area|group") */
-function nowRows(nw){
+function nowRows(nw0){
+  const seen=new Set(),nw=[];for(const t of nw0){if(!t.nowB)nw.push(t);else if(!seen.has(t.nowB)){seen.add(t.nowB);nw.push(...nw0.filter(x=>x.nowB===t.nowB))}}   // a block is always one run, one title
   return nw.map((t,i)=>{let h='';const b=t.nowB;
     if(b&&(i===0||nw[i-1].nowB!==b)){const [aid,g]=b.split('|'),A=areaOf(aid);
       h=`<li class="grp nh" data-b="${esc(b)}">${g!=null?`<span>${esc(g)}</span><small>${A?nameHTML(A.name):''}</small>`:`<span>${A?nameHTML(A.name):''}</span>`}</li>`}
@@ -549,7 +550,9 @@ function blockToNow(aid,g){
   const ts=tasks.filter(t=>t.a===aid&&!t.arch&&!t.now&&t.s!=='done'&&(g==null||t.g===g)).sort((a,b)=>a.order-b.order);
   let n=tasks.reduce((m,x)=>Math.max(m,x.now&&x.nowOrder||0),0);
   const b=g==null?aid:aid+'|'+g;
-  for(const t of ts){t.now=true;t.nowOrder=++n;t.nowB=b;store.patchTask(t.id,{now:true,nowOrder:n,nowB:b})}
+  const ex=tasks.filter(t=>t.now&&!t.arch&&t.nowB===b).sort((x,y)=>x.nowOrder-y.nowOrder).pop();let step=1;   // the block is already on the board: join it there
+  if(ex){const nx=tasks.filter(x=>x.now&&!x.arch&&x.nowOrder>ex.nowOrder).sort((x,y)=>x.nowOrder-y.nowOrder)[0];n=ex.nowOrder;if(nx)step=(nx.nowOrder-n)/(ts.length+1)}
+  for(const t of ts){t.now=true;t.nowOrder=n+=step;t.nowB=b;store.patchTask(t.id,{now:true,nowOrder:t.nowOrder,nowB:b})}
   render();
 }
 function nextOrder(){return tasks.reduce((m,t)=>Math.max(m,t.order||0),0)+1}
@@ -817,7 +820,8 @@ document.addEventListener('keydown',e=>{
   const n={id:uid(),t:'',fresh:true,a:onBoard?'':cur.a,s:'todo',arch:false,order:sib?(cur.order+sib.order)/2:cur.order+0.5,created:Date.now()};
   if(cur.g&&!onBoard)n.g=cur.g;
   if(onBoard){const nx=tasks.filter(x=>x.now&&!x.arch&&(x.nowOrder||0)>(cur.nowOrder||0)).sort((a,b)=>a.nowOrder-b.nowOrder)[0];
-    n.now=true;n.nowOrder=nx?((cur.nowOrder||0)+nx.nowOrder)/2:(cur.nowOrder||0)+1}
+    n.now=true;n.nowOrder=nx?((cur.nowOrder||0)+nx.nowOrder)/2:(cur.nowOrder||0)+1;
+    if(cur.nowB){const [ba,bg]=cur.nowB.split('|');n.nowB=cur.nowB;n.a=ba;if(bg!=null)n.g=bg}}   // a new line inside a block stays in it
   tasks.push(n);renderLater=false;render();
   const li=document.querySelector(`li.task[data-id="${n.id}"]`);
   if(li)startEdit(li);
