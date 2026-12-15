@@ -143,8 +143,8 @@ header{padding-top:34px}.logo{font:400 34px/1.1 "Varela Round",sans-serif;color:
 .sec{border:1px solid var(--line);box-shadow:0 2px 10px rgba(80,60,50,.04);border-radius:18px}
 .sec-h svg.ic{display:none}.sec-h .nm{font:400 22px/1.25 "Varela Round",sans-serif;color:var(--acc)}.sec-h .ct{font-size:13px}
 .grp{font:500 15px Heebo,sans-serif;color:#a8464f}
-.nowb{background:#fbeeee;border:1px solid #f0d2d4}.now-h{font-family:"Varela Round",sans-serif;color:var(--acc);font-size:22px}
-.nowlist li.nh,.nowlist li.inb{border-right-color:#e9c4c7}
+.nowb{background:#efe6d8;border:2.5px solid #8e3b46}.now-h{font-family:"Varela Round",sans-serif;color:var(--acc);font-size:22px}
+.nowlist li.nh,.nowlist li.inb{border-right-color:#d6a9ae}
 .fab{background:var(--acc);color:#fff;box-shadow:0 6px 16px rgba(142,59,70,.25)}
 .lat{font-family:inherit;font-weight:inherit;font-size:inherit}
 .tx{font-size:15.5px}
@@ -405,7 +405,7 @@ function render(){
     <div class="cn-t">פעם אחת בכל מכשיר: להדביק את הטוקן מ־GitHub</div>
     <input id="tok" type="password" autocomplete="off" placeholder="github_pat_…" dir="ltr">
     <button class="go" data-act="connect">חיבור</button>
-    <a class="cn-l" href="https://github.com/settings/personal-access-tokens/new?name=Amuta-Tasks&target_name=ayeleta164-bit&expires_in=none&contents=write" target="_blank" rel="noopener">ליצירת טוקן ב־GitHub</a>
+    <a class="cn-l" href="https://github.com/settings/personal-access-tokens/new?name=Tasks&target_name=ayeleta164-bit&expires_in=none&contents=write" target="_blank" rel="noopener">ליצירת טוקן ב־GitHub</a>
     ${token?'<div class="cn-e">הטוקן לא עבד, כדאי לנסות שוב</div>':''}</section>`;return}
   if(mode==='error'){root.innerHTML=`<header><div class="logo">משימות</div></header><div class="note">לא הצלחתי לטעון את המשימות. כדאי לרענן את הדף.</div><button class="go" style="display:block;margin:0 auto" data-act="reconnect">חיבור מחדש</button>`;return}
   tab='all';   // one page: categories only, no tabs
