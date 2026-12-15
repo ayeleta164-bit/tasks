@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1">
-<title>משימות</title>
+<title>משימות איילת</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -162,7 +162,7 @@ textarea#edNote{width:100%;box-sizing:border-box;border:1.5px solid var(--line);
 </head>
 <body>
 <div class="app">
-  <div id="root"><header><div class="logo">משימות</div></header><div class="note">טוען…</div></div>
+  <div id="root"><header><div class="logo">משימות איילת</div></header><div class="note">טוען…</div></div>
   <div class="copy">© Ayelet Assael</div>
 </div>
 <button class="fab" id="fab" aria-label="משימה חדשה"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></button>
@@ -399,15 +399,15 @@ function render(){
   if(editing){renderLater=true;return}
   const root=$('root');
   $('fab').hidden=page==='arch'||page==='ov'||mode==='loading'||mode==='error'||mode==='auth';updUndo();
-  if(mode==='loading'){root.innerHTML=`<header><div class="logo">משימות</div></header><div class="note">טוען…</div>`;return}
-  if(mode==='auth'){root.innerHTML=`<header><div class="logo">משימות</div></header><div class="hand">to do</div>
+  if(mode==='loading'){root.innerHTML=`<header><div class="logo">משימות איילת</div></header><div class="note">טוען…</div>`;return}
+  if(mode==='auth'){root.innerHTML=`<header><div class="logo">משימות איילת</div></header><div class="hand">to do</div>
     <section class="sec connect"><div class="cn-h">חיבור ראשוני</div>
     <div class="cn-t">פעם אחת בכל מכשיר: להדביק את הטוקן מ־GitHub</div>
     <input id="tok" type="password" autocomplete="off" placeholder="github_pat_…" dir="ltr">
     <button class="go" data-act="connect">חיבור</button>
     <a class="cn-l" href="https://github.com/settings/personal-access-tokens/new?name=Tasks&target_name=ayeleta164-bit&expires_in=none&contents=write" target="_blank" rel="noopener">ליצירת טוקן ב־GitHub</a>
     ${token?'<div class="cn-e">הטוקן לא עבד, כדאי לנסות שוב</div>':''}</section>`;return}
-  if(mode==='error'){root.innerHTML=`<header><div class="logo">משימות</div></header><div class="note">לא הצלחתי לטעון את המשימות. כדאי לרענן את הדף.</div><button class="go" style="display:block;margin:0 auto" data-act="reconnect">חיבור מחדש</button>`;return}
+  if(mode==='error'){root.innerHTML=`<header><div class="logo">משימות איילת</div></header><div class="note">לא הצלחתי לטעון את המשימות. כדאי לרענן את הדף.</div><button class="go" style="display:block;margin:0 auto" data-act="reconnect">חיבור מחדש</button>`;return}
   tab='all';   // one page: categories only, no tabs
   const banner='';
   const flashEl=`<div class="note" id="flash" hidden></div>`;
@@ -425,8 +425,8 @@ function render(){
   const allClosed=areas().every(A=>closed[A.id]);
   const fold=tab==='all'?`<div class="fold-row"><button class="fold" data-act="foldAll">${allClosed?'פתיחת הכל':'סגירת הכל'}</button></div>`:'';
   const na=tasks.filter(t=>t.arch&&(tab==='all'||t.a===tab)).length;
-  if(q!==null){root.innerHTML=`<header><div class="logo">משימות</div></header>${searchHTML()}`;const qi=$('q');if(qi&&document.activeElement!==qi){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}return}
-  let h=`<header><div class="logo">משימות</div><button class="srch-b" data-act="search" aria-label="חיפוש משימה">${SRCH_IC}</button><button class="ov-b" data-act="overview" aria-label="מבט על">${OV_IC}</button></header>${tabsHTML()}${ARCHIVE?`<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button></div>`:''}<div class="hand">to do</div>${banner}${flashEl}`;
+  if(q!==null){root.innerHTML=`<header><div class="logo">משימות איילת</div></header>${searchHTML()}`;const qi=$('q');if(qi&&document.activeElement!==qi){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}return}
+  let h=`<header><div class="logo">משימות איילת</div><button class="srch-b" data-act="search" aria-label="חיפוש משימה">${SRCH_IC}</button><button class="ov-b" data-act="overview" aria-label="מבט על">${OV_IC}</button></header>${tabsHTML()}${ARCHIVE?`<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button></div>`:''}<div class="hand">to do</div>${banner}${flashEl}`;
   {const nw=tasks.filter(t=>t[BK_ON]&&!t.arch&&(tab==='all'||t.a===tab)).sort((a,b)=>(a[BK_O]||0)-(b[BK_O]||0));
     h+=`<section class="sec nowb${nclosed[tab]?' nc':''}" id="nowb"><div class="now-h">now${nw.length?`<button class="nch" data-act="nfold" aria-label="קיפול now"><span class="gn">${nw.filter(x=>x.s!=='done').length}</span>${CHEV}</button>`:''}</div><ul class="sortable nowlist">${nowRows(nw)}</ul>${nw.length?'':'<div class="now-empty" data-act="addNow">גוררים לכאן משימות לעכשיו</div>'}</section>`}
   h+=fold;
