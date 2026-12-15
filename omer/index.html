@@ -212,7 +212,7 @@ const ls={get(k,d){try{const v=localStorage.getItem('omer.'+k);return v==null?d:
 let tasks=[], storedAreas=null, ready=false, mode='loading';  // mode: loading | db | local | error
 /* a computer with a mouse shows ⋯ on rows and titles, in place of the long press (15.12.2026) */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.documentElement.classList.add('desk');
-let BK_ON='now',BK_O='nowOrder',BK_B='nowB';   // the now board on screen: the main one (now…), or an area page's own (anow…)
+let BK_ON='now',BK_O='nowOrder',BK_B='nowB';   // one now board, shared: an area page shows its own tasks from it (15.12.2026)
 let tab=ls.get('tab','all'), page='main', closed=ls.get('closed',{}), gclosed=ls.get('gclosed',{}), nclosed=ls.get('nclosed',{});   // nclosed: folded now boards (tab) and blocks (tab#block)   // gclosed: folded categories, 'area|category'
 let db=null, base='';
 const allAreas=()=>(storedAreas&&storedAreas.length?storedAreas:DEFAULT_AREAS).slice().sort((a,b)=>a.order-b.order);
@@ -396,7 +396,6 @@ function tabsHTML(){
   return `<nav class="tabs">${all.map(a=>`<button class="tab ${tab===a.id?'on':''}" data-tab="${esc(a.id)}">${icon(a.icon)}<span>${a.id==='all'?'הכל':nameHTML(a.name)}</span></button>`).join('')}</nav>`;
 }
 function render(){
-  {const ab=tab!=='all'&&!!areaOf(tab);BK_ON=ab?'anow':'now';BK_O=ab?'anowOrder':'nowOrder';BK_B=ab?'anowB':'nowB'}
   if(editing){renderLater=true;return}
   const root=$('root');
   $('fab').hidden=page==='arch'||mode==='loading'||mode==='error'||mode==='auth';updUndo();
@@ -694,14 +693,10 @@ function openTask(id){
 /* after swiping a task off the now board */
 function openNowChoice(t){
   if(!t.a)return openNowOnlyChoice(t);
-  const A=areaOf(t.a),main=BK_ON==='now',oth={on:main?'anow':'now',o:main?'anowOrder':'nowOrder',label:main?'now של '+(A?A.name:''):'now הראשי'};oth.has=!!t[oth.on];   // the other board: an area's own now, or the main one
   $('panel').innerHTML=`<div class="tape"></div><div class="nc-q">להוריד את המשימה מהלוח?</div><div class="nc-t">${esc(t.t)}</div>
     <div class="act"><button class="btn main" data-x="keep">להשאיר ברשימה</button></div>
-    <div class="act" style="margin-top:10px"><button class="btn" data-x="copy" style="flex:1"${oth.has?' disabled':''}>${oth.has?'כבר נמצא גם ב־':'להעתיק גם ל־'}${oth.label}</button></div>
     <div class="act" style="margin-top:10px"><button class="btn del" data-x="del" style="flex:1">למחוק לגמרי</button></div>`;
   const P=$('panel');
-  P.querySelector('[data-x=copy]').onclick=()=>{if(oth.has)return;onClose=null;$('sheet').classList.remove('open');
-    const o=tasks.reduce((m,x)=>Math.max(m,x[oth.on]&&x.a===(oth.on==='anow'?t.a:x.a)&&x[oth.o]||0),0)+1;t[oth.on]=true;t[oth.o]=o;render();safe(store.patchTask(t.id,{[oth.on]:true,[oth.o]:o}));flash('הועתק ל־'+oth.label)};
   onClose=()=>render();   // closed without choosing: the task stays on the board
   $('sheet').classList.add('center');
   P.querySelector('[data-x=keep]').onclick=()=>{onClose=null;$('sheet').classList.remove('open');toNow(t,false)};
@@ -835,22 +830,15 @@ function openDoneChoice(t){
   openSheet();
 }
 
-/* a long press (or ⋯) on a block's title on a board: back to the list, or copy the block to the other board */
+/* a long press (or ⋯) on a block's title on a board: back to the list */
 function openBlockChoice(b){
-  const [aid,g]=b.split('|'),A=areaOf(aid),name=g!=null?g:(A?A.name:''),main=BK_ON==='now';
-  const oth={on:main?'anow':'now',o:main?'anowOrder':'nowOrder',b:main?'anowB':'nowB',label:main?'now של '+(A?A.name:''):'now הראשי'};
+  const [aid,g]=b.split('|'),A=areaOf(aid),name=g!=null?g:(A?A.name:'');
   const ts=tasks.filter(t=>t[BK_ON]&&!t.arch&&t[BK_B]===b).sort((x,y)=>x[BK_O]-y[BK_O]);if(!ts.length)return;
-  const has=ts.every(t=>t[oth.on]&&t[oth.b]===b);
   $('panel').innerHTML=`<div class="tape"></div><div class="nc-q">${esc(name)}</div><div class="nc-t">${ts.length} משימות בלוח</div>
-    <div class="act"><button class="btn main" data-x="back">להחזיר לרשימה</button></div>
-    <div class="act" style="margin-top:10px"><button class="btn" data-x="copy" style="flex:1"${has?' disabled':''}>${has?'כבר נמצא גם ב־':'להעתיק גם ל־'}${oth.label}</button></div>`;
+    <div class="act"><button class="btn main" data-x="back">להחזיר לרשימה</button></div>`;
   const P=$('panel');onClose=()=>render();$('sheet').classList.add('center');
   P.querySelector('[data-x=back]').onclick=()=>{onClose=null;$('sheet').classList.remove('open');
     for(const t of ts){t[BK_ON]=false;t[BK_B]=null;store.patchTask(t.id,{[BK_ON]:false,[BK_B]:null})}render()};
-  P.querySelector('[data-x=copy]').onclick=()=>{if(has)return;onClose=null;$('sheet').classList.remove('open');
-    let o=tasks.reduce((m,x)=>Math.max(m,x[oth.on]&&x[oth.o]||0),0);
-    for(const t of ts){if(t[oth.on]&&t[oth.b]===b)continue;t[oth.on]=true;t[oth.b]=b;if(!t[oth.o]||t[oth.o]<=o)t[oth.o]=++o;store.patchTask(t.id,{[oth.on]:true,[oth.b]:b,[oth.o]:t[oth.o]})}
-    render();flash('הועתק ל־'+oth.label)};
   openSheet();
 }
 
@@ -1166,6 +1154,10 @@ document.addEventListener('pointerdown',e=>{
   document.addEventListener('pointerup',up);document.addEventListener('pointercancel',pc);
 });
 
+/* an area's own now (anow…, 15.12.2026) folds back into the one shared board */
+function mergeAnow(){let o=tasks.reduce((m,x)=>Math.max(m,x.now&&x.nowOrder||0),0);
+  for(const t of tasks.filter(t=>t.anow||t.anowB||t.anowOrder).sort((x,y)=>(x.anowOrder||0)-(y.anowOrder||0))){const p={anow:null,anowOrder:null,anowB:null};
+    if(t.anow&&!t.now&&!t.arch){p.now=true;p.nowOrder=++o;p.nowB=t.anowB||null}Object.assign(t,p);store.patchTask(t.id,p)}}
 /* ---------- boot ---------- */
 pending=ls.get('pending',[]);
 const cached=ls.get('cache',null);
@@ -1175,6 +1167,7 @@ render();
 async function boot(){
   try{await pull();adopt(remote);mode='db';
     if(storedAreas&&storedAreas.length){replaying=true;areas().forEach(A=>syncGroups(A.id));replaying=false}
+    replaying=true;mergeAnow();replaying=false;
     render();if(pending.length)flush()}
   catch(e){console.error(e);if(e.auth){mode='auth'}else if(mode!=='db'){mode='error'}else flash('אין חיבור כרגע, מציג את השמירה האחרונה');render()}
 }
