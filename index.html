@@ -211,7 +211,7 @@ const get=id=>tasks.find(t=>t.id===id);
 const GH={repo:'ayeleta164-bit/tasks-data',path:'data.json'};
 const API=`https://api.github.com/repos/${GH.repo}/contents/${GH.path}`;
 /* the area 'npo' lives in the nonprofit's shared file (tasks-amuta-data): one source, written by both apps (15.12.2026)
-   there each of my categories is a category of its own; my own 'now' is kept on its tasks as pnow… */
+   there each of my categories is a category of its own; 'now' is one and the same on both sides (old pnow folds into it) */
 const SH={area:'npo',api:'https://api.github.com/repos/ayeleta164-bit/tasks-amuta-data/contents/data.json'};
 let token=ls.get('ghToken',''), remote=null, sha=null, pending=[], flushing=false, flushT=null;
 let lastGroups=null, mine=null, mineSha=null, shared=null, sharedSha=null, shOK=false, shKnown=new Set();
@@ -243,14 +243,18 @@ let flashLaterT;function flashLater(m){clearTimeout(flashLaterT);flashLaterT=set
 const shArea=(d,id)=>d.areas.find(a=>a.id===id);
 function fromShared(x,d){const o={...x};for(const k of ['a','g','now','nowOrder','nowB','pnow','pnowOrder','pnowB'])delete o[k];
   const A=shArea(d,x.a);o.a=SH.area;if(A)o.g=A.name;if(x.g!=null)o._sub=x.g;
-  if(x.now){o._now=x.now;o._nowOrder=x.nowOrder;if(x.nowB!=null)o._nowB=x.nowB}
-  if(x.pnow){o.now=true;o.nowOrder=x.pnowOrder;if(x.pnowB!=null)o.nowB=x.pnowB}return o}
+  if(x.now||x.pnow){o.now=true;o.nowOrder=x.now?x.nowOrder:x.pnowOrder;const b=x.now?x.nowB:x.pnowB;   // one now, the same on both sides (old pnow folds in)
+    if(b!=null){o._nowB0=b;o.nowB=bFrom(b,d)}}
+  return o}
+/* a block on the board: here 'npo|category', there the category's id (or 'id|sub') */
+function bFrom(b,d){const A=shArea(d,String(b).split('|')[0]);return A?SH.area+'|'+A.name:null}
+function bTo(b,d,b0){if(b==null)return null;if(b0!=null&&bFrom(b0,d)===b)return b0;const [a,g]=String(b).split('|');return a===SH.area&&g!=null?catId(d,g):null}
+function mergeSh(x,o){const m={...(x||{}),...o};delete m.pnow;delete m.pnowOrder;delete m.pnowB;if(!('nowB' in o))delete m.nowB;return m}
 function catId(d,name){name=name||'כללי';let A=d.areas.find(a=>a.name===name);
   if(!A){A={id:'c'+uid().replace(/-/g,'').slice(0,8),name,icon:'star',order:d.areas.reduce((m,x)=>Math.max(m,x.order||0),0)+1};d.areas.push(A)}return A.id}
-function toShared(c,d){const o={...c};for(const k of ['a','g','_sub','now','nowOrder','nowB','_now','_nowOrder','_nowB'])delete o[k];
+function toShared(c,d){const o={...c};for(const k of ['a','g','_sub','now','nowOrder','nowB','_nowB0'])delete o[k];
   o.a=catId(d,c.g);if(c._sub!=null)o.g=c._sub;
-  if(c._now){o.now=c._now;o.nowOrder=c._nowOrder;if(c._nowB!=null)o.nowB=c._nowB}
-  if(c.now){o.pnow=true;o.pnowOrder=c.nowOrder;if(c.nowB!=null)o.pnowB=c.nowB}
+  if(c.now){o.now=true;o.nowOrder=c.nowOrder;const b=bTo(c.nowB,d,c._nowB0);if(b!=null)o.nowB=b}else o.now=false
   for(const k in o)if(o[k]===undefined)delete o[k];return o}
 function combine(){
   const d=JSON.parse(JSON.stringify(mine));if(!shOK)return d;
@@ -262,10 +266,11 @@ function combine(){
 /* one change, written to the file it belongs to */
 function route(op,d1,d2){
   if(!shOK)return applyOp(d1,op);
-  if(op.k==='put'){if(op.v.a===SH.area){applyOp(d2,{k:'put',id:op.id,v:{...(d2.tasks.find(t=>t.id===op.id)||{}),...toShared(op.v,d2)}});applyOp(d1,{k:'del',id:op.id})}
-    else{applyOp(d1,op);applyOp(d2,{k:'del',id:op.id})}return}
+  if(op.k==='put'){if(op.v.a===SH.area){applyOp(d2,{k:'put',id:op.id,v:mergeSh(d2.tasks.find(t=>t.id===op.id),toShared(op.v,d2))});applyOp(d1,{k:'del',id:op.id})}
+    else{const v={...op.v};delete v._nowB0;delete v._sub;applyOp(d1,{...op,v});applyOp(d2,{k:'del',id:op.id})}return}
   if(op.k==='patch'){applyOp(d1,op);if(d2.tasks.some(t=>t.id===op.id)){const v={...op.v};
-      for(const [a,b] of [['now','pnow'],['nowOrder','pnowOrder'],['nowB','pnowB']])if(a in v){v[b]=v[a];delete v[a]}
+      if('nowB' in v){const x=d2.tasks.find(t=>t.id===op.id);v.nowB=bTo(v.nowB,d2,x&&x.nowB)}
+      if('now' in v||'nowOrder' in v||'nowB' in v)Object.assign(v,{pnow:null,pnowOrder:null,pnowB:null});   // the same now on both sides
       if('g' in v){v.a=catId(d2,v.g);delete v.g}   // my category there is a category of its own
       applyOp(d2,{k:'patch',id:op.id,v})}return}
   if(op.k==='del'){applyOp(d1,op);applyOp(d2,op);return}
