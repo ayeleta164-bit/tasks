@@ -157,7 +157,7 @@ li.task{position:relative}
 .btn.del{border-color:#d9a3a3;color:#b65f5f;flex:0 0 auto;padding:13px 16px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-.nowlist li.nh{border-right:2.5px solid var(--s-todo);padding-right:10px!important;margin-right:2px!important}.nowlist li.inb{border-right:2.5px solid var(--s-todo);padding-right:10px;margin-right:2px}.nowlist li.inb-last{margin-bottom:12px}.nt{font-size:13px;line-height:1.4;color:var(--muted);padding:6px 54px 8px 16px;white-space:pre-wrap;word-break:break-word}.sec>.nt:first-child{padding:4px 16px 6px}.grp+.nt{padding:0 18px 6px}.ied{outline:none;background:var(--bg);border-radius:8px;-webkit-user-select:text;user-select:text;cursor:text}.lbl2{font-size:13px;color:var(--muted);margin:12px 4px 6px}#mNote{width:100%;box-sizing:border-box;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:64px;resize:vertical;background:#fff;color:var(--ink)}.grp.lh{color:var(--muted);font-size:19px}</style>
+.nowlist li.nh{border-right:2.5px solid var(--s-todo);padding-right:10px!important;margin-right:2px!important}.nowlist li.inb{border-right:2.5px solid var(--s-todo);padding-right:10px;margin-right:2px}.nowlist li.inb-last{margin-bottom:12px}.nt{font-size:13px;line-height:1.4;color:var(--muted);padding:6px 54px 8px 16px;white-space:pre-wrap;word-break:break-word}.sec>.nt:first-child{padding:4px 16px 6px}.grp+.nt{padding:0 18px 6px}.ied{outline:none;background:var(--bg);border-radius:8px;-webkit-user-select:text;user-select:text;cursor:text}.lbl2{font-size:13px;color:var(--muted);margin:12px 4px 6px}#mNote{width:100%;box-sizing:border-box;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:64px;resize:vertical;background:#fff;color:var(--ink)}.grp.lh{color:var(--muted);font-size:19px}header{position:relative}.srch-b{position:absolute;right:14px;top:40px;width:40px;height:40px;border:none;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;border-radius:50%}.srch-b:hover{color:var(--acc)}.qbar{display:flex;gap:8px;align-items:center;margin:18px 0 10px}.qbar input{flex:1;font:inherit;font-size:17px;border:1px solid var(--line);border-radius:14px;padding:11px 14px;background:#fff;color:var(--ink);outline:none;min-width:0}.qbar input:focus{border-color:var(--acc)}.qx{border:none;background:none;color:var(--acc);font:inherit;font-size:15px;cursor:pointer;padding:8px}.qres{background:#fff;border-radius:22px;padding:4px 14px}.qr{display:block;width:100%;text-align:right;border:none;background:none;font:inherit;color:var(--ink);padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}.qr:last-child{border-bottom:none}.qr .qt{font-size:16px}.qr.dn .qt{color:var(--muted);text-decoration:line-through}.qr small{display:block;font-size:12px;color:var(--muted);margin-top:2px}.qr mark{background:var(--icf);color:inherit;border-radius:4px;padding:0 1px}.qnone{color:var(--muted);text-align:center;padding:20px 0;font-size:14px}li.task.hl{animation:hl 1.6s ease}@keyframes hl{0%,40%{background:var(--icf)}100%{background:transparent}}</style>
 </head>
 <body>
 <div class="app">
@@ -422,7 +422,8 @@ function render(){
   const allClosed=areas().every(A=>closed[A.id]);
   const fold=tab==='all'?`<div class="fold-row"><button class="fold" data-act="foldAll">${allClosed?'פתיחת הכל':'סגירת הכל'}</button></div>`:'';
   const na=tasks.filter(t=>t.arch&&(tab==='all'||t.a===tab)).length;
-  let h=`<header class="hd"><div class="logo">Tasks</div><button class="ib" data-act="tour" aria-label="סיור">i</button></header>${tabsHTML()}${ARCHIVE?`<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button></div>`:''}<div class="hand">to do</div>${banner}${flashEl}`;
+  if(q!==null){root.innerHTML=`<header class="hd"><div class="logo">Tasks</div></header>${searchHTML()}`;const qi=$('q');if(qi&&document.activeElement!==qi){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}return}
+  let h=`<header class="hd"><div class="logo">Tasks</div><button class="ib" data-act="tour" aria-label="סיור">i</button><button class="srch-b" data-act="search" aria-label="חיפוש משימה">${SRCH_IC}</button></header>${tabsHTML()}${ARCHIVE?`<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button></div>`:''}<div class="hand">to do</div>${banner}${flashEl}`;
   {const nw=tasks.filter(t=>t.now&&!t.arch).sort((a,b)=>(a.nowOrder||0)-(b.nowOrder||0));
     h+=`<section class="sec nowb" id="nowb"><div class="now-h">now</div><ul class="sortable nowlist">${nowRows(nw)}</ul>${nw.length?'':'<div class="now-empty" data-act="addNow">גררי לכאן משימות לעכשיו</div>'}</section>`}
   h+=fold;
@@ -568,6 +569,9 @@ document.addEventListener('click',e=>{
     case 'delTask':{closeRA();tasks=tasks.filter(x=>x.id!==id);render();safe(store.delTask(id));flash('נמחק');break}
     case 'restore':setArch(id,false);break;
     case 'restoreBlk':closeRA();restoreBlock(el.dataset.a,el.dataset.g);break;
+    case 'search':q='';render();window.scrollTo(0,0);break;
+    case 'qclose':q=null;render();break;
+    case 'qgo':qGo(el.dataset.id);break;
     case 'foldAll':{const c=!areas().every(A=>closed[A.id]);areas().forEach(A=>closed[A.id]=c);ls.set('closed',closed);render();break}
     case 'toggle':if(Date.now()-dragEnd<300)return;closed[el.dataset.a]=!closed[el.dataset.a];ls.set('closed',closed);render();break;
     case 'add':openAdd(el.dataset.a);break;
@@ -593,7 +597,7 @@ $('fab').onclick=()=>openAdd(tab==='all'?null:tab);
 $('undo').onclick=undo;$('redo').onclick=redo;
 $('xout').onclick=closeSheet;
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if(e.key==='Enter'&&e.target.id==='tok')document.querySelector('[data-act=connect]').click()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(q!==null&&e.target.id==='q'){q=null;render();return}closeSheet()}if(e.key==='Enter'&&e.target.id==='tok')document.querySelector('[data-act=connect]').click()});
 (()=>{const P=$('panel'),W=$('pwrap');let y0=null,dy=0,on=false;
   P.addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest('input,textarea'))return;y0=e.touches[0].clientY;dy=0;on=false},{passive:true});
   P.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;
@@ -713,6 +717,7 @@ let lastTap={el:null,t:0};
 document.addEventListener('click',e=>{
   const el=e.target.closest('.sec-h .nm,.grp[data-gg]>span,.nt');if(!el||page==='arch'||editing){lastTap.el=null;return}
   const key=el.matches('.nt')?'n|'+el.dataset.na+'|'+(el.dataset.ng??''):el.closest('.sec-h')?'a|'+el.closest('.sec-h').dataset.a:'g|'+el.parentNode.dataset.ga+'|'+el.parentNode.dataset.gg;
+  if(key[0]!=='a'){if(Date.now()-dragEnd>300){lastTap.el=null;setTimeout(()=>inlineEdit(key),30)}return}   // a category's name and a note open on one tap; an area's name (whose tap folds it) on two
   const now=Date.now();if(lastTap.el===key&&now-lastTap.t<400){lastTap.el=null;setTimeout(()=>inlineEdit(key),30);return}   // the second tap still toggles an area back, then the title opens for editing
   lastTap={el:key,t:now};
 },true);
@@ -732,6 +737,22 @@ function inlineEdit(key){
   el.addEventListener('blur',()=>fin(true));
   el.addEventListener('pointerdown',e=>e.stopPropagation());el.addEventListener('click',e=>e.stopPropagation());
 }
+
+/* search: the magnifier at the top opens a field; results jump to the task (15.12.2026) */
+let q=null;
+const SRCH_IC='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>';
+function searchHTML(){return `<div class="qbar"><input id="q" type="search" placeholder="חיפוש משימה" autocomplete="off" value="${esc(q)}"><button class="qx" data-act="qclose">ביטול</button></div><div class="qres" id="qres">${qResults()}</div>`}
+function qResults(){const s=(q||'').trim().toLowerCase();if(!s)return '<div class="qnone">מה לחפש?</div>';
+  const hits=tasks.filter(t=>!t.arch&&t.t&&t.t.toLowerCase().includes(s)).sort((a,b)=>(a.s==='done')-(b.s==='done')||((areaOf(a.a)||{}).order||99)-((areaOf(b.a)||{}).order||99)||a.order-b.order);
+  if(!hits.length)return '<div class="qnone">לא נמצאו משימות</div>';
+  return hits.map(t=>{const A=areaOf(t.a),i=t.t.toLowerCase().indexOf(s);
+    const tx=esc(t.t.slice(0,i))+'<mark>'+esc(t.t.slice(i,i+s.length))+'</mark>'+esc(t.t.slice(i+s.length));
+    return `<button class="qr${t.s==='done'?' dn':''}" data-act="qgo" data-id="${esc(t.id)}"><div class="qt">${tx}</div><small>${A?nameHTML(A.name):'now'}${t.g?' · '+esc(t.g):''}${t.now&&A?' · now':''}</small></button>`}).join('')}
+document.addEventListener('input',e=>{if(e.target.id!=='q')return;q=e.target.value;$('qres').innerHTML=qResults()});
+function qGo(id){const t=get(id);q=null;if(!t){render();return}
+  if(t.a&&areaOf(t.a)){tab=t.a;closed[t.a]=false;ls.set('closed',closed)}else tab='all';ls.set('tab',tab);render();
+  const li=[...document.querySelectorAll(`li.task[data-id="${CSS.escape(id)}"]`)].pop();
+  if(li){li.scrollIntoView({block:'center'});li.classList.add('hl');setTimeout(()=>li.classList.remove('hl'),1700)}else window.scrollTo(0,0)}
 
 /* area and group menus: rename, note, delete */
 function openAreaMenu(aid){
