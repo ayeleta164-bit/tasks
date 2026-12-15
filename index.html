@@ -188,6 +188,7 @@ const ls={get(k,d){try{const v=localStorage.getItem('tasks.'+k);return v==null?d
 let tasks=[], storedAreas=null, ready=false, mode='loading';  // mode: loading | db | local | error
 /* a computer with a mouse shows ⋯ on rows and titles, in place of the long press (15.12.2026) */
 if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.documentElement.classList.add('desk');
+let BK_ON='now',BK_O='nowOrder',BK_B='nowB';   // the now board on screen: the main one (now…), or an area page's own (anow…)
 let tab=ls.get('tab','all'), page='main', closed=ls.get('closed',{}), gclosed=ls.get('gclosed',{});   // gclosed: folded categories, 'area|category'
 let db=null, base='';
 const allAreas=()=>(storedAreas&&storedAreas.length?storedAreas:DEFAULT_AREAS).slice().sort((a,b)=>a.order-b.order);
@@ -339,17 +340,17 @@ function groupsOf(list,aid,arch){
 }
 /* tasks that came to the board with their area or group stay under its title (nowB = area id, or "area|group") */
 function nowRows(nw0){
-  const seen=new Set(),nw=[];for(const t of nw0){if(!t.nowB)nw.push(t);else if(!seen.has(t.nowB)){seen.add(t.nowB);nw.push(...nw0.filter(x=>x.nowB===t.nowB))}}   // a block is always one run, one title
-  return nw.map((t,i)=>{let h='';const b=t.nowB;
-    if(b&&(i===0||nw[i-1].nowB!==b)){const [aid,g]=b.split('|'),A=areaOf(aid);
-      h=`<li class="grp nh" data-b="${esc(b)}">${g!=null?`<span>${esc(g)}</span><small>${A?nameHTML(A.name):''}</small>`:`<span>${A?nameHTML(A.name):''}</span>`}</li>`}
-    const last=b&&(i===nw.length-1||nw[i+1].nowB!==b);return h+taskLI(t,true,b).replace('<li class="task','<li class="task'+(b?' inb'+(last?' inb-last':''):''))}).join('');
+  const seen=new Set(),nw=[];for(const t of nw0){if(!t[BK_B])nw.push(t);else if(!seen.has(t[BK_B])){seen.add(t[BK_B]);nw.push(...nw0.filter(x=>x[BK_B]===t[BK_B]))}}   // a block is always one run, one title
+  return nw.map((t,i)=>{let h='';const b=t[BK_B];
+    if(b&&(i===0||nw[i-1][BK_B]!==b)){const [aid,g]=b.split('|'),A=areaOf(aid);
+      h=`<li class="grp nh" data-b="${esc(b)}">${g!=null?`<span>${esc(g)}</span><small>${A&&tab==='all'?nameHTML(A.name):''}</small>`:`<span>${A?nameHTML(A.name):''}</span>`}</li>`}
+    const last=b&&(i===nw.length-1||nw[i+1][BK_B]!==b);return h+taskLI(t,true,b).replace('<li class="task','<li class="task'+(b?' inb'+(last?' inb-last':''):''))}).join('');
 }
 function taskLI(t,inNow,blk){
   const st=STATUS.find(s=>s[0]===t.s)||STATUS[0];
   if(inNow){const A=areaOf(t.a);return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
     <button class="chkb" data-act="cycle" aria-label="סטטוס: ${st[1]}">${CHK}</button>
-    <div class="txw"><div class="tx">${esc(t.t)}</div>${blk?(blk.includes('|')||!t.g?'':`<div class="from">${esc(t.g)}</div>`):`<div class="from">${A?nameHTML(A.name):''}${t.g?' · '+esc(t.g):looseLabel(t.a)?' · '+esc(looseLabel(t.a)):''}</div>`}</div>
+    <div class="txw"><div class="tx">${esc(t.t)}</div>${blk?(blk.includes('|')||!t.g?'':`<div class="from">${esc(t.g)}</div>`):(tab!=='all'?(t.g?`<div class="from">${esc(t.g)}</div>`:''):`<div class="from">${A?nameHTML(A.name):''}${t.g?' · '+esc(t.g):looseLabel(t.a)?' · '+esc(looseLabel(t.a)):''}</div>`)}</div>
     <button class="dm" data-act="dmenu" aria-label="אפשרויות">⋯</button></li>`}
   return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
     <button class="chkb" data-act="cycle" aria-label="סטטוס: ${st[1]}">${CHK}</button>
@@ -371,6 +372,7 @@ function tabsHTML(){
   return `<nav class="tabs">${all.map(a=>`<button class="tab ${tab===a.id?'on':''}" data-tab="${esc(a.id)}">${icon(a.icon)}<span>${a.id==='all'?'הכל':nameHTML(a.name)}</span></button>`).join('')}</nav>`;
 }
 function render(){
+  {const ab=tab!=='all'&&!!areaOf(tab);BK_ON=ab?'anow':'now';BK_O=ab?'anowOrder':'nowOrder';BK_B=ab?'anowB':'nowB'}
   if(editing){renderLater=true;return}
   const root=$('root');
   $('fab').hidden=page==='arch'||mode==='loading'||mode==='error'||mode==='auth';updUndo();
@@ -401,7 +403,7 @@ function render(){
   const na=tasks.filter(t=>t.arch&&(tab==='all'||t.a===tab)).length;
   if(q!==null){root.innerHTML=`<header><div class="logo">Tasks</div></header>${searchHTML()}`;const qi=$('q');if(qi&&document.activeElement!==qi){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}return}
   let h=`<header><div class="logo">Tasks</div><button class="srch-b" data-act="search" aria-label="חיפוש משימה">${SRCH_IC}</button></header>${tabsHTML()}${ARCHIVE?`<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button></div>`:''}<div class="hand">to do</div>${banner}${flashEl}`;
-  {const nw=tasks.filter(t=>t.now&&!t.arch).sort((a,b)=>(a.nowOrder||0)-(b.nowOrder||0));
+  {const nw=tasks.filter(t=>t[BK_ON]&&!t.arch&&(tab==='all'||t.a===tab)).sort((a,b)=>(a[BK_O]||0)-(b[BK_O]||0));
     h+=`<section class="sec nowb" id="nowb"><div class="now-h">now</div><ul class="sortable nowlist">${nowRows(nw)}</ul>${nw.length?'':'<div class="now-empty" data-act="addNow">גררי לכאן משימות לעכשיו</div>'}</section>`}
   h+=fold;
   const shown=tab==='all'?areas():[areaOf(tab)];
@@ -433,16 +435,16 @@ function archiveGroup(aid,g){
     const S=storedAreas.find(x=>x.id===aid);if(S){S.groups=groupNames(aid).filter(x=>x!==g);store.putArea(S)}
     render();flash('הקטגוריה עברה לארכיון')})());
 }
-function toNow(t,on){t.now=on;const p={now:on};if(!on&&t.nowB){t.nowB=null;p.nowB=null}if(on){t.nowOrder=tasks.reduce((m,x)=>Math.max(m,x.now&&x.nowOrder||0),0)+1;p.nowOrder=t.nowOrder}render();safe(store.patchTask(t.id,p))}
+function toNow(t,on){t[BK_ON]=on;const p={[BK_ON]:on};if(!on&&t[BK_B]){t[BK_B]=null;p[BK_B]=null}if(on){t[BK_O]=tasks.reduce((m,x)=>Math.max(m,x[BK_ON]&&x[BK_O]||0),0)+1;p[BK_O]=t[BK_O]}render();safe(store.patchTask(t.id,p))}
 /* a block's title on the board drags the whole block; dropped outside the board, it leaves now */
 document.addEventListener('pointerdown',e=>{
   const nh=e.target.closest('.nowlist li.nh');if(!nh||page==='arch')return;
   const b=nh.dataset.b,board=$('nowb'),sx=e.clientX,sy=e.clientY,y0=scrollY;let active=false,out=false,swiping=false,sdx=0,els=[];
   const blockEls=()=>{const a=[nh];let x=nh.nextElementSibling;
-    while(x&&x.matches('li.task')&&(get(x.dataset.id)||{}).nowB===b){a.push(x);x=x.nextElementSibling}return a};
+    while(x&&x.matches('li.task')&&(get(x.dataset.id)||{})[BK_B]===b){a.push(x);x=x.nextElementSibling}return a};
   const ul=nh.parentNode;let shift=0;
   const units=()=>{const u=[];for(const x of ul.children){if(els.includes(x))continue;
-    if(x.matches('li.nh'))u.push([x]);else if(x.matches('li.task')){const B=(get(x.dataset.id)||{}).nowB,l=u[u.length-1];
+    if(x.matches('li.nh'))u.push([x]);else if(x.matches('li.task')){const B=(get(x.dataset.id)||{})[BK_B],l=u[u.length-1];
       if(B&&l&&l[0].matches('li.nh')&&l[0].dataset.b===B)l.push(x);else u.push([x])}}return u};
   const reflow=y=>{const tgt=units().find(u=>{const a=u[0].getBoundingClientRect(),z=u[u.length-1].getBoundingClientRect();return y<(a.top+z.bottom)/2});
     const ref=tgt?tgt[0]:null;if(ref===els[els.length-1].nextElementSibling)return;
@@ -450,10 +452,10 @@ document.addEventListener('pointerdown',e=>{
   const saveOrder=()=>{const sib=(el,d)=>{let x=el[d];while(x&&!x.matches('li.task'))x=x[d];return x};
     const ts=els.filter(x=>x.matches('li.task')).map(x=>get(x.dataset.id)).filter(Boolean);if(!ts.length)return;
     const p=sib(nh,'previousElementSibling'),n=sib(els[els.length-1],'nextElementSibling');
-    const po=p?get(p.dataset.id).nowOrder||0:null,no=n?get(n.dataset.id).nowOrder||0:null;
+    const po=p?get(p.dataset.id)[BK_O]||0:null,no=n?get(n.dataset.id)[BK_O]||0:null;
     const lo=po==null?(no==null?0:no-ts.length-1):po,hi=no==null?lo+ts.length+1:no;
-    ts.forEach((t,i)=>{const o=lo+(hi-lo)*(i+1)/(ts.length+1);if(o!==t.nowOrder){t.nowOrder=o;safe(store.patchTask(t.id,{nowOrder:o}))}})};
-  const sendBack=()=>{for(const t of tasks.filter(t=>t.now&&t.nowB===b)){t.now=false;t.nowB=null;store.patchTask(t.id,{now:false,nowB:null})}render()};
+    ts.forEach((t,i)=>{const o=lo+(hi-lo)*(i+1)/(ts.length+1);if(o!==t[BK_O]){t[BK_O]=o;safe(store.patchTask(t.id,{[BK_O]:o}))}})};
+  const sendBack=()=>{for(const t of tasks.filter(t=>t[BK_ON]&&t[BK_B]===b)){t[BK_ON]=false;t[BK_B]=null;store.patchTask(t.id,{[BK_ON]:false,[BK_B]:null})}render()};
   const go=()=>{active=true;els=blockEls();
     els.forEach(el=>{el.classList.add('blift');el.style.transition='none'});try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},timer=setTimeout(go,380);
   const move=ev=>{
@@ -479,12 +481,12 @@ document.addEventListener('pointerdown',e=>{
 });
 /* a whole area or group dropped on the board: its open tasks join now, in list order */
 function blockToNow(aid,g){
-  const ts=tasks.filter(t=>t.a===aid&&!t.arch&&!t.now&&t.s!=='done'&&(g==null||t.g===g)).sort((a,b)=>a.order-b.order);
-  let n=tasks.reduce((m,x)=>Math.max(m,x.now&&x.nowOrder||0),0);
+  const ts=tasks.filter(t=>t.a===aid&&!t.arch&&!t[BK_ON]&&t.s!=='done'&&(g==null||t.g===g)).sort((a,b)=>a.order-b.order);
+  let n=tasks.reduce((m,x)=>Math.max(m,x[BK_ON]&&x[BK_O]||0),0);
   const b=g==null?aid:aid+'|'+g;
-  const ex=tasks.filter(t=>t.now&&!t.arch&&t.nowB===b).sort((x,y)=>x.nowOrder-y.nowOrder).pop();let step=1;   // the block is already on the board: join it there
-  if(ex){const nx=tasks.filter(x=>x.now&&!x.arch&&x.nowOrder>ex.nowOrder).sort((x,y)=>x.nowOrder-y.nowOrder)[0];n=ex.nowOrder;if(nx)step=(nx.nowOrder-n)/(ts.length+1)}
-  for(const t of ts){t.now=true;t.nowOrder=n+=step;t.nowB=b;store.patchTask(t.id,{now:true,nowOrder:t.nowOrder,nowB:b})}
+  const ex=tasks.filter(t=>t[BK_ON]&&!t.arch&&t[BK_B]===b).sort((x,y)=>x[BK_O]-y[BK_O]).pop();let step=1;   // the block is already on the board: join it there
+  if(ex){const nx=tasks.filter(x=>x[BK_ON]&&!x.arch&&x[BK_O]>ex[BK_O]).sort((x,y)=>x[BK_O]-y[BK_O])[0];n=ex[BK_O];if(nx)step=(nx[BK_O]-n)/(ts.length+1)}
+  for(const t of ts){t[BK_ON]=true;t[BK_O]=n+=step;t[BK_B]=b;store.patchTask(t.id,{[BK_ON]:true,[BK_O]:t[BK_O],[BK_B]:b})}
   render();
 }
 function nextOrder(){return tasks.reduce((m,t)=>Math.max(m,t.order||0),0)+1}
@@ -513,7 +515,7 @@ document.addEventListener('click',e=>{
     case 'groupMenu':closeRA();openGroupMenu(el.dataset.a,el.dataset.g);break;
     case 'delGroup':{if(!el.classList.contains('armed')){el.classList.add('armed');el.textContent='למחוק?';break}closeRA();deleteGroup(el.dataset.a,el.dataset.g);break}
     case 'looseMenu':openLooseMenu(el.dataset.a);break;
-    case 'addNow':{const n={id:uid(),t:'',fresh:true,a:'',s:'todo',arch:false,order:nextOrder(),now:true,nowOrder:tasks.reduce((m,x)=>Math.max(m,x.now&&x.nowOrder||0),0)+1,created:Date.now()};
+    case 'addNow':{const n={id:uid(),t:'',fresh:true,a:tab==='all'?'':tab,s:'todo',arch:false,order:nextOrder(),[BK_ON]:true,[BK_O]:tasks.reduce((m,x)=>Math.max(m,x[BK_ON]&&x[BK_O]||0),0)+1,created:Date.now()};
       tasks.push(n);render();const li=document.querySelector(`.nowlist li.task[data-id="${n.id}"]`);if(li)startEdit(li);break}
     case 'addIn':{const n={id:uid(),t:'',fresh:true,a:el.dataset.a,g:el.dataset.g,s:'todo',arch:false,order:nextOrder(),created:Date.now()};
       tasks.push(n);render();const li=document.querySelector(`li.task[data-id="${n.id}"]`);if(li)startEdit(li);break}
@@ -598,13 +600,13 @@ function openTask(id){
       <div class="lbl">סטטוס</div><div class="opts">${STATUS.map(([k,n,c])=>`<button type="button" class="opt ${t.s===k?'on':''}" data-st="${k}"><span class="dot" style="background:${c}"></span>${n}</button>`).join('')}</div>
       <div class="lbl">תחום</div><div class="opts">${areas().map(A=>`<button type="button" class="opt ${t.a===A.id?'on':''}" data-ar="${esc(A.id)}">${nameHTML(A.name)}</button>`).join('')}</div>
       <div class="lbl">קטגוריה</div><div class="opts"><button type="button" class="opt ${!t.g?'on':''}" data-gr="">בלי</button>${gs.map(g=>`<button type="button" class="opt ${t.g===g?'on':''}" data-gr="${esc(g)}">${esc(g)}</button>`).join('')}</div>
-      ${t.a?`<div class="act"><button class="btn" data-x="now">${t.now?'הסרה מ־now':'הוספה ל־now'}</button></div>`:''}<div class="act" style="margin-top:10px">${t.a&&ARCHIVE?`<button class="btn" data-x="arch">`:'<button class="btn" data-x="arch" hidden>'}${t.arch?'החזרה מהארכיון':'העברה לארכיון'}</button><button class="btn del" data-x="del" style="flex:1">מחיקה</button></div>`;
+      ${t.a?`<div class="act"><button class="btn" data-x="now">${t[BK_ON]?'הסרה מ־now':'הוספה ל־now'}</button></div>`:''}<div class="act" style="margin-top:10px">${t.a&&ARCHIVE?`<button class="btn" data-x="arch">`:'<button class="btn" data-x="arch" hidden>'}${t.arch?'החזרה מהארכיון':'העברה לארכיון'}</button><button class="btn del" data-x="del" style="flex:1">מחיקה</button></div>`;
     const P=$('panel');
     P.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{t.s=b.dataset.st;render();safe(store.patchTask(id,{s:t.s}));draw()});
     P.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{if(t.a===b.dataset.ar)return;t.a=b.dataset.ar;delete t.g;render();safe(store.putTask(t));draw()});
     P.querySelectorAll('[data-gr]').forEach(b=>b.onclick=()=>{const g=b.dataset.gr||null;if((t.g||null)===g)return;if(g)t.g=g;else delete t.g;render();safe(store.putTask(t));draw()});
     P.querySelector('[data-x=arch]').onclick=()=>{onClose=null;commitText();setArch(id,!t.arch);$('sheet').classList.remove('open')};
-    const nb=P.querySelector('[data-x=now]');if(nb)nb.onclick=()=>{toNow(t,!t.now);draw()};
+    const nb=P.querySelector('[data-x=now]');if(nb)nb.onclick=()=>{toNow(t,!t[BK_ON]);draw()};
     P.querySelector('[data-x=del]').onclick=()=>{
       onClose=null;commitText();tasks=tasks.filter(x=>x.id!==id);$('sheet').classList.remove('open');render();safe(store.delTask(id));flash('נמחק');
     };
@@ -617,10 +619,14 @@ function openTask(id){
 /* after swiping a task off the now board */
 function openNowChoice(t){
   if(!t.a)return openNowOnlyChoice(t);
+  const A=areaOf(t.a),main=BK_ON==='now',oth={on:main?'anow':'now',o:main?'anowOrder':'nowOrder',label:main?'now של '+(A?A.name:''):'now הראשי'};oth.has=!!t[oth.on];   // the other board: an area's own now, or the main one
   $('panel').innerHTML=`<div class="tape"></div><div class="nc-q">להוריד את המשימה מהלוח?</div><div class="nc-t">${esc(t.t)}</div>
     <div class="act"><button class="btn main" data-x="keep">להשאיר ברשימה</button></div>
+    <div class="act" style="margin-top:10px"><button class="btn" data-x="copy" style="flex:1"${oth.has?' disabled':''}>${oth.has?'כבר נמצא גם ב־':'להעתיק גם ל־'}${oth.label}</button></div>
     <div class="act" style="margin-top:10px"><button class="btn del" data-x="del" style="flex:1">למחוק לגמרי</button></div>`;
   const P=$('panel');
+  P.querySelector('[data-x=copy]').onclick=()=>{if(oth.has)return;onClose=null;$('sheet').classList.remove('open');
+    const o=tasks.reduce((m,x)=>Math.max(m,x[oth.on]&&x.a===(oth.on==='anow'?t.a:x.a)&&x[oth.o]||0),0)+1;t[oth.on]=true;t[oth.o]=o;render();safe(store.patchTask(t.id,{[oth.on]:true,[oth.o]:o}));flash('הועתק ל־'+oth.label)};
   onClose=()=>render();   // closed without choosing: the task stays on the board
   $('sheet').classList.add('center');
   P.querySelector('[data-x=keep]').onclick=()=>{onClose=null;$('sheet').classList.remove('open');toNow(t,false)};
@@ -743,7 +749,7 @@ function openNowOnlyChoice(t){
       <div class="act"><button class="btn main" data-x="list">להוסיף לרשימה</button></div>
       <div class="act" style="margin-top:10px"><button class="btn del" data-x="del" style="flex:1">למחוק</button></div>`;
     if(pick)P.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{onClose=null;$('sheet').classList.remove('open');
-      t.a=b.dataset.ar;t.now=false;t.order=nextOrder();render();safe(store.putTask(t));flash('נוסף לרשימה')});
+      t.a=b.dataset.ar;t[BK_ON]=false;t.order=nextOrder();render();safe(store.putTask(t));flash('נוסף לרשימה')});
     else{P.querySelector('[data-x=list]').onclick=()=>{pick=true;draw()};
       P.querySelector('[data-x=del]').onclick=()=>{onClose=null;$('sheet').classList.remove('open');tasks=tasks.filter(x=>x.id!==t.id);render();safe(store.delTask(t.id));flash('נמחק')}}
   };
@@ -814,11 +820,11 @@ document.addEventListener('keydown',e=>{
   endEdit(tx,{keep:true});
   const sib=tasks.filter(x=>x.a===cur.a&&!x.arch&&(x.g||'')===(cur.g||'')&&(up?x.order<cur.order:x.order>cur.order)).sort((a,b)=>up?b.order-a.order:a.order-b.order)[0];
   const onBoard=!!tx.closest('.nowlist');
-  const n={id:uid(),t:'',fresh:true,a:onBoard?'':cur.a,s:'todo',arch:false,order:sib?(cur.order+sib.order)/2:cur.order+(up?-0.5:0.5),created:Date.now()};
+  const n={id:uid(),t:'',fresh:true,a:onBoard&&tab==='all'?'':cur.a,s:'todo',arch:false,order:sib?(cur.order+sib.order)/2:cur.order+(up?-0.5:0.5),created:Date.now()};
   if(cur.g&&!onBoard)n.g=cur.g;
-  if(onBoard){const co=cur.nowOrder||0,nx=tasks.filter(x=>x.now&&!x.arch&&(up?(x.nowOrder||0)<co:(x.nowOrder||0)>co)).sort((a,b)=>up?b.nowOrder-a.nowOrder:a.nowOrder-b.nowOrder)[0];
-    n.now=true;n.nowOrder=nx?(co+nx.nowOrder)/2:co+(up?-1:1);
-    if(cur.nowB){const [ba,bg]=cur.nowB.split('|');n.nowB=cur.nowB;n.a=ba;if(bg!=null)n.g=bg}}   // a new line inside a block stays in it
+  if(onBoard){const co=cur[BK_O]||0,nx=tasks.filter(x=>x[BK_ON]&&!x.arch&&(up?(x[BK_O]||0)<co:(x[BK_O]||0)>co)).sort((a,b)=>up?b[BK_O]-a[BK_O]:a[BK_O]-b[BK_O])[0];
+    n[BK_ON]=true;n[BK_O]=nx?(co+nx[BK_O])/2:co+(up?-1:1);
+    if(cur[BK_B]){const [ba,bg]=cur[BK_B].split('|');n[BK_B]=cur[BK_B];n.a=ba;if(bg!=null)n.g=bg}}   // a new line inside a block stays in it
   tasks.push(n);renderLater=false;render();
   const li=document.querySelector(`li.task[data-id="${n.id}"]`);
   if(li)startEdit(li);
@@ -961,17 +967,17 @@ document.addEventListener('pointerdown',e=>{
     const t=get(li.dataset.id);
     const dropTmp=()=>document.querySelectorAll('.gblk.tmp').forEach(x=>{if(!x.contains(li))x.remove()});
     if(over){board.classList.remove('drop');dropTmp();if(li.nextElementSibling!==origNext)flipInsert(ul,li,origNext);
-      settle(li,()=>{if(!t.now)toNow(t,true)});return}
+      settle(li,()=>{if(!t[BK_ON])toNow(t,true)});return}
     const nu=li.parentNode, moved=nu!==ul;
     if(!moved)dropTmp();
     settle(li,moved||inNow?render:null);
     const sib=(el,d)=>{let x=el[d];while(x&&!x.matches('li.task'))x=x[d];return x};
-    const K=inNow?'nowOrder':'order', prev=sib(li,'previousElementSibling'),next=sib(li,'nextElementSibling');
-    if(inNow&&t){const pb=prev&&get(prev.dataset.id).nowB,nb=next&&get(next.dataset.id).nowB;   // join the block it lands in, or leave it
+    const K=inNow?BK_O:'order', prev=sib(li,'previousElementSibling'),next=sib(li,'nextElementSibling');
+    if(inNow&&t){const pb=prev&&get(prev.dataset.id)[BK_B],nb=next&&get(next.dataset.id)[BK_B];   // join the block it lands in, or leave it
       const pe=li.previousElementSibling,b=pe&&pe.matches('li.nh')?pe.dataset.b:pb||null;   // dropped under a block's title or one of its tasks: it joins that block
-      if((t.nowB||null)!==b){t.nowB=b;
-        if(b){const [ba,bg]=b.split('|');if(t.a!==ba||(bg!=null&&t.g!==bg)){if(t.a!==ba)delete t.g;t.a=ba;if(bg!=null)t.g=bg;safe(store.putTask(t))}else safe(store.patchTask(t.id,{nowB:b}))}
-        else safe(store.patchTask(t.id,{nowB:null}))}}
+      if((t[BK_B]||null)!==b){t[BK_B]=b;
+        if(b){const [ba,bg]=b.split('|');if(t.a!==ba||(bg!=null&&t.g!==bg)){if(t.a!==ba)delete t.g;t.a=ba;if(bg!=null)t.g=bg;safe(store.putTask(t))}else safe(store.patchTask(t.id,{[BK_B]:b}))}
+        else safe(store.patchTask(t.id,{[BK_B]:null}))}}
     const po=prev?get(prev.dataset.id)[K]||0:null,no=next?get(next.dataset.id)[K]||0:null;
     let o=po==null&&no==null?t[K]:po==null?no-1:no==null?po+1:(po+no)/2;
     if(moved){const g=nu.dataset.g||null;t[K]=o;t.a=nu.dataset.a;if(g)t.g=g;else delete t.g;safe(store.putTask(t));return}
