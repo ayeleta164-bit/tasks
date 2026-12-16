@@ -666,7 +666,7 @@ function openStatus(t,onB){
 function openNowChoice(t){
   if(!t.a)return openNowOnlyChoice(t);
   $('panel').innerHTML=`<div class="tape"></div><div class="nc-q">להוריד את המשימה מהלוח?</div><div class="nc-t">${esc(t.t)}</div>
-    <div class="act"><button class="btn main" data-x="keep">להשאיר ברשימה</button></div>
+    <div class="act"><button class="btn main" data-x="keep">להוריד לרשימה</button></div>
     <div class="act" style="margin-top:10px"><button class="btn del" data-x="del" style="flex:1">למחוק לגמרי</button></div>`;
   const P=$('panel');
   onClose=()=>render();   // closed without choosing: the task stays on the board
@@ -801,7 +801,7 @@ function openLooseMenu(aid){
 function openDoneChoice(t){
   $('panel').innerHTML=`<div class="tape"></div><div class="nc-q">בוצע! מה עכשיו?</div><div class="nc-t">${esc(t.t)}</div>
     <div class="act"><button class="btn main" data-x="stay">להשאיר ב־now</button></div>
-    ${t.a?`<div class="act" style="margin-top:10px"><button class="btn" data-x="list" style="flex:1">להשאיר ברשימה</button></div>`:''}
+    ${t.a?`<div class="act" style="margin-top:10px"><button class="btn" data-x="list" style="flex:1">להוריד לרשימה</button></div>`:''}
     <div class="act" style="margin-top:10px"><button class="btn del" data-x="del" style="flex:1">למחוק</button></div>`;
   const P=$('panel');onClose=null;$('sheet').classList.add('center');
   const shut=()=>{onClose=null;$('sheet').classList.remove('open')};

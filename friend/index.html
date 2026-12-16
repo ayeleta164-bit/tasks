@@ -166,6 +166,7 @@ li.task{position:relative}
 .ovt .chkb{padding:2px;margin:-1px 0 0}.ovt .chk{width:15px;height:15px}.ovt span{cursor:pointer;word-break:break-word}.ovt.s-done span{text-decoration:line-through;color:var(--muted)}
 .ove{font-size:12px;color:var(--muted)}.ovt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#fff;border-radius:8px}.ovt.dragging{position:relative;z-index:5;box-shadow:0 6px 18px rgba(125,121,198,.28)}
 .ovmini{display:flex;gap:8px;direction:rtl;text-align:right}.ovmini .ovc{flex:1;margin:0;padding:8px;box-shadow:0 0 0 1px var(--line)}.ovmini .ova span{font-size:14px}.ovmini .ovt{font-size:11px}.ovmini .ovt .chk{width:12px;height:12px;flex:none}
+.tx .nm{color:var(--acc);font-size:.8em;font-weight:600;margin-inline-start:6px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -390,7 +391,7 @@ function taskLI(t,inNow,blk){
     <button class="dm" data-act="dmenu" aria-label="אפשרויות">⋯</button></li>`}
   return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
     <button class="chkb" data-act="cycle" aria-label="סטטוס: ${st[1]}">${CHK}</button>
-    <div class="tx">${esc(t.t)}</div>
+    <div class="tx">${esc(t.t)}${nowMark(t)}</div>
     <button class="dm" data-act="dmenu" aria-label="אפשרויות">⋯</button>
   </li>`;
 }
@@ -505,6 +506,7 @@ function maybeTour(){if(tourAuto||mode!=='db'||editing||page!=='main'||q!==null)
   else if(!ls.get('wnOv',false)){tourAuto=true;setTimeout(()=>startTour([{sel:'.ov-b',title:"<span class=\"lat\">What's new</span> · מבט על",text:'כפתור ⊞ חדש למעלה: כל התחומים זה לצד זה, בכתב קטן עם ריבוע סטטוס. לחיצה על משימה קופצת אליה, ולחיצה ארוכה וגרירה מזיזות אותה.'}],[OVILL]),500)}}
 
 /* ---------- actions ---------- */
+const nowMark=t=>t[BK_ON]&&t.s!=='done'&&!t.arch?'<span class="nm">(now)</span>':'';   // on the board: (now) after its name in the list, until done (16.12.2026)
 const NEXT={todo:'done',done:'prog',prog:'todo'};
 function cycle(id){const t=get(id);if(!t)return;t.s=NEXT[t.s]||'done';render();safe(store.patchTask(id,{s:t.s}))}
 function setArch(id,v){const t=get(id);if(!t)return;t.arch=v;
@@ -715,7 +717,7 @@ function openTask(id){
 function openNowChoice(t){
   if(!t.a)return openNowOnlyChoice(t);
   $('panel').innerHTML=`<div class="tape"></div><div class="nc-q">להוריד את המשימה מהלוח?</div><div class="nc-t">${esc(t.t)}</div>
-    <div class="act"><button class="btn main" data-x="keep">להשאיר ברשימה</button></div>
+    <div class="act"><button class="btn main" data-x="keep">להוריד לרשימה</button></div>
     <div class="act" style="margin-top:10px"><button class="btn del" data-x="del" style="flex:1">למחוק לגמרי</button></div>`;
   const P=$('panel');
   onClose=()=>render();   // closed without choosing: the task stays on the board
@@ -850,7 +852,7 @@ let doneT=null;
 function openDoneChoice(t){
   $('panel').innerHTML=`<div class="tape"></div><div class="nc-q">בוצע! מה עכשיו?</div><div class="nc-t">${esc(t.t)}</div>
     <div class="act"><button class="btn main" data-x="stay">להשאיר ב־now</button></div>
-    ${t.a?`<div class="act" style="margin-top:10px"><button class="btn" data-x="list" style="flex:1">להשאיר ברשימה</button></div>`:''}
+    ${t.a?`<div class="act" style="margin-top:10px"><button class="btn" data-x="list" style="flex:1">להוריד לרשימה</button></div>`:''}
     <div class="act" style="margin-top:10px"><button class="btn del" data-x="del" style="flex:1">למחוק</button></div>`;
   const P=$('panel');onClose=null;$('sheet').classList.add('center');
   const shut=()=>{onClose=null;$('sheet').classList.remove('open')};
@@ -916,7 +918,7 @@ function saveArea(){
 let editing=null, renderLater=false;
 function caretEnd(el){const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}
 function startEdit(li){
-  const tx=li.querySelector('.tx');if(!tx)return;
+  const tx=li.querySelector('.tx');if(!tx)return;tx.querySelectorAll('.nm').forEach(x=>x.remove());   // the (now) mark is not part of the name
   editing=li.dataset.id;tx.setAttribute('contenteditable','plaintext-only');
   if(tx.contentEditable!=='plaintext-only')tx.setAttribute('contenteditable','true');
   tx.focus();caretEnd(tx);
