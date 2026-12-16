@@ -161,6 +161,31 @@ textarea#edNote{width:100%;box-sizing:border-box;border:1.5px solid var(--line);
 .ovt .pill{margin-top:1px}.ova span{font-family:"Varela Round",sans-serif;color:var(--acc)}
 .tnt .tnl{font-weight:600}
 .nowlist .from{font-size:11px}   /* on now: where it is from, smaller than the note (16.12.2026) */
+.ib{width:22px;height:22px;border-radius:50%;border:1.3px solid var(--muted);color:var(--muted);font:600 13px Georgia,serif;font-style:italic;display:inline-flex;align-items:center;justify-content:center;background:none;cursor:pointer}
+.tz{position:fixed;inset:0;z-index:60;touch-action:none}.hole{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(60,40,35,.45);transition:all .25s ease;pointer-events:none}.tz.nohole{background:rgba(60,40,35,.45)}
+.tc{position:fixed;left:22px;right:22px;max-width:480px;margin:0 auto;background:#fff;border-radius:22px;padding:18px 20px 14px;box-shadow:0 12px 36px rgba(60,40,35,.25);direction:rtl}
+.tc h3{font:400 21px "Varela Round",sans-serif;color:var(--acc);margin-bottom:2px}.tc h3 .lat{font:700 20px Assistant,sans-serif}.tc p{font-size:15.5px;line-height:1.45;color:var(--ink);margin-top:2px}
+.tc .ill{background:var(--bg);border-radius:16px;padding:14px 12px;margin:12px 0 2px;display:flex;flex-direction:column;align-items:center;gap:8px;direction:rtl}
+.ill .row{display:flex;align-items:center;gap:10px}.ill .ar{color:var(--muted);font-size:18px}
+.ill .mr{position:relative;display:flex;align-items:center;gap:9px;background:#fff;border-radius:11px;padding:8px 12px;width:200px;font-size:14.5px;color:var(--ink);box-shadow:0 1px 3px rgba(60,40,35,.06)}
+.ill .mq{flex:0 0 18px;height:18px;border:1.7px solid #d6c3b9;border-radius:5px;display:flex;align-items:center;justify-content:center}.ill .mq.d{background:#d6c3b9;border-color:#d6c3b9}.ill .mq.p{background:#c9a9a0;border-color:#c9a9a0}
+.ill .mq svg{width:12px;height:12px}.ill .cap{font-size:11.5px;color:var(--muted);text-align:center;margin-top:3px}
+.ill .tp{position:absolute;width:24px;height:24px;border-radius:50%;background:rgba(142,59,70,.22);border:2px solid var(--acc);animation:tpp 1.4s ease-in-out infinite}
+@keyframes tpp{50%{transform:scale(.8)}}
+.ill .caret{display:inline-block;width:1.5px;height:16px;background:var(--acc);margin-right:1px;vertical-align:middle;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.ill .key{font:500 12px Fredoka,Arial,sans-serif;color:var(--acc);border:1.5px solid var(--acc);border-radius:7px;padding:1px 7px}
+.ill .mt{display:flex;gap:16px}.ill .mt>div{display:flex;flex-direction:column;align-items:center;font:700 17px "Amatic SC",cursive;color:var(--muted);padding-bottom:3px}.ill .mt>div.on{color:var(--ink);border-bottom:2.5px solid var(--acc)}.ill .mt svg{width:30px;height:30px}
+.ill .lift{transform:translateX(-10px) rotate(-2deg) scale(1.04);box-shadow:0 6px 16px rgba(60,40,35,.16)}
+.ill .sw{display:flex;align-items:stretch;background:#fff;border-radius:11px;overflow:hidden;width:224px;box-shadow:0 1px 3px rgba(60,40,35,.06)}.ill .sw .mr{box-shadow:none;border-radius:0;width:auto;flex:1}
+.ill .rb{flex:0 0 38px;display:flex;align-items:center;justify-content:center;color:var(--s-prog);border-right:1px solid var(--line);order:0;font-size:17px}.ill .rb svg{width:18px;height:18px}
+.ill .nb{border:1.5px solid #d6c3b9;border-radius:14px;padding:4px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:6px}.ill .nb b{font:400 15px "Gloria Hallelujah",cursive;color:var(--acc)}
+.ill .cb{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px}.ill .cb.f{background:var(--icf);color:var(--acc);font-weight:300;width:36px;height:36px;margin:4px}.ill .cb.u{background:#fff;border:1.5px solid #d6c3b9;color:var(--acc)}.ill .cb svg{width:20px;height:20px}
+.tc .ft{display:flex;align-items:center;justify-content:space-between;margin-top:14px}.tc .dots{display:flex;gap:6px}.tc .dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.tc .dots i.on{background:var(--acc)}
+.tc .nx{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:9px 20px;font:500 15px Fredoka,Arial,sans-serif;cursor:pointer}.tc .sk{background:none;border:0;color:var(--muted);font:500 14px Fredoka,Arial,sans-serif;margin-left:12px;cursor:pointer}
+header{position:relative}header .ib{position:absolute;left:60px;top:47px;width:26px;height:26px;font-size:15px}
+.ill .pl{font:500 12px Heebo,sans-serif;padding:4px 10px;border-radius:999px;display:inline-block}
+.ovmini{display:flex;gap:8px;direction:rtl;text-align:right}.ovmini .ovc{flex:1;margin:0;padding:8px;box-shadow:0 0 0 1px var(--line)}.ovmini .ova span{font-size:14px}.ovmini .ovt{font-size:11px}.ovmini .ovt .chk{width:12px;height:12px;flex:none}
+/* the i tour (16.12.2026) */
 </style>
 </head>
 <body>
@@ -429,7 +454,7 @@ function render(){
   const fold=tab==='all'?`<div class="fold-row"><button class="fold" data-act="foldAll">${allClosed?'פתיחת הכל':'סגירת הכל'}</button></div>`:'';
   const na=tasks.filter(t=>t.arch&&(tab==='all'||t.a===tab)).length;
   if(q!==null){root.innerHTML=`<header><div class="logo">משימות איילת</div></header>${searchHTML()}`;const qi=$('q');if(qi&&document.activeElement!==qi){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}return}
-  let h=`<header><div class="logo">משימות איילת</div><button class="srch-b" data-act="search" aria-label="חיפוש משימה">${SRCH_IC}</button><button class="ov-b" data-act="overview" aria-label="מבט על">${OV_IC}</button></header>${tabsHTML()}${ARCHIVE?`<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button></div>`:''}<div class="hand">to do</div>${banner}${flashEl}`;
+  let h=`<header><div class="logo">משימות איילת</div><button class="srch-b" data-act="search" aria-label="חיפוש משימה">${SRCH_IC}</button><button class="ov-b" data-act="overview" aria-label="מבט על">${OV_IC}</button><button class="ib" data-act="tour" aria-label="הסבר">i</button></header>${tabsHTML()}${ARCHIVE?`<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button></div>`:''}<div class="hand">to do</div>${banner}${flashEl}`;
   {const nw=tasks.filter(t=>t[BK_ON]&&!t.arch&&(tab==='all'||t.a===tab)).sort((a,b)=>(a[BK_O]||0)-(b[BK_O]||0));
     h+=`<section class="sec nowb" id="nowb"><div class="now-h">now${nw.length?`<span class="nch" style="cursor:default"><span class="gn">${nw.filter(x=>x.s!=='done').length}</span></span>`:''}</div><ul class="sortable nowlist">${nowRows(nw)}</ul>${nw.length?'':'<div class="now-empty" data-act="addNow">גוררים לכאן משימות לעכשיו</div>'}</section>`}
   h+=fold;
@@ -440,8 +465,58 @@ function render(){
     const head=tab==='all'?`<div class="sec-h" data-act="toggle" data-a="${esc(A.id)}">${icon(A.icon).replace('<svg','<svg class="ic"')}<span class="nm">${nameHTML(A.name)}</span><span class="ct">${open}</span>${CHEV}<button class="dm" data-act="dmenu" data-a="${esc(A.id)}" aria-label="אפשרויות">⋯</button></div>`:'';
     h+=`<section class="sec ${isClosed?'closed':''}" data-area="${esc(A.id)}">${head}${isClosed?'':noteHTML(A.id)}<div class="list">${listFor(A.id,false)}${tasks.some(t=>t.a===A.id&&!t.arch)||groupNames(A.id).length?'':`<button class="add" data-act="add" data-a="${esc(A.id)}" aria-label="משימה חדשה"><b>+</b></button>`}</div></section>`;
   }
-  root.innerHTML=h;
+  root.innerHTML=h;maybeTour();
 }
+
+/* ---------- the i tour: on the first visit, and from the i button (16.12.2026) ---------- */
+const ICHK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const MR=(t,q='',x='')=>`<div class="mr"><span class="pl" style="color:${STATUS[0][2]};background:${STATUS[0][3]};padding:2px 8px;font-size:11px">${STATUS[0][1]}</span><span>${t}</span>${x}</div>`;   // a task row as it looks here: a status tag, then the name
+const OVILL=()=>`<div class="ovmini">${[['יום גיוס',['הדפסת שילוט','לסגור בלונים']],['מערכת מידע',['רשימת חיילים','דוח חודשי']]].map(([a,ts])=>`<div class="ovc"><div class="ova"><span>${a}</span></div><ul>${ts.map(t=>`<li class="ovt" style="--sc:var(--s-todo)">${CHK}<span>${t}</span></li>`).join('')}</ul></div>`).join('')}</div>`;
+const PL=(t,s)=>{const st=STATUS.find(x=>x[0]===s);return `<span class="pl" style="color:${st?st[2]:'#a8464f'};background:${st?st[3]:'#fae8e9'}">${t}</span>`};
+const ILL=[
+ ()=>`<div class="row" style="flex-wrap:wrap;justify-content:center">${PL('בהמשך','todo')}${PL('בתהליך','prog')}${PL('בוצע','done')}${PL('ממתין לאישור','')}</div><div class="cap">אפשר גם לכתוב סטטוס לבד</div>`,
+ ()=>MR('לקנות בלונים<span class="caret"></span>')+'<div class="row"><span class="key">אנטר ↵</span><span class="ar">↓</span></div>'+MR('<span class="caret"></span>'),
+ ()=>`<div class="mr lift"><span class="pl" style="color:${STATUS[0][2]};background:${STATUS[0][3]};padding:2px 8px;font-size:11px">${STATUS[0][1]}</span><span>הדפסת שילוט</span><span class="tp" style="right:60px;top:5px"></span></div>`+MR('לסגור בלונים')+'<div class="cap">החזקה = תפריט · החזקה וגרירה = הזזה</div>',
+ ()=>`<div class="sw">${MR('לסגור בלונים','','<span class="tp" style="right:60px;top:5px"></span>')}<span class="rb">⋯</span><span class="rb">${TRASH}</span></div><div class="ar">→</div>`,
+ ()=>`<div class="nb"><b>now</b>${MR('הדפסת שילוט')}</div><div class="ar">↑</div>`+MR('לסגור בלונים <span style="color:var(--acc);font-size:.8em;font-weight:600">(now)</span>'),
+ OVILL,
+ ()=>`<div class="row" style="gap:22px"><div><div class="cb u">${$('undo').innerHTML}</div><div class="cap">ביטול</div></div><div><div class="cb f">+</div><div class="cap">הוספה</div></div></div>`
+];
+const TOUR=[
+ {sel:'#root section.sec:not(.nowb) li.task .pill',title:'סטטוס',text:'לחיצה על התגית פותחת בחירה: בהמשך, בתהליך, בוצע, או סטטוס שכותבים לבד.'},
+ {sel:'#root section.sec:not(.nowb) li.task .tx',title:'עריכה מהירה',text:'לחיצה על משימה לעריכה. אנטר מוסיף משימה מתחת.'},
+ {sel:'#root section.sec:not(.nowb) li.task',title:'תפריט וסידור',text:'לחיצה ארוכה פותחת את תפריט המשימה: סטטוס, קטגוריה והערה. לחיצה ארוכה וגרירה משנות סדר.'},
+ {sel:'#root section.sec:not(.nowb) li.task',title:'החלקה',text:'החלקה ימינה על משימה: ⋯ ופח.'},
+ {sel:'#nowb',title:'לוח <span class="lat">now</span>',text:'גוררים לכאן את מה שעובדים עליו עכשיו. הלוח משותף לכולם, וברשימה מופיע ליד המשימה (now).'},
+ {sel:'.ov-b',sel2:'.srch-b',title:'מבט על וחיפוש',text:'⊞ מציג את כל הקטגוריות זו לצד זו. 🔍 מחפש משימה.'},
+ {sel:'#fab',sel2:'#undo',title:'הוספה וביטול',text:'+ להוספת משימה או קטגוריה, ↶ לביטול הפעולה האחרונה. ההסבר נמצא תמיד ב־i.'}
+];
+const vis=sel=>sel&&[...document.querySelectorAll(sel)].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.height});
+function startTour(T=TOUR,I=ILL){
+  if(tab!=='all'||page!=='main'){tab='all';page='main';ls.set('tab',tab);render()}
+  let i=0;const z=document.createElement('div');z.className='tz';document.body.append(z);
+  const end=()=>{z.remove();ls.set('tourDone',true)};
+  const show=()=>{const s=T[i],n=T.length,el=vis(s.sel);
+    if(el)el.scrollIntoView({block:'center'});
+    const Z=parseFloat(getComputedStyle(document.documentElement).zoom)||1,H=innerHeight/Z;
+    let r=null;
+    if(el){r=el.getBoundingClientRect();const e2=vis(s.sel2);if(e2){const q=e2.getBoundingClientRect();r={left:Math.min(r.left,q.left),top:Math.min(r.top,q.top),right:Math.max(r.right,q.right),bottom:Math.max(r.bottom,q.bottom)}}
+      r={left:r.left/Z,top:r.top/Z,right:r.right/Z,bottom:r.bottom/Z}}
+    const pad=6,pos=!r?`top:50%;transform:translateY(-50%)`:r.top>H/2?`bottom:${Math.max(12,H-r.top+20)}px`:`top:${Math.min(H-220,r.bottom+20)}px`;
+    z.classList.toggle('nohole',!r);
+    z.innerHTML=(r?`<div class="hole" style="left:${r.left-pad}px;top:${r.top-pad}px;width:${r.right-r.left+pad*2}px;height:${r.bottom-r.top+pad*2}px"></div>`:'')+
+      `<div class="tc" style="${pos}"><h3>${s.title}</h3><p>${s.text}</p><div class="ill">${I[i]()}</div><div class="ft"><div class="dots">${T.length>1?T.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join(''):''}</div>
+      <div>${i<n-1?'<button class="sk">דילוג</button>':''}<button class="nx">${i<n-1?'הבא':n>1?'יאללה, מתחילים':'הבנתי'}</button></div></div></div>`;
+    {const tc=z.querySelector('.tc'),b=tc.getBoundingClientRect();   // keep the taller card on screen
+     if(b.bottom>innerHeight-8){tc.style.top='';tc.style.transform='';tc.style.bottom='12px'}
+     else if(b.top<8){tc.style.bottom='';tc.style.transform='';tc.style.top='12px'}}
+    z.querySelector('.nx').onclick=()=>{if(++i<n)show();else end()};
+    const sk=z.querySelector('.sk');if(sk)sk.onclick=end};
+  show();
+}
+let tourAuto=false;
+function maybeTour(){if(tourAuto||mode!=='db'||editing||page!=='main'||q!==null)return;
+  if(!ls.get('tourDone',false)){tourAuto=true;setTimeout(startTour,500)}}   // the first visit on each device
 
 /* ---------- actions ---------- */
 const NEXT={todo:'done',done:'prog',prog:'todo'};
@@ -552,6 +627,7 @@ document.addEventListener('click',e=>{
     case 'archive':page='arch';render();window.scrollTo(0,0);break;
     case 'home':page='main';render();break;
     case 'overview':page='ov';render();window.scrollTo(0,0);break;
+    case 'tour':startTour();break;
     case 'ovc':{if(Date.now()-dragEnd<300)break;const t=get(el.dataset.id);if(!t)break;t.s=NEXT[t.s]||'done';render();safe(store.patchTask(t.id,{s:t.s}));break}
     case 'ovgo':if(Date.now()-dragEnd<300)break;page='main';qGo(el.dataset.id);break;
     case 'newArea':openAddArea();break;
