@@ -143,6 +143,7 @@ li.task{position:relative}
 .ovt .chkb{padding:2px;margin:-1px 0 0}.ovt .chk{width:15px;height:15px}.ovt span{cursor:pointer;word-break:break-word}.ovt.s-done span{text-decoration:line-through;color:var(--muted)}
 .ove{font-size:12px;color:var(--muted)}.ovt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#fff;border-radius:8px}.ovt.dragging{position:relative;z-index:5;box-shadow:0 6px 18px rgba(125,121,198,.28)}
 .ask{position:fixed;inset:0;z-index:80;background:rgba(40,38,70,.35);display:flex;align-items:center;justify-content:center;padding:20px}
+.ask .nc-t{white-space:pre-line}
 .ask-c{background:#fff;border-radius:26px;padding:22px 20px 18px;max-width:360px;width:100%;box-shadow:0 10px 30px rgba(40,38,70,.25)}
 .tnt{font-size:12.5px;color:var(--muted);margin-top:1px;white-space:pre-wrap;word-break:break-word}
 </style>
@@ -370,7 +371,7 @@ async function flush(){
 async function refresh(){
   if(editing)return;
   if(!token||flushing||document.hidden)return;
-  try{const old=sha;await pull();if(sha!==old||mode!=='db'){adopt(remote);mode='db';render()}if(pending.length)flush()}
+  try{const old=sha;await pull();if(sha!==old||mode!=='db'){adopt(remote);mode='db';render()}if(pending.length)flush();checkStrays()}
   catch(e){console.error(e);if(e.auth&&mode!=='db'){mode='auth';render()}}
 }
 /* groups stay until deleted by hand: any group a task uses is kept in its area's list */
@@ -390,8 +391,19 @@ function askMove(t,pv){const into=t.a===SH.area;
     if(ok){queue({k:'put',id:t.id,v:t});afterTask(t.id);return}
     const i=tasks.findIndex(x=>x.id===t.id);if(pv.fresh){if(i>=0)tasks.splice(i,1);flash('המשימה לא נשמרה')}else if(i>=0)tasks[i]=cl(pv);render()})}
 let askOpen=null;
-function ask(q,txt,yes){return new Promise(res=>{
-  const z=document.createElement('div');z.className='ask';z.innerHTML=`<div class="ask-c"><div class="nc-q">${esc(q)}</div><div class="nc-t">${esc(txt)}</div><div class="act"><button class="btn main" data-y>${esc(yes)}</button></div><div class="act" style="margin-top:10px"><button class="btn" data-n style="flex:1">ביטול</button></div></div>`;
+/* npo tasks I added in my own file while the shared one was out of reach: once it is back, ask where they go (16.12.2026) */
+const SH_OLD=new Set(["63c70b0e-9ef7-48ac-8ffa-2a7a7f39f258", "813a1241-b5ee-4fbc-ad6b-d39bea88aeae", "seed06", "seed07", "seed08", "seed09", "seed05", "fdd89947-88e0-4d84-877f-1a512acb51ee", "44c216e6-c275-4025-ab9b-1039633f2945", "7c83270d-0f90-44cb-a947-1056a25e09fe", "8c6f54e5-7d99-46c4-8ce2-b72bcbe26d72", "96820393-189d-4967-b7bb-a8959041301f", "60566b68-fd47-40cd-80b4-6ae9e64a9f33", "ae782276-74d4-4fce-ae93-1e4af21399a3", "61ed02ef-6da3-41cf-9d2f-d14d6240265c"]);   // the copies imported on 15.12, already there
+let strayAsked=false;
+function checkStrays(){
+  if(!shOK||strayAsked||askOpen||pending.length)return;
+  const ts=mine.tasks.filter(t=>t.a===SH.area&&!SH_OLD.has(t.id)&&!shared.tasks.some(x=>x.id===t.id));if(!ts.length)return;
+  strayAsked=true;
+  ask('נמצאו משימות עמותה שנוספו כשלא היה סנכרון',ts.map(t=>'״'+t.t+'״').join('\n')+'\nלהעביר לעמותה? הן יהיו גלויות גם למנכ״ל','כן, להעביר לעמותה','לא, להשאיר אצלי בלי תחום').then(ok=>{
+    for(const t0 of ts){const t=cl(t0);if(!ok){t.a='';delete t.g}
+      const i=tasks.findIndex(x=>x.id===t.id);if(i>=0)tasks[i]=t;else tasks.push(t);queue({k:'put',id:t.id,v:t})}
+    render();flash(ok?'הועברו לעמותה':'נשארו אצלך, בלי תחום')})}
+function ask(q,txt,yes,no='ביטול'){return new Promise(res=>{
+  const z=document.createElement('div');z.className='ask';z.innerHTML=`<div class="ask-c"><div class="nc-q">${esc(q)}</div><div class="nc-t">${esc(txt)}</div><div class="act"><button class="btn main" data-y>${esc(yes)}</button></div><div class="act" style="margin-top:10px"><button class="btn" data-n style="flex:1">${esc(no)}</button></div></div>`;
   const done=v=>{z.remove();askOpen=null;res(v)};z.querySelector('[data-y]').onclick=()=>done(true);z.querySelector('[data-n]').onclick=()=>done(false);
   z.onclick=e=>{if(e.target===z)done(false)};document.body.append(z);askOpen=z})}
 const store={
@@ -1235,7 +1247,7 @@ async function boot(){
   try{await pull();adopt(remote);mode='db';
     if(storedAreas&&storedAreas.length){replaying=true;areas().forEach(A=>syncGroups(A.id));replaying=false}
     replaying=true;mergeAnow();replaying=false;
-    render();if(pending.length)flush()}
+    render();if(pending.length)flush();checkStrays()}
   catch(e){console.error(e);if(e.auth){mode='auth'}else if(mode!=='db'){mode='error'}else flash('אין חיבור כרגע, מציג את השמירה האחרונה');render()}
 }
 if(token)boot();
