@@ -237,7 +237,7 @@ async function pull(){
   }
   if(r2&&r2.ok){const j=await r2.json();sharedSha=j.sha;try{shared=JSON.parse(b64d(j.content))}catch(e){shared={areas:[],tasks:[]}}
     shared.areas=shared.areas||[];shared.tasks=shared.tasks||[];shOK=true}
-  else{shOK=false;shared=null;sharedSha=null;if(r2&&(r2.status===401||r2.status===403||r2.status===404))flashLater('הטוקן לא מורשה לריפו של העמותה, משימות העמותה מוצגות מהעותק הישן')}
+  else{shOK=false;shared=null;sharedSha=null}   // no access to the shared file yet: the old copies, quietly (16.12.2026)
   remote=combine();sha=mineSha+'|'+sharedSha;
 }
 let flashLaterT;function flashLater(m){clearTimeout(flashLaterT);flashLaterT=setTimeout(()=>flash(m),1200)}
