@@ -277,7 +277,7 @@ function combine(){
 /* one change, written to the file it belongs to */
 function route(op,d1,d2){
   if(op.k==='seen'){if(shOK)d2.seen={...(d2.seen||{}),ayelet:Math.max((d2.seen&&d2.seen.ayelet)||0,op.v)};return}   // I read Or's news (16.12.2026)
-  if(!shOK)return applyOp(d1,op);
+  if(!shOK){if((op.k==='put'&&op.v.a===SH.area)||(op.k==='patch'&&(d1.tasks.find(t=>t.id===op.id)||{}).a===SH.area)){const o=ls.get('npoOff',[]);if(!o.includes(op.id)){o.push(op.id);ls.set('npoOff',o)}}return applyOp(d1,op)}   // npo edits made while the shared file was out of reach go there once it is back (16.12.2026)
   if(op.k==='put'){if(op.v.a===SH.area){applyOp(d2,{k:'put',id:op.id,v:mergeSh(d2.tasks.find(t=>t.id===op.id),toShared(op.v,d2))});applyOp(d1,{k:'del',id:op.id})}
     else{const v={...op.v};delete v._nowB0;delete v._sub;applyOp(d1,{...op,v});applyOp(d2,{k:'del',id:op.id})}return}
   if(op.k==='patch'){applyOp(d1,op);if(d2.tasks.some(t=>t.id===op.id)){const v={...op.v};
@@ -418,7 +418,12 @@ function showOrLog(d,push){
   orPop('אור עדכן בעמותה','<ul>'+L.map(e=>`<li><small>${tm(e.at)}</small>${esc(e.m)}</li>`).join('')+'</ul>',['ראיתי']).then(()=>{
     const at=Math.max(...L.map(e=>e.at));try{localStorage.setItem('orSeenAt',String(at))}catch(e){}push({k:'seen',v:at});orOpen=false})}
 let strayAsked=false;
-function checkStrays(){
+function syncOff(){const off=ls.get('npoOff',[]);if(!off.length||!shOK||pending.length)return;ls.set('npoOff',[]);let n=0;
+  for(const id of off){const a=mine.tasks.find(t=>t.id===id),x=shared.tasks.find(t=>t.id===id);if(!a||!x)continue;
+    const v={};for(const k of ['t','n','s','sl'])if((a[k]??null)!==(x[k]??null))v[k]=a[k]??null;
+    if(Object.keys(v).length){const t=get(id);if(t)Object.assign(t,v);rawPush({k:'patch',id,v});n++}}
+  if(n)render()}
+function checkStrays(){syncOff();
   if(!shOK||strayAsked||askOpen||pending.length)return;
   const ts=mine.tasks.filter(t=>t.a===SH.area&&!SH_OLD.has(t.id)&&!shared.tasks.some(x=>x.id===t.id));if(!ts.length)return;
   strayAsked=true;
