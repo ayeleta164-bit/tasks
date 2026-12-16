@@ -135,6 +135,13 @@ li.task{position:relative}
 .ovc ul{list-style:none;margin:0;padding:0}.ovt{display:flex;align-items:flex-start;gap:6px;font-size:12.5px;line-height:1.35;padding:3px 0}
 .ovt .chkb{padding:2px;margin:-1px 0 0}.ovt .chk{width:15px;height:15px}.ovt span{cursor:pointer;word-break:break-word}.ovt.s-done span{text-decoration:line-through;color:var(--muted)}
 .ove{font-size:12px;color:var(--muted)}.ovt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#fff;border-radius:8px}.ovt.dragging{position:relative;z-index:5;box-shadow:0 6px 18px rgba(142,59,70,.28)}
+.orl{position:fixed;inset:0;z-index:85;background:rgba(40,38,70,.35);display:flex;align-items:center;justify-content:center;padding:20px}
+.orl-c{background:#fff;border-radius:22px;padding:20px 18px 16px;max-width:380px;width:100%;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(40,38,70,.25)}
+.orl h3{margin:0 0 10px;text-align:center;font-size:19px}
+.orl ul{list-style:none;margin:0 0 14px;padding:0;overflow:auto}
+.orl li{padding:8px 2px;border-bottom:1px solid var(--line);font-size:15px;white-space:pre-line}
+.orl li small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
+.orl .row{display:flex;gap:10px}.orl .row button{flex:1;border:0;border-radius:14px;padding:11px;font:inherit;font-weight:600;background:var(--acc);color:#fff;cursor:pointer}
 /* ---- amuta: sand and soft bordeaux ---- */
 :root{--bg:#f6f1e8;--card:#fffdf9;--ink:#3b3431;--muted:#978c80;--line:#ece3d4;--acc:#8e3b46;--icf:#f4e6e3;--s-todo:#e2d6c6;--s-prog:#d9b46a;--s-done:#a9c3a1}
 html{zoom:1}body{font-family:Heebo,Arial,sans-serif;font-size:15px}
@@ -276,6 +283,8 @@ function applyOp(d,op){
   else if(op.k==='del'){if(i>=0)d.tasks.splice(i,1)}
   else if(op.k==='adel'){d.areas=d.areas.filter(a=>a.id!==op.id)}
   else if(op.k==='area'){const j=d.areas.findIndex(a=>a.id===op.v.id);if(j>=0)d.areas[j]=op.v;else d.areas.push(op.v)}
+  else if(op.k==='log'){d.log=(d.log||[]).concat(op.v).slice(-300)}   // what Or changed, for Ayelet (16.12.2026)
+  else if(op.k==='seen'){d.seen={...(d.seen||{}),ayelet:Math.max((d.seen&&d.seen.ayelet)||0,op.v)}}
 }
 function adopt(d){
   tasks=JSON.parse(JSON.stringify(d.tasks)).filter(t=>typeof t.t==='string');
@@ -325,7 +334,43 @@ function applyStep(e){
   if(!areaOf(tab)&&tab!=='all')tab='all';
   render();updUndo();
 }
-function queue(op){record(op);pending.push(JSON.parse(JSON.stringify(op)));ls.set('pending',pending);ls.set('cache',{tasks,areas:storedAreas});
+/* who is at this device: Ayelet's devices hold her own app's token, any other one is asked once (16.12.2026) */
+const isAyelet=()=>{try{if(localStorage.getItem('tasks.ghToken'))return true}catch(e){}return ls.get('who','')==='ayelet'};
+const isOr=()=>!isAyelet()&&ls.get('who','')==='or';
+let noLog=false;
+function logLines(op){
+  const q=x=>'״'+x+'״',cat=id=>{const A=areaOf(id);return A?A.name:'בלי קטגוריה'},stl=t=>t.sl||(STATUS.find(x=>x[0]===t.s)||[])[1]||t.s||'';
+  if(op.k==='adel'){const A=shA.get(op.id);return A?['מחק את הקטגוריה '+q(A.name)]:[]}
+  if(op.k==='area'){const A=shA.get(op.v.id);if(!A)return ['הוסיף קטגוריה '+q(op.v.name)];
+    if(A.name!==op.v.name)return ['שינה שם קטגוריה: '+q(A.name)+' ← '+q(op.v.name)];return []}
+  const p=shT.get(op.id);
+  if(op.k==='del')return p?['מחק את '+q(p.t)]:[];
+  if(op.k!=='put'&&op.k!=='patch')return [];
+  const t=op.k==='put'?op.v:{...(p||{}),...op.v};
+  if(!p)return ['הוסיף '+q(t.t)+' ב־'+cat(t.a)+(t.now?' (ב־now)':'')];
+  const o=[];
+  if(p.t!==t.t)o.push('שינה שם: '+q(p.t)+' ← '+q(t.t));
+  if(p.a!==t.a)o.push('העביר את '+q(t.t)+' ל־'+cat(t.a));
+  if(!!p.now!==!!t.now)o.push(t.now?'העלה את '+q(t.t)+' ל־now':'הוריד את '+q(t.t)+' מ־now');
+  if(stl(p)!==stl(t))o.push('סימן את '+q(t.t)+': '+stl(t));
+  if((p.n||'')!==(t.n||''))o.push('עדכן הערה ב־'+q(t.t));
+  if(!!p.arch!==!!t.arch)o.push(t.arch?'העביר לארכיון את '+q(t.t):'החזיר מהארכיון את '+q(t.t));
+  return o}
+function rawPush(op){pending.push(op);ls.set('pending',pending);clearTimeout(flushT);flushT=setTimeout(flush,700)}
+/* Or's changes in the nonprofit, shown to Ayelet once, on her next visit to either app (16.12.2026) */
+let orOpen=false;
+function orPop(title,body,btns){const z=document.createElement('div');z.className='orl';
+  z.innerHTML=`<div class="orl-c"><h3>${esc(title)}</h3>${body}<div class="row">${btns.map((b,i)=>`<button data-i="${i}">${esc(b)}</button>`).join('')}</div></div>`;
+  document.body.append(z);return new Promise(res=>z.querySelectorAll('button').forEach(b=>b.onclick=()=>{z.remove();res(+b.dataset.i)}))}
+function showOrLog(d,push){
+  if(orOpen||!d||document.querySelector('.tz,.orl'))return;
+  let seen=0;try{seen=+(localStorage.getItem('orSeenAt')||0)}catch(e){}seen=Math.max(seen,(d.seen&&d.seen.ayelet)||0);
+  const L=(d.log||[]).filter(e=>e&&e.by==='or'&&e.at>seen);if(!L.length)return;
+  orOpen=true;const p=n=>String(n).padStart(2,'0'),tm=at=>{const x=new Date(at);return x.getDate()+'.'+(x.getMonth()+1)+' '+p(x.getHours())+':'+p(x.getMinutes())};
+  orPop('אור עדכן בעמותה','<ul>'+L.map(e=>`<li><small>${tm(e.at)}</small>${esc(e.m)}</li>`).join('')+'</ul>',['ראיתי']).then(()=>{
+    const at=Math.max(...L.map(e=>e.at));try{localStorage.setItem('orSeenAt',String(at))}catch(e){}push({k:'seen',v:at});orOpen=false})}
+function queue(op){const lg=!noLog&&isOr()?logLines(op):[];record(op);pending.push(JSON.parse(JSON.stringify(op)));
+  if(lg.length){const at=Date.now();pending.push({k:'log',v:lg.map((m,i)=>({at:at+i,by:'or',m}))})}ls.set('pending',pending);ls.set('cache',{tasks,areas:storedAreas});
   clearTimeout(flushT);flushT=setTimeout(flush,700);return Promise.resolve()}
 async function flush(){
   if(flushing||!pending.length||!token)return;flushing=true;
@@ -347,7 +392,7 @@ async function flush(){
 async function refresh(){
   if(editing)return;
   if(!token||flushing||document.hidden)return;
-  try{const old=sha;await pull();if(sha!==old||mode!=='db'){adopt(remote);mode='db';render()}if(pending.length)flush()}
+  try{const old=sha;await pull();if(sha!==old||mode!=='db'){adopt(remote);mode='db';render()}if(pending.length)flush();if(isAyelet())showOrLog(remote,rawPush)}
   catch(e){console.error(e);if(e.auth&&mode!=='db'){mode='auth';render()}}
 }
 /* groups stay until deleted by hand: any group a task uses is kept in its area's list */
@@ -484,7 +529,7 @@ const ILL=[
  ()=>`<div class="row" style="gap:22px"><div><div class="cb u">${$('undo').innerHTML}</div><div class="cap">ביטול</div></div><div><div class="cb f">+</div><div class="cap">הוספה</div></div></div>`
 ];
 const TOUR=[
- {sel:'header .ib',title:'היי 👋',text:'מסע הסבר קצר, ניתן לחזור בכל רגע על ידי לחיצה על כפתור i.'},
+ {sel:'header .ib',title:'',text:'מסע הסבר קצר, ניתן לחזור בכל רגע על ידי לחיצה על כפתור i.'},
  {sel:'#root section.sec:not(.nowb) li.task .pill, #nowb li.task .pill',title:'סטטוס',text:'לחיצה על התגית פותחת בחירה: בהמשך, בתהליך, בוצע, או סטטוס שכותבים לבד.'},
  {sel:'#root section.sec:not(.nowb) li.task .tx, #nowb li.task .tx',title:'עריכה מהירה',text:'לחיצה על משימה לעריכה. אנטר מוסיף משימה מתחת.'},
  {sel:'#root section.sec:not(.nowb) li.task, #nowb li.task',title:'תפריט וסידור',text:'לחיצה ארוכה פותחת את תפריט המשימה: סטטוס, קטגוריה והערה. לחיצה ארוכה וגרירה משנות סדר.'},
@@ -507,7 +552,7 @@ function startTour(T=TOUR,I=ILL){
     const pad=6,pos=!r?`top:50%;transform:translateY(-50%)`:r.top>H/2?`bottom:${Math.max(12,H-r.top+20)}px`:`top:${Math.min(H-220,r.bottom+20)}px`;
     z.classList.toggle('nohole',!r);
     z.innerHTML=(r?`<div class="hole" style="left:${r.left-pad}px;top:${r.top-pad}px;width:${r.right-r.left+pad*2}px;height:${r.bottom-r.top+pad*2}px"></div>`:'')+
-      `<div class="tc" style="${pos}"><h3>${s.title}</h3><p>${s.text}</p><div class="ill">${I[i]()}</div><div class="ft"><div class="dots">${T.length>1?T.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join(''):''}</div>
+      `<div class="tc" style="${pos}">${s.title?`<h3>${s.title}</h3>`:''}<p>${s.text}</p><div class="ill">${I[i]()}</div><div class="ft"><div class="dots">${T.length>1?T.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join(''):''}</div>
       <div>${i<n-1?'<button class="sk">דילוג</button>':''}<button class="nx">${i<n-1?'הבא':n>1?'יאללה, מתחילים':'הבנתי'}</button></div></div></div>`;
     {const tc=z.querySelector('.tc'),b=tc.getBoundingClientRect();   // keep the taller card on screen
      if(b.bottom>innerHeight-8){tc.style.top='';tc.style.transform='';tc.style.bottom='12px'}
@@ -517,7 +562,9 @@ function startTour(T=TOUR,I=ILL){
   show();
 }
 let tourAuto=false;
+let whoAsk=false;
 function maybeTour(){if(tourAuto||mode!=='db'||editing||page!=='main'||q!==null)return;
+  if(!isAyelet()&&!ls.get('who','')){if(!whoAsk){whoAsk=true;orPop('מי משתמש במכשיר הזה?','',['איילת','אור']).then(i=>{ls.set('who',i?'or':'ayelet');whoAsk=false;maybeTour();if(isAyelet())showOrLog(remote,rawPush)})}return}
   if(!ls.get('tourDone',false)){tourAuto=true;setTimeout(startTour,500)}}   // the first visit on each device
 
 /* ---------- actions ---------- */
@@ -1264,9 +1311,9 @@ else if(!token)mode='auth';
 render();
 async function boot(){
   try{await pull();adopt(remote);mode='db';
-    if(storedAreas&&storedAreas.length){replaying=true;areas().forEach(A=>syncGroups(A.id));replaying=false}
-    replaying=true;mergeAnow();replaying=false;
-    render();if(pending.length)flush()}
+    if(storedAreas&&storedAreas.length){replaying=true;noLog=true;areas().forEach(A=>syncGroups(A.id));noLog=false;replaying=false}
+    replaying=true;noLog=true;mergeAnow();noLog=false;replaying=false;
+    render();if(pending.length)flush();if(isAyelet())showOrLog(remote,rawPush)}
   catch(e){console.error(e);if(e.auth){mode='auth'}else if(mode!=='db'){mode='error'}else flash('אין חיבור כרגע, מציג את השמירה האחרונה');render()}
 }
 if(token)boot();

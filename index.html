@@ -145,6 +145,13 @@ li.task{position:relative}
 .ask{position:fixed;inset:0;z-index:80;background:rgba(40,38,70,.35);display:flex;align-items:center;justify-content:center;padding:20px}
 .tx .nm{color:var(--acc);font-size:.8em;font-weight:600;margin-inline-start:6px;white-space:nowrap}
 .ask .nc-t{white-space:pre-line}
+.orl{position:fixed;inset:0;z-index:85;background:rgba(40,38,70,.35);display:flex;align-items:center;justify-content:center;padding:20px}
+.orl-c{background:#fff;border-radius:22px;padding:20px 18px 16px;max-width:380px;width:100%;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(40,38,70,.25)}
+.orl h3{margin:0 0 10px;text-align:center;font-size:19px}
+.orl ul{list-style:none;margin:0 0 14px;padding:0;overflow:auto}
+.orl li{padding:8px 2px;border-bottom:1px solid var(--line);font-size:15px;white-space:pre-line}
+.orl li small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
+.orl .row{display:flex;gap:10px}.orl .row button{flex:1;border:0;border-radius:14px;padding:11px;font:inherit;font-weight:600;background:var(--acc);color:#fff;cursor:pointer}
 .ask-c{background:#fff;border-radius:26px;padding:22px 20px 18px;max-width:360px;width:100%;box-shadow:0 10px 30px rgba(40,38,70,.25)}
 .tnt{font-size:12.5px;color:var(--muted);margin-top:1px;white-space:pre-wrap;word-break:break-word}
 .tnt .tnl{font-weight:600}
@@ -269,6 +276,7 @@ function combine(){
   return d}
 /* one change, written to the file it belongs to */
 function route(op,d1,d2){
+  if(op.k==='seen'){if(shOK)d2.seen={...(d2.seen||{}),ayelet:Math.max((d2.seen&&d2.seen.ayelet)||0,op.v)};return}   // I read Or's news (16.12.2026)
   if(!shOK)return applyOp(d1,op);
   if(op.k==='put'){if(op.v.a===SH.area){applyOp(d2,{k:'put',id:op.id,v:mergeSh(d2.tasks.find(t=>t.id===op.id),toShared(op.v,d2))});applyOp(d1,{k:'del',id:op.id})}
     else{const v={...op.v};delete v._nowB0;delete v._sub;applyOp(d1,{...op,v});applyOp(d2,{k:'del',id:op.id})}return}
@@ -374,7 +382,7 @@ async function flush(){
 async function refresh(){
   if(editing)return;
   if(!token||flushing||document.hidden)return;
-  try{const old=sha;await pull();if(sha!==old||mode!=='db'){adopt(remote);mode='db';render()}if(pending.length)flush();checkStrays()}
+  try{const old=sha;await pull();if(sha!==old||mode!=='db'){adopt(remote);mode='db';render()}if(pending.length)flush();checkStrays();if(!askOpen&&shOK)showOrLog(shared,rawPush)}
   catch(e){console.error(e);if(e.auth&&mode!=='db'){mode='auth';render()}}
 }
 /* groups stay until deleted by hand: any group a task uses is kept in its area's list */
@@ -396,6 +404,19 @@ function askMove(t,pv){const into=t.a===SH.area;
 let askOpen=null;
 /* npo tasks I added in my own file while the shared one was out of reach: once it is back, ask where they go (16.12.2026) */
 const SH_OLD=new Set(["63c70b0e-9ef7-48ac-8ffa-2a7a7f39f258", "813a1241-b5ee-4fbc-ad6b-d39bea88aeae", "seed06", "seed07", "seed08", "seed09", "seed05", "fdd89947-88e0-4d84-877f-1a512acb51ee", "44c216e6-c275-4025-ab9b-1039633f2945", "7c83270d-0f90-44cb-a947-1056a25e09fe", "8c6f54e5-7d99-46c4-8ce2-b72bcbe26d72", "96820393-189d-4967-b7bb-a8959041301f", "60566b68-fd47-40cd-80b4-6ae9e64a9f33", "ae782276-74d4-4fce-ae93-1e4af21399a3", "61ed02ef-6da3-41cf-9d2f-d14d6240265c"]);   // the copies imported on 15.12, already there
+function rawPush(op){pending.push(op);ls.set('pending',pending);clearTimeout(flushT);flushT=setTimeout(flush,700)}
+/* Or's changes in the nonprofit, shown to Ayelet once, on her next visit to either app (16.12.2026) */
+let orOpen=false;
+function orPop(title,body,btns){const z=document.createElement('div');z.className='orl';
+  z.innerHTML=`<div class="orl-c"><h3>${esc(title)}</h3>${body}<div class="row">${btns.map((b,i)=>`<button data-i="${i}">${esc(b)}</button>`).join('')}</div></div>`;
+  document.body.append(z);return new Promise(res=>z.querySelectorAll('button').forEach(b=>b.onclick=()=>{z.remove();res(+b.dataset.i)}))}
+function showOrLog(d,push){
+  if(orOpen||!d||document.querySelector('.tz,.orl'))return;
+  let seen=0;try{seen=+(localStorage.getItem('orSeenAt')||0)}catch(e){}seen=Math.max(seen,(d.seen&&d.seen.ayelet)||0);
+  const L=(d.log||[]).filter(e=>e&&e.by==='or'&&e.at>seen);if(!L.length)return;
+  orOpen=true;const p=n=>String(n).padStart(2,'0'),tm=at=>{const x=new Date(at);return x.getDate()+'.'+(x.getMonth()+1)+' '+p(x.getHours())+':'+p(x.getMinutes())};
+  orPop('אור עדכן בעמותה','<ul>'+L.map(e=>`<li><small>${tm(e.at)}</small>${esc(e.m)}</li>`).join('')+'</ul>',['ראיתי']).then(()=>{
+    const at=Math.max(...L.map(e=>e.at));try{localStorage.setItem('orSeenAt',String(at))}catch(e){}push({k:'seen',v:at});orOpen=false})}
 let strayAsked=false;
 function checkStrays(){
   if(!shOK||strayAsked||askOpen||pending.length)return;
@@ -1255,7 +1276,7 @@ async function boot(){
   try{await pull();adopt(remote);mode='db';
     if(storedAreas&&storedAreas.length){replaying=true;areas().forEach(A=>syncGroups(A.id));replaying=false}
     replaying=true;mergeAnow();replaying=false;
-    render();if(pending.length)flush();checkStrays()}
+    render();if(pending.length)flush();checkStrays();if(!askOpen&&shOK)showOrLog(shared,rawPush)}
   catch(e){console.error(e);if(e.auth){mode='auth'}else if(mode!=='db'){mode='error'}else flash('אין חיבור כרגע, מציג את השמירה האחרונה');render()}
 }
 if(token)boot();
