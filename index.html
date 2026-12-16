@@ -147,6 +147,7 @@ li.task{position:relative}
 .ask .nc-t{white-space:pre-line}
 .ask-c{background:#fff;border-radius:26px;padding:22px 20px 18px;max-width:360px;width:100%;box-shadow:0 10px 30px rgba(40,38,70,.25)}
 .tnt{font-size:12.5px;color:var(--muted);margin-top:1px;white-space:pre-wrap;word-break:break-word}
+.tnt .tnl{font-weight:600}
 </style>
 </head>
 <body>
@@ -450,7 +451,7 @@ function taskLI(t,inNow,blk){
   const st=STATUS.find(s=>s[0]===effS(t))||STATUS[0];
   if(inNow){const A=areaOf(t.a);return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
     <button class="chkb" data-act="cycle" aria-label="סטטוס: ${st[1]}">${CHK}</button>
-    <div class="txw"><div class="tx">${esc(t.t)}</div>${blk?(blk.includes('|')||!t.g?'':`<div class="from">${esc(t.g)}</div>`):(tab!=='all'?(t.g?`<div class="from">${esc(t.g)}</div>`:''):`<div class="from">${A?nameHTML(A.name):''}${t.g?' · '+esc(t.g):looseLabel(t.a)?' · '+esc(looseLabel(t.a)):''}</div>`)}${subLine(t)}</div>
+    <div class="txw"><div class="tx">${esc(t.t)}</div>${subLine(t,true)}${blk?(blk.includes('|')||!t.g?'':`<div class="from">${esc(t.g)}</div>`):(tab!=='all'?(t.g?`<div class="from">${esc(t.g)}</div>`:''):`<div class="from">${A?nameHTML(A.name):''}${t.g?' · '+esc(t.g):looseLabel(t.a)?' · '+esc(looseLabel(t.a)):''}</div>`)}</div>
     <button class="dm" data-act="dmenu" aria-label="אפשרויות">⋯</button></li>`}
   return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
     <button class="chkb" data-act="cycle" aria-label="סטטוס: ${st[1]}">${CHK}</button>
@@ -520,7 +521,7 @@ function render(){
 const NEXT={todo:'done',done:'prog',prog:'todo'};
 const nowMark=t=>t[BK_ON]&&t.s!=='done'&&!t.arch?'<span class="nm">(now)</span>':'';   // on the board: (now) after its name in the list, until done (16.12.2026)
 const effS=t=>t.sl&&t.s!=='done'?'prog':t.s;   // a status written by hand in the nonprofit's app is 'in progress' here
-const subLine=t=>{const x=[t.sl&&t.s!=='done'?t.sl:'',t.n||''].filter(Boolean).join(' · ');return x?`<div class="tnt">${esc(x)}</div>`:''};
+const subLine=(t,lab)=>{const x=[t.sl&&t.s!=='done'?esc(t.sl):'',t.n?(lab?'<b class="tnl">הערה:</b> ':'')+esc(t.n):''].filter(Boolean).join(' · ');return x?`<div class="tnt">${x}</div>`:''};   // on now: before where it is from, with 'הערה:' (16.12.2026)
 function setS(t,s){t.s=s;const p={s};if(t.sl){delete t.sl;p.sl=null}return p}
 function cycle(id){const t=get(id);if(!t)return;const p=setS(t,NEXT[effS(t)]||'done');render();safe(store.patchTask(id,p))}
 function setArch(id,v){const t=get(id);if(!t)return;t.arch=v;

@@ -174,6 +174,7 @@ li.task{position:relative}
 .paris-t{font:400 30px/1.25 "Gloria Hallelujah",cursive;color:var(--ink);margin:10px 0 20px}
 @keyframes pin{from{opacity:0}}@keyframes pup{from{transform:scale(.85);opacity:0}}
 .tnt{font-size:12.5px;color:var(--muted);margin-top:1px;white-space:pre-wrap;word-break:break-word}
+.tnt .tnl{font-weight:600}
 </style>
 </head>
 <body>
@@ -394,7 +395,7 @@ function taskLI(t,inNow,blk){
   const st=STATUS.find(s=>s[0]===t.s)||STATUS[0];
   if(inNow){const A=areaOf(t.a);return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
     <button class="chkb" data-act="cycle" aria-label="סטטוס: ${st[1]}">${CHK}</button>
-    <div class="txw"><div class="tx">${esc(t.t)}</div>${blk?(blk.includes('|')||!t.g?'':`<div class="from">${esc(t.g)}</div>`):(tab!=='all'?(t.g?`<div class="from">${esc(t.g)}</div>`:''):`<div class="from">${A?nameHTML(A.name):''}${t.g?' · '+esc(t.g):looseLabel(t.a)?' · '+esc(looseLabel(t.a)):''}</div>`)}${noteLine(t)}</div>
+    <div class="txw"><div class="tx">${esc(t.t)}</div>${noteLine(t,true)}${blk?(blk.includes('|')||!t.g?'':`<div class="from">${esc(t.g)}</div>`):(tab!=='all'?(t.g?`<div class="from">${esc(t.g)}</div>`:''):`<div class="from">${A?nameHTML(A.name):''}${t.g?' · '+esc(t.g):looseLabel(t.a)?' · '+esc(looseLabel(t.a)):''}</div>`)}</div>
     <button class="dm" data-act="dmenu" aria-label="אפשרויות">⋯</button></li>`}
   return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
     <button class="chkb" data-act="cycle" aria-label="סטטוס: ${st[1]}">${CHK}</button>
@@ -520,7 +521,7 @@ function showParis(){ls.set('wnParis',true);
   const bye=()=>{z.classList.add('out');setTimeout(()=>z.remove(),300)};z.querySelector('button').onclick=bye;z.onclick=e=>{if(e.target===z)bye()};document.body.append(z)}
 
 /* ---------- actions ---------- */
-const noteLine=t=>t.n?`<div class="tnt">${esc(t.n)}</div>`:'';
+const noteLine=(t,lab)=>t.n?`<div class="tnt">${lab?'<b class="tnl">הערה:</b> ':''}${esc(t.n)}</div>`:'';   // on now: before where it is from, with 'הערה:' (16.12.2026)
 const nowMark=t=>t[BK_ON]&&t.s!=='done'&&!t.arch?'<span class="nm">(now)</span>':'';   // on the board: (now) after its name in the list, until done (16.12.2026)
 const NEXT={todo:'done',done:'prog',prog:'todo'};
 function cycle(id){const t=get(id);if(!t)return;t.s=NEXT[t.s]||'done';render();safe(store.patchTask(id,{s:t.s}))}

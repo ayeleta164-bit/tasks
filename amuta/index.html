@@ -159,6 +159,7 @@ li.task .txw{flex:1;min-width:0}
 textarea#edNote{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;font-size:14px;background:var(--bg);resize:vertical;outline:none}
 .copy{text-align:center;direction:ltr;color:var(--muted);font:500 13px Heebo,Arial,sans-serif;opacity:.75;margin:28px 0 0}
 .ovt .pill{margin-top:1px}.ova span{font-family:"Varela Round",sans-serif;color:var(--acc)}
+.tnt .tnl{font-weight:600}
 </style>
 </head>
 <body>
@@ -195,7 +196,7 @@ const CHK='<svg class="chk" viewBox="0 0 24 24"><rect x="2" y="2" width="20" hei
 const CHEV='<svg class="chev" viewBox="0 0 14 14"><path d="M3 5l4 4 4-4"/></svg>';
 const STATUS=[['todo','בהמשך','#7f8b95','#edf0f2'],['prog','בתהליך','#ad7f22','#fbf0d9'],['done','בוצע','#5d8458','#e6f0e3']];   // a word, not a square; any other word can be written by hand (t.sl)
 const pillHTML=t=>{const st=STATUS.find(x=>x[0]===t.s)||STATUS[0],c=t.sl&&t.s!=='done';return `<button class="chkb pill" data-act="spick" data-id="${esc(t.id)}" style="--pc:${c?'#a8464f':st[2]};--pb:${c?'#fae8e9':st[3]}">${esc(c?t.sl:st[1])}</button>`};
-const noteLine=t=>t.n?`<div class="tnt">${esc(t.n)}</div>`:'';
+const noteLine=(t,lab)=>t.n?`<div class="tnt">${lab?'<b class="tnl">הערה:</b> ':''}${esc(t.n)}</div>`:'';   // on now: before where it is from, with 'הערה:' (16.12.2026)
 const DEFAULT_AREAS=[
   {id:'gen',name:'כללי',icon:'star',order:1}
 ];
@@ -375,7 +376,7 @@ function taskLI(t,inNow,blk){
   const st=STATUS.find(s=>s[0]===t.s)||STATUS[0];
   if(inNow){const A=areaOf(t.a);return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
     ${pillHTML(t)}
-    <div class="txw"><div class="tx">${esc(t.t)}</div>${blk?(blk.includes('|')||!t.g?'':`<div class="from">${esc(t.g)}</div>`):(tab!=='all'?(t.g?`<div class="from">${esc(t.g)}</div>`:''):`<div class="from">${A?nameHTML(A.name):''}${t.g?' · '+esc(t.g):looseLabel(t.a)?' · '+esc(looseLabel(t.a)):''}</div>`)}${noteLine(t)}</div>
+    <div class="txw"><div class="tx">${esc(t.t)}</div>${noteLine(t,true)}${blk?(blk.includes('|')||!t.g?'':`<div class="from">${esc(t.g)}</div>`):(tab!=='all'?(t.g?`<div class="from">${esc(t.g)}</div>`:''):`<div class="from">${A?nameHTML(A.name):''}${t.g?' · '+esc(t.g):looseLabel(t.a)?' · '+esc(looseLabel(t.a)):''}</div>`)}</div>
     <button class="dm" data-act="dmenu" aria-label="אפשרויות">⋯</button></li>`}
   return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
     ${pillHTML(t)}
