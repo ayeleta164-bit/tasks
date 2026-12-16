@@ -1054,7 +1054,7 @@ document.addEventListener('pointerdown',e=>{
     cancel();if(!active)return;active=false;
     li.classList.remove('dragging');li.style.touchAction='';dragEnd=Date.now();
     if(!mv){document.querySelectorAll('.gblk.tmp').forEach(x=>x.remove());settle(li);const t0=get(li.dataset.id);
-      if(inNow){if(t0)t0.a?openNowChoice(t0):openTask(t0.id)}else openRA(li);return}   // a task with no area yet: the task menu, to file it
+      if(inNow){if(t0)t0.a?openNowChoice(t0):openTask(t0.id)}else if(t0){closeRA();openTask(t0.id)}return}   // a long press opens what ⋯ opens (a task with no area on now: the task menu, to file it); a swipe shows ⋯ and the bin (16.12.2026)
     if(inNow&&out){li.style.opacity='';const t1=get(li.dataset.id);settle(li,()=>{if(!t1)return;if(t1.a)toNow(t1,false);else{render();openNowChoice(t1)}});return}   // dragged off the board: back to the list
     const t=get(li.dataset.id);
     const dropTmp=()=>document.querySelectorAll('.gblk.tmp').forEach(x=>{if(!x.contains(li))x.remove()});
