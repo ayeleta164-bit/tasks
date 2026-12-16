@@ -167,6 +167,12 @@ li.task{position:relative}
 .ove{font-size:12px;color:var(--muted)}.ovt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#fff;border-radius:8px}.ovt.dragging{position:relative;z-index:5;box-shadow:0 6px 18px rgba(125,121,198,.28)}
 .ovmini{display:flex;gap:8px;direction:rtl;text-align:right}.ovmini .ovc{flex:1;margin:0;padding:8px;box-shadow:0 0 0 1px var(--line)}.ovmini .ova span{font-size:14px}.ovmini .ovt{font-size:11px}.ovmini .ovt .chk{width:12px;height:12px;flex:none}
 .tx .nm{color:var(--acc);font-size:.8em;font-weight:600;margin-inline-start:6px;white-space:nowrap}
+.paris{position:fixed;inset:0;z-index:90;background:rgba(40,38,70,.35);display:flex;align-items:center;justify-content:center;padding:24px;animation:pin .35s ease}
+.paris.out{opacity:0;transition:opacity .3s}
+.paris-c{background:#fff;border-radius:28px;padding:28px 24px 20px;max-width:330px;width:100%;text-align:center;box-shadow:0 12px 34px rgba(40,38,70,.25);animation:pup .45s cubic-bezier(.2,1.3,.4,1)}
+.paris-i svg{width:92px;height:92px}
+.paris-t{font:400 30px/1.25 "Gloria Hallelujah",cursive;color:var(--ink);margin:10px 0 20px}
+@keyframes pin{from{opacity:0}}@keyframes pup{from{transform:scale(.85);opacity:0}}
 </style>
 </head>
 <body>
@@ -503,7 +509,14 @@ function startTour(T=TOUR,I=ILL){
 let tourAuto=false;
 function maybeTour(){if(tourAuto||mode!=='db'||editing||page!=='main'||q!==null)return;
   if(!ls.get('tourDone',false)){tourAuto=true;setTimeout(startTour,500)}
+  else if(!ls.get('wnParis',false)){tourAuto=true;setTimeout(showParis,500)}
   else if(!ls.get('wnOv',false)){tourAuto=true;setTimeout(()=>startTour([{sel:'.ov-b',title:"<span class=\"lat\">What's new</span> · מבט על",text:'כפתור ⊞ חדש למעלה: כל התחומים זה לצד זה, בכתב קטן עם ריבוע סטטוס. לחיצה על משימה קופצת אליה, ולחיצה ארוכה וגרירה מזיזות אותה.'}],[OVILL]),500)}}
+
+/* a one-time hello, asked for by Ayelet (16.12.2026) */
+function showParis(){ls.set('wnParis',true);
+  const z=document.createElement('div');z.className='paris';
+  z.innerHTML=`<div class="paris-c"><div class="paris-i">${icon('eiffel')}</div><div class="paris-t" dir="ltr">Welcome to Paris<br>sweetheart !</div><button class="btn main" dir="ltr" style="width:100%">Merci ♡</button></div>`;
+  const bye=()=>{z.classList.add('out');setTimeout(()=>z.remove(),300)};z.querySelector('button').onclick=bye;z.onclick=e=>{if(e.target===z)bye()};document.body.append(z)}
 
 /* ---------- actions ---------- */
 const nowMark=t=>t[BK_ON]&&t.s!=='done'&&!t.arch?'<span class="nm">(now)</span>':'';   // on the board: (now) after its name in the list, until done (16.12.2026)
