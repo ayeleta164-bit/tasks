@@ -153,6 +153,7 @@ li.task .pill{margin-top:1px}.pill.sm{min-width:0;padding:2px 7px;font-size:10.5
 .pill.big{font-size:15px;padding:9px 16px;min-width:90px}.pill.big.on{box-shadow:0 0 0 2px var(--pc)}
 .stp{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 6px}
 .slrow{display:flex;gap:8px;align-items:center}.slrow input{flex:1}
+.tx .nm{color:var(--acc);font-size:.8em;font-weight:600;margin-inline-start:6px;white-space:nowrap}   /* on the board: (now) after its name in the list, until done (16.12.2026) */
 .tnt{font-size:12.5px;color:var(--muted);margin-top:2px;white-space:pre-wrap;word-break:break-word;cursor:pointer}
 li.task .txw{flex:1;min-width:0}
 textarea#edNote{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font:inherit;font-size:14px;background:var(--bg);resize:vertical;outline:none}
@@ -378,7 +379,7 @@ function taskLI(t,inNow,blk){
     <button class="dm" data-act="dmenu" aria-label="אפשרויות">⋯</button></li>`}
   return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
     ${pillHTML(t)}
-    <div class="txw"><div class="tx">${esc(t.t)}</div>${noteLine(t)}</div>
+    <div class="txw"><div class="tx">${esc(t.t)}${t[BK_ON]&&t.s!=='done'?'<span class="nm">(now)</span>':''}</div>${noteLine(t)}</div>
     <button class="dm" data-act="dmenu" aria-label="אפשרויות">⋯</button>
   </li>`;
 }
@@ -866,7 +867,7 @@ function saveArea(){
 let editing=null, renderLater=false;
 function caretEnd(el){const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}
 function startEdit(li){
-  const tx=li.querySelector('.tx');if(!tx)return;
+  const tx=li.querySelector('.tx');if(!tx)return;tx.querySelectorAll('.nm').forEach(x=>x.remove());   // the (now) mark is not part of the name
   editing=li.dataset.id;tx.setAttribute('contenteditable','plaintext-only');
   if(tx.contentEditable!=='plaintext-only')tx.setAttribute('contenteditable','true');
   tx.focus();caretEnd(tx);
