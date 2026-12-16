@@ -667,11 +667,13 @@ function openNowChoice(t){
   if(!t.a)return openNowOnlyChoice(t);
   $('panel').innerHTML=`<div class="tape"></div><div class="nc-q">להוריד את המשימה מהלוח?</div><div class="nc-t">${esc(t.t)}</div>
     <div class="act"><button class="btn main" data-x="keep">להוריד לרשימה</button></div>
+    <div class="act" style="margin-top:10px"><button class="btn" data-x="edit" style="flex:1">הערה ופרטים</button></div>
     <div class="act" style="margin-top:10px"><button class="btn del" data-x="del" style="flex:1">למחוק לגמרי</button></div>`;
   const P=$('panel');
   onClose=()=>render();   // closed without choosing: the task stays on the board
   $('sheet').classList.add('center');
   P.querySelector('[data-x=keep]').onclick=()=>{onClose=null;$('sheet').classList.remove('open');toNow(t,false)};
+  P.querySelector('[data-x=edit]').onclick=()=>{onClose=null;$('sheet').classList.remove('center');openTask(t.id)};   // the full menu, with the note
   P.querySelector('[data-x=del]').onclick=()=>{onClose=null;$('sheet').classList.remove('open');tasks=tasks.filter(x=>x.id!==t.id);render();safe(store.delTask(t.id));flash('נמחק')};
   openSheet();
 }
