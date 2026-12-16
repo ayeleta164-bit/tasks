@@ -794,7 +794,7 @@ function openNowChoice(t){
   if(!t.a)return openNowOnlyChoice(t);
   $('panel').innerHTML=`<div class="tape"></div><div class="nc-q">להוריד את המשימה מהלוח?</div><div class="nc-t">${esc(t.t)}</div>
     <div class="act"><button class="btn main" data-x="keep">להוריד לרשימה</button></div>
-    <div class="act" style="margin-top:10px"><button class="btn" data-x="edit" style="flex:1">הערה ופרטים</button></div>
+    <div class="act" style="margin-top:10px"><button class="btn" data-x="edit" style="flex:1">עריכה ופרטים</button></div>
     <div class="act" style="margin-top:10px"><button class="btn del" data-x="del" style="flex:1">למחוק לגמרי</button></div>`;
   const P=$('panel');
   onClose=()=>render();   // closed without choosing: the task stays on the board
