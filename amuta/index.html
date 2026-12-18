@@ -1205,7 +1205,7 @@ function wkHTML(){
   const onDay=d=>tasks.filter(t=>inA(t)&&t.day===d).sort((a,b)=>(a.dayO||0)-(b.dayO||0));
   const a=W[0],z=W[6],rng=a.getMonth()===z.getMonth()?`${a.getDate()}–${z.getDate()}.${z.getMonth()+1}`:`${a.getDate()}.${a.getMonth()+1}–${z.getDate()}.${z.getMonth()+1}`;
   const anyRep=tasks.some(t=>inA(t)&&t.rep==='w');
-  const poolH=`<div class="wk-pool" data-day=""><div class="wk-l">לשבץ השבוע${wkView==='strip'?' · גוררים ליום למעלה':''}</div><ul class="wkl">${pool.map(wkLI).join('')}</ul>${pool.length?'':`<div class="wk-pe">${anyRep?'הכל משובץ 👍':'משימה שחוזרת כל שבוע: ⋯ ← ↻ לחזור כל שבוע'}</div>`}</div>`;
+  const poolH=`<div class="wk-pool" data-day=""><div class="wk-l">לשבץ השבוע${wkView==='strip'?' · גוררים ליום למעלה':''}</div><ul class="wkl">${pool.map(wkLI).join('')}</ul>${pool.length||anyRep?'':`<div class="wk-pe">משימה שחוזרת כל שבוע: ⋯ ← ↻ לחזור כל שבוע</div>`}</div>`;
   let h=`<section class="sec nowb wkb${bfold.wk?' col':''}" id="wkb">${bfBtn('wk')}<div class="wk-tg"><button data-act="wkv" data-v="list" class="${wkView==='list'?'on':''}" aria-label="כל הימים">☰</button><button data-act="wkv" data-v="strip" class="${wkView==='strip'?'on':''}" aria-label="פס ימים">▦</button></div>
     <div class="wk-t">this week${bfold.wk?`<span class="bcnt">${(a=>[a?bfN(a,'משובצת אחת','משובצות'):'',pool.length?pool.length+' לשבץ':''].filter(Boolean).join(' · ')||'ריק')(W.reduce((m,d)=>m+onDay(isoD(d)).length,0))}</span>`:''}</div><div class="wk-sub"><span dir="ltr">${rng}</span>${wkView==='list'?' · גוררים משימה ליום':''}</div>`;
   if(wkView==='strip'){const sel=wkSel&&W.some(d=>isoD(d)===wkSel)?wkSel:today,si=W.findIndex(d=>isoD(d)===sel);
