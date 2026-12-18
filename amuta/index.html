@@ -215,6 +215,11 @@ ul.wkl li.task.dragging{background:#fff;border-radius:12px;box-shadow:0 6px 18px
 .wk-d.drop,.wk-c.drop{background:var(--icf)}.wk-pool.drop{box-shadow:0 0 0 2px var(--acc)}.wkb.out{opacity:.7}
 .wk-d,.wk-c,.wk-d1{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .wk-ed{font-size:12px;color:var(--muted);padding:4px 2px 8px}
+/* ---- fold now / this week (18.12.2026) ---- */
+.nowb{position:relative}.bf{position:absolute;right:12px;top:12px;z-index:3;width:26px;height:26px;border:0;background:none;padding:0;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.bf svg{width:12px;height:12px;transform:rotate(-90deg);transition:transform .15s}.nowb.col .bf svg{transform:none}
+.nowb.col>*:not(.bf):not(.now-h):not(.wk-t){display:none!important}.nowb.col{padding-bottom:10px}.nowb.col .nch{display:none}
+.bcnt{display:block;direction:rtl;text-align:center;font:400 13px Heebo,Arial,sans-serif;color:var(--muted);margin-top:2px}
 </style>
 </head>
 <body>
@@ -533,7 +538,7 @@ function render(){
   if(q!==null){root.innerHTML=`<header><div class="logo">משימות איילת</div></header>${searchHTML()}`;const qi=$('q');if(qi&&document.activeElement!==qi){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}return}
   let h=`<header><div class="logo">משימות איילת</div><button class="srch-b" data-act="search" aria-label="חיפוש משימה">${SRCH_IC}</button><button class="ov-b" data-act="overview" aria-label="מבט על">${OV_IC}</button><button class="ib" data-act="tour" aria-label="הסבר">i</button></header>${tabsHTML()}${ARCHIVE?`<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button></div>`:''}<div class="hand">to do</div>${banner}${flashEl}`;
   {const nw=tasks.filter(t=>t[BK_ON]&&!t.arch&&(tab==='all'||t.a===tab)).sort((a,b)=>(a[BK_O]||0)-(b[BK_O]||0));
-    h+=`<section class="sec nowb" id="nowb"><div class="now-h">now${nw.length?`<span class="nch" style="cursor:default"><span class="gn">${nw.filter(x=>x.s!=='done').length}</span></span>`:''}</div><ul class="sortable nowlist">${nowRows(nw)}</ul>${nw.length?'':'<div class="now-empty" data-act="addNow">גוררים לכאן משימות לעכשיו</div>'}</section>`}
+    h+=`<section class="sec nowb${bfold.now?' col':''}" id="nowb">${bfBtn('now')}<div class="now-h">now${bfold.now?`<span class="bcnt">${(c=>c?bfN(c,'משימה אחת','משימות'):'ריק')(nw.filter(x=>x.s!=='done').length)}</span>`:''}${nw.length?`<span class="nch" style="cursor:default"><span class="gn">${nw.filter(x=>x.s!=='done').length}</span></span>`:''}</div><ul class="sortable nowlist">${nowRows(nw)}</ul>${nw.length?'':'<div class="now-empty" data-act="addNow">גוררים לכאן משימות לעכשיו</div>'}</section>`}
   h+=fold;
   const shown=tab==='all'?areas():[areaOf(tab)];
   for(const A of shown){
@@ -685,6 +690,7 @@ document.addEventListener('click',e=>{
     case 'spick':{if(Date.now()-dragEnd<300)return;const t=get(id||el.dataset.id);if(t)openStatus(t,!!el.closest('.nowlist'));break}
     case 'wkv':wkView=el.dataset.v;ls.set('wkView',wkView);render();break;
     case 'wkd':if(Date.now()-dragEnd<500)return;wkSel=el.dataset.day;render();break;
+    case 'bfold':{const k=el.dataset.k;bfold[k]=!bfold[k];ls.set('bfold',bfold);render();break}
     case 'cycle':{if(Date.now()-dragEnd<300)return;const onB=!!el.closest('.nowlist');cycle(id);const t=get(id);if(onB&&t&&t.s==='done')openDoneChoice(t);break}   // done on a board: ask what next
     case 'menu':closeRA();openTask(id);break;
     case 'dmenu':closeRA();if(el.closest('li.nh'))openBlockChoice(el.closest('li.nh').dataset.b);else if(li){const t=get(id);if(!t)break;if(li.closest('.nowlist')&&t.a)openNowChoice(t);else openTask(id)}else if(el.dataset.g!=null)openGroupMenu(el.dataset.a,el.dataset.g);else openAreaMenu(el.dataset.a);break;   // ⋯ on a computer
@@ -1189,8 +1195,8 @@ function wkHTML(){
   const a=W[0],z=W[6],rng=a.getMonth()===z.getMonth()?`${a.getDate()}–${z.getDate()}.${z.getMonth()+1}`:`${a.getDate()}.${a.getMonth()+1}–${z.getDate()}.${z.getMonth()+1}`;
   const anyRep=tasks.some(t=>inA(t)&&t.rep==='w');
   const poolH=`<div class="wk-pool" data-day=""><div class="wk-l">לשבץ השבוע${wkView==='strip'?' · גוררים ליום למעלה':''}</div><ul class="wkl">${pool.map(wkLI).join('')}</ul>${pool.length?'':`<div class="wk-pe">${anyRep?'הכל משובץ 👍':'משימה שחוזרת כל שבוע: ⋯ ← ↻ לחזור כל שבוע'}</div>`}</div>`;
-  let h=`<section class="sec nowb wkb" id="wkb"><div class="wk-tg"><button data-act="wkv" data-v="list" class="${wkView==='list'?'on':''}" aria-label="כל הימים">☰</button><button data-act="wkv" data-v="strip" class="${wkView==='strip'?'on':''}" aria-label="פס ימים">▦</button></div>
-    <div class="wk-t">this week</div><div class="wk-sub">${rng}${wkView==='list'?' · גוררים משימה ליום':''}</div>`;
+  let h=`<section class="sec nowb wkb${bfold.wk?' col':''}" id="wkb">${bfBtn('wk')}<div class="wk-tg"><button data-act="wkv" data-v="list" class="${wkView==='list'?'on':''}" aria-label="כל הימים">☰</button><button data-act="wkv" data-v="strip" class="${wkView==='strip'?'on':''}" aria-label="פס ימים">▦</button></div>
+    <div class="wk-t">this week${bfold.wk?`<span class="bcnt">${(a=>[a?bfN(a,'משובצת אחת','משובצות'):'',pool.length?pool.length+' לשבץ':''].filter(Boolean).join(' · ')||'ריק')(W.reduce((m,d)=>m+onDay(isoD(d)).length,0))}</span>`:''}</div><div class="wk-sub">${rng}${wkView==='list'?' · גוררים משימה ליום':''}</div>`;
   if(wkView==='strip'){const sel=wkSel&&W.some(d=>isoD(d)===wkSel)?wkSel:today,si=W.findIndex(d=>isoD(d)===sel);
     h+=`<div class="wk-strip">${W.map((d,i)=>{const k=isoD(d);return `<div class="wk-c${k===sel?' on':''}${k===today?' today':''}${onDay(k).length?'':' no'}" data-act="wkd" data-day="${k}"><b>${DN[i]}</b><span>${d.getDate()}.${d.getMonth()+1}</span><i></i></div>`}).join('')}</div>
       <div class="wk-dt">יום ${DFULL[si]} ${W[si].getDate()}.${W[si].getMonth()+1}</div><div class="wk-d1" data-day="${sel}"><ul class="wkl">${onDay(sel).map(wkLI).join('')}</ul>${onDay(sel).length?'':'<div class="wk-ed">אין משימות ביום הזה</div>'}</div>`+poolH}
@@ -1238,6 +1244,11 @@ document.addEventListener('pointerdown',e=>{
   document.addEventListener('pointermove',move,{passive:false});
   document.addEventListener('pointerup',up);document.addEventListener('pointercancel',pc);
 });
+/* ---------- fold now / this week, on this device (18.12.2026) ---------- */
+let bfold=ls.get('bfold',{});
+const BF_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
+const bfBtn=k=>`<button class="bf" data-act="bfold" data-k="${k}" aria-label="${bfold[k]?'פתיחה':'צמצום'}">${BF_IC}</button>`;
+const bfN=(n,one,many)=>n===1?one:n+' '+many;
 /* ---------- long-press drag to reorder ---------- */
 /* On iPhone the browser takes over a moving finger to scroll and cancels the pointer.
    Once a long-press has started a drag, touch events stop the scroll and carry the drag. */

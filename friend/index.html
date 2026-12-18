@@ -176,6 +176,11 @@ li.task{position:relative}
 .tnt{font-size:12.5px;color:var(--muted);margin-top:1px;white-space:pre-wrap;word-break:break-word}
 .tnt .tnl{font-weight:600}
 .nowlist .from{font-size:11px}   /* on now: where it is from, smaller than the note (16.12.2026) */
+/* ---- fold now / this week (18.12.2026) ---- */
+.nowb{position:relative}.bf{position:absolute;right:12px;top:12px;z-index:3;width:26px;height:26px;border:0;background:none;padding:0;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.bf svg{width:12px;height:12px;transform:rotate(-90deg);transition:transform .15s}.nowb.col .bf svg{transform:none}
+.nowb.col>*:not(.bf):not(.now-h):not(.wk-t){display:none!important}.nowb.col{padding-bottom:10px}.nowb.col .nch{display:none}
+.bcnt{display:block;direction:rtl;text-align:center;font:400 13px Heebo,Arial,sans-serif;color:var(--muted);margin-top:2px}
 </style>
 </head>
 <body>
@@ -457,7 +462,7 @@ function render(){
   if(q!==null){root.innerHTML=`<header class="hd"><div class="logo">Tasks</div></header>${searchHTML()}`;const qi=$('q');if(qi&&document.activeElement!==qi){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}return}
   let h=`<header class="hd"><div class="logo">Tasks</div><button class="ib" data-act="tour" aria-label="סיור">i</button><button class="srch-b" data-act="search" aria-label="חיפוש משימה">${SRCH_IC}</button><button class="ov-b" data-act="overview" aria-label="מבט על">${OV_IC}</button></header>${tabsHTML()}${ARCHIVE?`<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button></div>`:''}<div class="hand">to do</div>${banner}${flashEl}`;
   {const nw=tasks.filter(t=>t[BK_ON]&&!t.arch&&(tab==='all'||t.a===tab)).sort((a,b)=>(a[BK_O]||0)-(b[BK_O]||0));
-    h+=`<section class="sec nowb" id="nowb"><div class="now-h">now</div><ul class="sortable nowlist">${nowRows(nw)}</ul>${nw.length?'':'<div class="now-empty" data-act="addNow">גררי לכאן משימות לעכשיו</div>'}</section>`}
+    h+=`<section class="sec nowb${bfold.now?' col':''}" id="nowb">${bfBtn('now')}<div class="now-h">now${bfold.now?`<span class="bcnt">${(c=>c?bfN(c,'משימה אחת','משימות'):'ריק')(nw.filter(x=>x.s!=='done').length)}</span>`:''}</div><ul class="sortable nowlist">${nowRows(nw)}</ul>${nw.length?'':'<div class="now-empty" data-act="addNow">גררי לכאן משימות לעכשיו</div>'}</section>`}
   h+=fold;
   const shown=tab==='all'?areas():[areaOf(tab)];
   for(const A of shown){
@@ -611,6 +616,7 @@ document.addEventListener('click',e=>{
   if(el.dataset.tab){if(Date.now()-dragEnd<300)return;tab=el.dataset.tab;ls.set('tab',tab);render();window.scrollTo(0,0);return}
   const li=el.closest('li.task');const id=li&&li.dataset.id;
   switch(el.dataset.act){
+    case 'bfold':{const k=el.dataset.k;bfold[k]=!bfold[k];ls.set('bfold',bfold);render();break}
     case 'cycle':{if(Date.now()-dragEnd<300)return;const onB=!!el.closest('.nowlist');clearTimeout(doneT);cycle(id);const t=get(id);if(onB&&t&&t.s==='done')doneT=setTimeout(()=>{const x=get(id);if(x&&x.s==='done'&&x[BK_ON]&&!x.arch&&!$('sheet').classList.contains('open'))openDoneChoice(x)},1500);break}   // done on a board: ask what next, after a pause (another tap meanwhile goes on to 'in progress', quietly)
     case 'menu':closeRA();openTask(id);break;
     case 'dmenu':closeRA();if(el.closest('li.nh'))openBlockChoice(el.closest('li.nh').dataset.b);else if(li){const t=get(id);if(!t)break;if(li.closest('.nowlist')&&t.a)openNowChoice(t);else openTask(id)}else if(el.dataset.g!=null)openGroupMenu(el.dataset.a,el.dataset.g);else openAreaMenu(el.dataset.a);break;   // ⋯ on a computer
@@ -1065,6 +1071,11 @@ document.addEventListener('scroll',()=>closeRA(),{passive:true});
   document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest(ed))vp.content=held},true);
   const rel=()=>{const a=document.activeElement;if(!a||!a.matches('input,textarea,[contenteditable="true"]'))vp.content=free};
   document.addEventListener('pointerup',()=>setTimeout(rel,900),true);document.addEventListener('focusout',()=>setTimeout(rel,350))}
+/* ---------- fold now / this week, on this device (18.12.2026) ---------- */
+let bfold=ls.get('bfold',{});
+const BF_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
+const bfBtn=k=>`<button class="bf" data-act="bfold" data-k="${k}" aria-label="${bfold[k]?'פתיחה':'צמצום'}">${BF_IC}</button>`;
+const bfN=(n,one,many)=>n===1?one:n+' '+many;
 /* ---------- long-press drag to reorder ---------- */
 /* On iPhone the browser takes over a moving finger to scroll and cancels the pointer.
    Once a long-press has started a drag, touch events stop the scroll and carry the drag. */
