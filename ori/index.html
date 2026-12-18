@@ -693,9 +693,11 @@ function drawAdd(){
       ${gs.map(g=>`<button type="button" class="opt ${draft.g===g?'on':''}" data-dg="${esc(g)}">${esc(g)}</button>`).join('')}
       <button type="button" class="opt ${draft.newG?'on':''}" data-dnew="1">+ קטגוריה חדשה</button></div>
     ${draft.newG?`<input type="text" id="newG" placeholder="שם הקטגוריה, למשל שם חברה" style="margin-top:12px" autocomplete="off">`:''}
+    <div class="lbl">יום השבוע</div><div class="opts"><button type="button" class="opt ${!draft.day?'on':''}" data-dday="">בלי יום</button>${wkDays().map((d,i)=>`<button type="button" class="opt ${draft.day===isoD(d)?'on':''}" data-dday="${isoD(d)}">${DN[i]}</button>`).join('')}</div>
     <div class="lbl">חוזרת?</div><div class="opts"><button type="button" class="opt ${!draft.rep?'on':''}" data-drep="">פעם אחת</button><button type="button" class="opt ${draft.rep?'on':''}" data-drep="w">↻ כל שבוע</button></div>
     ${draft.rep?`<div class="lbl">יום קבוע</div><div class="opts"><button type="button" class="opt ${draft.fd==null?'on':''}" data-dfd="">בלי, אשבץ בעצמי</button>${DN.map((d,i)=>`<button type="button" class="opt ${draft.fd===i?'on':''}" data-dfd="${i}">${d}</button>`).join('')}</div>`:''}
     <div class="act"><button class="btn main" type="submit">הוספה</button></div></form>`;
+  $('panel').querySelectorAll('[data-dday]').forEach(b=>b.onclick=()=>{draft.day=b.dataset.dday||null;drawAdd()});
   $('panel').querySelectorAll('[data-drep]').forEach(b=>b.onclick=()=>{draft.rep=b.dataset.drep||null;if(!draft.rep)draft.fd=null;drawAdd()});
   $('panel').querySelectorAll('[data-dfd]').forEach(b=>b.onclick=()=>{draft.fd=b.dataset.dfd===''?null:+b.dataset.dfd;drawAdd()});
   $('panel').querySelectorAll('[data-da]').forEach(b=>b.onclick=()=>{draft.a=b.dataset.da;draft.newA=false;draft.g=null;draft.newG=false;drawAdd()});
