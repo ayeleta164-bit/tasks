@@ -1198,8 +1198,8 @@ const fdDay=i=>isoD(wkDays()[i]);   // this week's date of a fixed weekday
 /* a new week: weekly tasks go back to "to schedule", open again; a one-off task's old day is dropped */
 function rollWeek(){if(mode!=='db')return;const W=isoD(wkStart());
   for(const t of tasks){if(t.arch)continue;
-    if(t.rep==='w'&&t.wk!==W){const p={wk:W,day:t.fd!=null?fdDay(t.fd):null};if(t.wk&&t.s==='done')p.hist=[...(t.hist||[]),t.day||t.wk].slice(-104);if(t.wk&&t.s!=='todo')p.s='todo';
-      Object.assign(t,p);if(!t.day)delete t.day;replaying=true;safe(store.patchTask(t.id,p));replaying=false}
+    if(t.rep==='w'&&t.wk!==W){const pl=t.plan||{},p={wk:W,day:pl[W]||(t.fd!=null?fdDay(t.fd):null)};if(t.plan){const k=Object.keys(pl).filter(x=>x>W);p.plan=k.length?Object.fromEntries(k.map(x=>[x,pl[x]])):null}if(t.wk&&t.s==='done')p.hist=[...(t.hist||[]),t.day||t.wk].slice(-104);if(t.wk&&t.s!=='todo')p.s='todo';
+      Object.assign(t,p);if(!t.day)delete t.day;if(!t.plan)delete t.plan;replaying=true;safe(store.patchTask(t.id,p));replaying=false}
     else if(t.rep!=='w'&&t.day&&t.day<W){delete t.day;replaying=true;safe(store.patchTask(t.id,{day:null}));replaying=false}}}
 function wkLI(t){const st=STATUS.find(x=>x[0]===t.s)||STATUS[0],A=areaOf(t.a);
   return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}"><button class="chkb" data-act="cycle" aria-label="סטטוס: ${st[1]}">${CHK}</button>
@@ -1209,12 +1209,13 @@ function wkHTML(){
   const W=wkDays(wkOff),today=isoD(new Date()),inA=t=>!t.arch&&(tab==='all'||t.a===tab);
   const cur=wkOff===0,pool=cur?tasks.filter(t=>inA(t)&&t.rep==='w'&&!t.day):[];const reps=tasks.filter(t=>inA(t)&&t.rep==='w').sort((a,b)=>(a.order||0)-(b.order||0));
   const onDay=d=>tasks.filter(t=>inA(t)&&t.day===d).sort((a,b)=>(a.dayO||0)-(b.dayO||0));
-  const gh=(t,dn)=>`<li class="wk-g${dn?' dn':''}"><span>${esc(t.t)}</span><span class="rp">↻</span></li>`;
-  const ghDay=(d,i)=>wkOff>0?reps.filter(t=>t.fd===i).map(t=>gh(t)).join(''):wkOff<0?reps.filter(t=>(t.hist||[]).includes(d)).map(t=>gh(t,1)).join(''):'';   // later weeks: fixed days to come; earlier weeks: what was done
+  const ws=isoD(W[0]),pd=t=>(t.plan||{})[ws];
+  const gh=(t,dn)=>dn?`<li class="wk-g dn"><span>${esc(t.t)}</span><span class="rp">↻</span></li>`:`<li class="task wk-g" data-id="${esc(t.id)}"><span>${esc(t.t)}</span><span class="rp">↻</span></li>`;
+  const ghDay=(d,i)=>wkOff>0?reps.filter(t=>pd(t)?pd(t)===d:t.fd===i).map(t=>gh(t)).join(''):wkOff<0?reps.filter(t=>(t.hist||[]).includes(d)).map(t=>gh(t,1)).join(''):'';   // later weeks: fixed days to come; earlier weeks: what was done
   const a=W[0],z=W[6],rng=a.getMonth()===z.getMonth()?`${a.getDate()}–${z.getDate()}.${z.getMonth()+1}`:`${a.getDate()}.${a.getMonth()+1}–${z.getDate()}.${z.getMonth()+1}`;
   const anyRep=tasks.some(t=>inA(t)&&t.rep==='w');
-  const later=wkOff>0?reps.filter(t=>t.fd==null):[];
-  const poolH=!cur?(later.length?`<div class="wk-pool wk-gp"><div class="wk-l">יחזרו בשבוע הזה</div><ul class="wkl">${later.map(t=>gh(t)).join('')}</ul></div>`:''):`<div class="wk-pool" data-day=""><div class="wk-l">לשבץ השבוע${wkView==='strip'?' · גוררים ליום למעלה':''}</div><ul class="wkl">${pool.map(wkLI).join('')}</ul>${pool.length||anyRep?'':`<div class="wk-pe">משימה שחוזרת כל שבוע: ⋯ ← ↻ לחזור כל שבוע</div>`}</div>`;
+  const later=wkOff>0?reps.filter(t=>!pd(t)&&t.fd==null):[];
+  const poolH=!cur?(wkOff>0&&reps.length?`<div class="wk-pool wk-gp" data-day=""><div class="wk-l">יחזרו בשבוע הזה · גוררים ליום</div><ul class="wkl">${later.map(t=>gh(t)).join('')}</ul></div>`:''):`<div class="wk-pool" data-day=""><div class="wk-l">לשבץ השבוע${wkView==='strip'?' · גוררים ליום למעלה':''}</div><ul class="wkl">${pool.map(wkLI).join('')}</ul>${pool.length||anyRep?'':`<div class="wk-pe">משימה שחוזרת כל שבוע: ⋯ ← ↻ לחזור כל שבוע</div>`}</div>`;
   let h=`<section class="sec nowb wkb${bfold.wk?' col':''}" id="wkb">${bfBtn('wk')}<div class="wk-tg"><button data-act="wkv" data-v="list" class="${wkView==='list'?'on':''}" aria-label="כל הימים">☰</button><button data-act="wkv" data-v="strip" class="${wkView==='strip'?'on':''}" aria-label="פס ימים">▦</button></div>
     <div class="wk-t">${['last week','this week','next week'][wkOff+1]||'week'}${bfold.wk?`<span class="bcnt">${(a=>[a?bfN(a,'משובצת אחת','משובצות'):'',pool.length?pool.length+' לשבץ':''].filter(Boolean).join(' · ')||'ריק')(W.reduce((m,d)=>m+onDay(isoD(d)).length,0))}</span>`:''}</div><div class="wk-sub"><button class="wk-ar" data-act="wkp" data-d="-1" aria-label="השבוע הקודם"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><span dir="ltr">${rng}</span><button class="wk-ar" data-act="wkp" data-d="1" aria-label="השבוע הבא"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>${cur?'':' <button class="wk-now" data-act="wkp" data-d="0">לשבוע הנוכחי</button>'}${cur&&wkView==='list'?' · גוררים משימה ליום':''}</div>`;
   if(wkView==='strip'){const sel=wkSel&&W.some(d=>isoD(d)===wkSel)?wkSel:W.some(d=>isoD(d)===today)?today:isoD(W[0]),si=W.findIndex(d=>isoD(d)===sel);
@@ -1222,7 +1223,9 @@ function wkHTML(){
       <div class="wk-dt">יום ${DFULL[si]} ${W[si].getDate()}.${W[si].getMonth()+1}</div><div class="wk-d1" data-day="${sel}"><ul class="wkl">${onDay(sel).map(wkLI).join('')}${ghDay(sel,si)}</ul>${onDay(sel).length||ghDay(sel,si)?'':'<div class="wk-ed">אין משימות ביום הזה</div>'}</div>`+poolH}
   else h+=poolH+W.map((d,i)=>{const k=isoD(d),L=onDay(k);return `<div class="wk-d${k===today?' today':''}${k<today?' past':''}" data-day="${k}"><div class="wk-dh"><b>${DN[i]}</b><span>${d.getDate()}.${d.getMonth()+1}</span></div><ul class="wkl">${(L.map(wkLI).join('')+ghDay(k,i))||'<li class="wk-e"></li>'}</ul></div>`}).join('');
   return h+'</section>'}
-function setDay(t,day,o){if(day&&t.rep==='w'&&!wkDays().some(d=>isoD(d)===day)){flash('משימה שבועית משבצים בשבוע הנוכחי. ליום קבוע: ⋯ ← יום קבוע');render();return}const p={};if((t.day||null)!==(day||null)){if(day)t.day=day;else delete t.day;p.day=day||null}
+function setPlan(t,ws,day){const pl={...(t.plan||{})};if(day)pl[ws]=day;else delete pl[ws];const v=Object.keys(pl).length?pl:null;if(v)t.plan=v;else delete t.plan;render();safe(store.patchTask(t.id,{plan:v}))}
+function setDay(t,day,o){if(t.rep==='w'&&wkOff!==0){const ws=isoD(wkDays(wkOff)[0]);if(wkOff>0)setPlan(t,ws,day&&wkDays(wkOff).some(d=>isoD(d)===day)?day:null);else render();return}   // a later week: plan it
+  if(day&&t.rep==='w'&&!wkDays().some(d=>isoD(d)===day)){flash('משימה שבועית משבצים בשבוע הנוכחי. ליום קבוע: ⋯ ← יום קבוע');render();return}const p={};if((t.day||null)!==(day||null)){if(day)t.day=day;else delete t.day;p.day=day||null}
   if(o!=null&&o!==t.dayO){t.dayO=o;p.dayO=o}if(t.rep==='w'&&t.wk!==isoD(wkStart())){t.wk=isoD(wkStart());p.wk=t.wk}
   render();if(Object.keys(p).length)safe(store.patchTask(t.id,p))}
 const wkTarget=ev=>{const b=$('wkb');if(!b)return null;const r=b.getBoundingClientRect();if(ev.clientY<r.top||ev.clientY>r.bottom||ev.clientX<r.left||ev.clientX>r.right)return null;
