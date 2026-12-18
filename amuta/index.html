@@ -11,10 +11,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="משימות איילת">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#f6f1e8">
+<meta name="theme-color" content="#f9f1f1">
 <meta name="description" content="ניהול משימות משותף">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Varela+Round&family=Assistant:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Varela+Round&family=Assistant:wght@600;700&family=Amatic+SC:wght@700&family=Caveat:wght@500&family=Fredoka:wght@400;500;600&family=Gloria+Hallelujah&display=swap" rel="stylesheet">
 <style>
 [hidden]{display:none!important}
 :root{color-scheme:light;--bg:#f5f5fb;--card:#fff;--ink:#2c2c3a;--muted:#9091a8;--line:#ecedf7;--acc:#7d79c6;--icf:#e4e2f8;
@@ -193,9 +193,20 @@ textarea#edNote{width:100%;box-sizing:border-box;border:1.5px solid var(--line);
 header{position:relative}header .ib{position:absolute;left:60px;top:47px;width:26px;height:26px;font-size:15px}
 .ill .pl{font:500 12px Heebo,sans-serif;padding:4px 10px;border-radius:999px;display:inline-block}
 .ovmini{display:flex;gap:8px;direction:rtl;text-align:right}.ovmini .ovc{flex:1;margin:0;padding:8px;box-shadow:0 0 0 1px var(--line)}.ovmini .ova span{font-size:14px}.ovmini .ovt{font-size:11px}.ovmini .ovt .chk{width:12px;height:12px;flex:none}
+/* ---- amuta: the regular look, soft bordeaux-raspberry (18.12.2026) ---- */
+:root{--bg:#f9f1f1;--card:#fffcfc;--ink:#352829;--muted:#a28b8d;--line:#efdfe0;--acc:#9e3f4a;--icf:#f2d8db;--s-todo:#e5c2c6;--s-prog:#cf8a93;--s-done:#cbb7b9}
+body{font-family:Fredoka,"Varela Round",Arial,sans-serif;font-size:16px}
+.logo{font:700 52px/1.05 "Amatic SC",cursive;color:var(--ink)}
+.sec{border:0;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.04)}
+.sec-h svg.ic{display:block}.sec-h .nm{font:700 30px/1.1 "Amatic SC",cursive;color:var(--ink)}
+.grp{font:400 19px "Gloria Hallelujah",cursive;color:var(--acc)}
+.nowb{background:#fcf6f6;border:1.5px solid var(--s-todo)}.now-h{font-family:"Gloria Hallelujah",cursive;font-weight:400;font-size:21px}
+.fab{background:var(--icf);color:var(--acc);box-shadow:none}
+.pill{font-family:Fredoka,"Varela Round",Arial,sans-serif}.copy{font-family:Fredoka,Arial,sans-serif}
+.tc h3{font-family:"Amatic SC",cursive;font-weight:700;font-size:26px}
 /* the i tour (16.12.2026) */
 /* ---- weekly board (cousin's version, 18.12.2026) ---- */
-.wkb{margin-top:14px;position:relative}.wk-t{font:700 22px Assistant,sans-serif;color:var(--acc);direction:ltr;text-align:center;padding:6px 4px 0}
+.wkb{margin-top:14px;position:relative}.wk-t{font:500 28px Caveat,cursive;color:var(--acc);direction:ltr;text-align:center;padding:6px 4px 0}
 .wk-sub{text-align:center;color:var(--muted);font-size:12px;margin:-2px 0 8px}
 .wk-tg{position:absolute;right:12px;top:12px;display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
 .wk-tg button{border:0;background:none;padding:3px 8px;font-size:14px;color:var(--muted);cursor:pointer}.wk-tg button.on{background:var(--icf);color:var(--acc)}
