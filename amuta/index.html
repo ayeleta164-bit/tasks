@@ -193,6 +193,27 @@ header{position:relative}header .ib{position:absolute;left:60px;top:47px;width:2
 .ill .pl{font:500 12px Heebo,sans-serif;padding:4px 10px;border-radius:999px;display:inline-block}
 .ovmini{display:flex;gap:8px;direction:rtl;text-align:right}.ovmini .ovc{flex:1;margin:0;padding:8px;box-shadow:0 0 0 1px var(--line)}.ovmini .ova span{font-size:14px}.ovmini .ovt{font-size:11px}.ovmini .ovt .chk{width:12px;height:12px;flex:none}
 /* the i tour (16.12.2026) */
+/* ---- weekly board (cousin's version, 18.12.2026) ---- */
+.wkb{margin-top:14px;position:relative}.wk-t{font:700 22px Assistant,sans-serif;color:var(--acc);direction:ltr;text-align:center;padding:6px 4px 0}
+.wk-sub{text-align:center;color:var(--muted);font-size:12px;margin:-2px 0 8px}
+.wk-tg{position:absolute;left:12px;top:12px;display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.wk-tg button{border:0;background:none;padding:3px 8px;font-size:14px;color:var(--muted);cursor:pointer}.wk-tg button.on{background:var(--icf);color:var(--acc)}
+.wk-pool{background:var(--icf);border-radius:14px;padding:6px 10px 4px;margin:0 2px 10px;transition:box-shadow .15s}.wk-l{font-size:12px;color:var(--acc);font-weight:600;margin:2px 2px 0}
+.wk-pe{font-size:12px;color:var(--muted);padding:4px 2px 6px}
+ul.wkl{list-style:none;margin:0;padding:0;min-height:4px}ul.wkl li.task{padding:7px 2px;align-items:flex-start;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:transparent}
+ul.wkl li.task.dragging{background:#fff;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.15);position:relative;z-index:5}
+.rp{color:var(--acc);font-size:13px;margin-inline-start:6px}
+.wk-d{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:6px 2px;min-height:38px;border-radius:10px;transition:background .15s}
+.wk-dh{flex:0 0 38px;text-align:center;padding-top:6px;line-height:1.1}.wk-dh b{display:block;font-size:15px}.wk-dh span{font-size:11px;color:var(--muted)}
+.wk-d ul.wkl{flex:1}.wk-e{list-style:none}.wk-d.today .wk-dh b{color:#fff;background:var(--acc);border-radius:50%;width:26px;height:26px;line-height:26px;margin:0 auto 2px}
+.wk-d.past .wk-dh,.wk-d.past li.task{opacity:.55}.wk-e{border:1.5px dashed var(--line);border-radius:10px;height:26px;margin-top:4px}
+.wk-strip{display:flex;justify-content:space-between;margin:4px 2px 10px}.wk-c{flex:1;text-align:center;padding:6px 0;border-radius:12px;cursor:pointer;transition:background .15s}
+.wk-c b{display:block;font-size:14px}.wk-c span{font-size:10px;color:var(--muted)}
+.wk-c i{display:block;height:6px;font-style:normal}.wk-c i::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc);vertical-align:top}.wk-c.no i::after{display:none}
+.wk-c.on{background:var(--icf)}.wk-c.today b{color:var(--acc)}.wk-dt{font-size:13px;color:var(--acc);margin:2px 4px 0;font-weight:600}
+.wk-d.drop,.wk-c.drop{background:var(--icf)}.wk-pool.drop{box-shadow:0 0 0 2px var(--acc)}.wkb.out{opacity:.7}
+.wk-d,.wk-c,.wk-d1{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.wk-ed{font-size:12px;color:var(--muted);padding:4px 2px 8px}
 </style>
 </head>
 <body>
@@ -360,6 +381,8 @@ function logLines(op){
   if(p.a!==t.a)o.push('העביר את '+q(t.t)+' ל־'+cat(t.a));
   if(!!p.now!==!!t.now)o.push(t.now?'העלה את '+q(t.t)+' ל־now':'הוריד את '+q(t.t)+' מ־now');
   if(stl(p)!==stl(t))o.push('סימן את '+q(t.t)+': '+stl(t));
+  if(t.day&&p.day!==t.day&&t.wk===p.wk)o.push('שיבץ את '+q(t.t)+' ליום '+DFULL[new Date(t.day+'T12:00').getDay()]);
+  if(p.rep!==t.rep)o.push(t.rep==='w'?'הפך את '+q(t.t)+' למשימה שבועית':'הפסיק את '+q(t.t)+' כמשימה שבועית');
   if((p.n||'')!==(t.n||''))o.push('עדכן הערה ב־'+q(t.t));
   if(!!p.arch!==!!t.arch)o.push(t.arch?'העביר לארכיון את '+q(t.t):'החזיר מהארכיון את '+q(t.t));
   return o}
@@ -454,11 +477,11 @@ function taskLI(t,inNow,blk){
   const st=STATUS.find(s=>s[0]===t.s)||STATUS[0];
   if(inNow){const A=areaOf(t.a);return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
     ${pillHTML(t)}
-    <div class="txw"><div class="tx">${esc(t.t)}</div>${noteLine(t,true)}${blk?(blk.includes('|')||!t.g?'':`<div class="from">${esc(t.g)}</div>`):(tab!=='all'?(t.g?`<div class="from">${esc(t.g)}</div>`:''):`<div class="from">${A?nameHTML(A.name):''}${t.g?' · '+esc(t.g):looseLabel(t.a)?' · '+esc(looseLabel(t.a)):''}</div>`)}</div>
+    <div class="txw"><div class="tx">${esc(t.t)}${t.rep==='w'?'<span class="rp">↻</span>':''}</div>${noteLine(t,true)}${blk?(blk.includes('|')||!t.g?'':`<div class="from">${esc(t.g)}</div>`):(tab!=='all'?(t.g?`<div class="from">${esc(t.g)}</div>`:''):`<div class="from">${A?nameHTML(A.name):''}${t.g?' · '+esc(t.g):looseLabel(t.a)?' · '+esc(looseLabel(t.a)):''}</div>`)}</div>
     <button class="dm" data-act="dmenu" aria-label="אפשרויות">⋯</button></li>`}
   return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
     ${pillHTML(t)}
-    <div class="txw"><div class="tx">${esc(t.t)}${t[BK_ON]&&t.s!=='done'?'<span class="nm">(now)</span>':''}</div>${noteLine(t)}</div>
+    <div class="txw"><div class="tx">${esc(t.t)}${t.rep==='w'?'<span class="rp">↻</span>':''}${t[BK_ON]&&t.s!=='done'?'<span class="nm">(now)</span>':''}</div>${noteLine(t)}</div>
     <button class="dm" data-act="dmenu" aria-label="אפשרויות">⋯</button>
   </li>`;
 }
@@ -477,6 +500,7 @@ function tabsHTML(){return '';
 }
 function render(){
   if(editing){renderLater=true;return}
+  rollWeek();
   const root=$('root');
   $('fab').hidden=page==='arch'||page==='ov'||mode==='loading'||mode==='error'||mode==='auth';updUndo();
   if(mode==='loading'){root.innerHTML=`<header><div class="logo">משימות איילת</div></header><div class="note">טוען…</div>`;return}
@@ -508,7 +532,7 @@ function render(){
   if(q!==null){root.innerHTML=`<header><div class="logo">משימות איילת</div></header>${searchHTML()}`;const qi=$('q');if(qi&&document.activeElement!==qi){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}return}
   let h=`<header><div class="logo">משימות איילת</div><button class="srch-b" data-act="search" aria-label="חיפוש משימה">${SRCH_IC}</button><button class="ov-b" data-act="overview" aria-label="מבט על">${OV_IC}</button><button class="ib" data-act="tour" aria-label="הסבר">i</button></header>${tabsHTML()}${ARCHIVE?`<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button></div>`:''}<div class="hand">to do</div>${banner}${flashEl}`;
   {const nw=tasks.filter(t=>t[BK_ON]&&!t.arch&&(tab==='all'||t.a===tab)).sort((a,b)=>(a[BK_O]||0)-(b[BK_O]||0));
-    h+=`<section class="sec nowb" id="nowb"><div class="now-h">now${nw.length?`<span class="nch" style="cursor:default"><span class="gn">${nw.filter(x=>x.s!=='done').length}</span></span>`:''}</div><ul class="sortable nowlist">${nowRows(nw)}</ul>${nw.length?'':'<div class="now-empty" data-act="addNow">גוררים לכאן משימות לעכשיו</div>'}</section>`}
+    h+=`<section class="sec nowb" id="nowb"><div class="now-h">now${nw.length?`<span class="nch" style="cursor:default"><span class="gn">${nw.filter(x=>x.s!=='done').length}</span></span>`:''}</div><ul class="sortable nowlist">${nowRows(nw)}</ul>${nw.length?'':'<div class="now-empty" data-act="addNow">גוררים לכאן משימות לעכשיו</div>'}</section>`;h+=wkHTML()}
   h+=fold;
   const shown=tab==='all'?areas():[areaOf(tab)];
   for(const A of shown){
@@ -542,6 +566,7 @@ const TOUR=[
  {sel:'#root section.sec:not(.nowb) li.task, #nowb li.task',title:'תפריט וסידור',text:'לחיצה ארוכה פותחת את תפריט המשימה: סטטוס, קטגוריה והערה. לחיצה ארוכה וגרירה משנות סדר.'},
  {sel:'#root section.sec:not(.nowb) li.task, #nowb li.task',title:'החלקה',text:'החלקה ימינה על משימה: ⋯ ופח.'},
  {sel:'#nowb',title:'לוח <span class="lat">now</span>',text:'גוררים לכאן את מה שעובדים עליו עכשיו. החלקה הצידה מורידה מהלוח. הלוח משותף לכולם, וברשימה מופיע ליד המשימה (now).'},
+ {sel:'#wkb',title:'<span class="lat">this week</span>',text:'גוררים משימה ליום. ⋯ ← ↻ הופך משימה לשבועית: בכל יום ראשון היא חוזרת ל״לשבץ השבוע״. ☰ ▦ מחליפים תצוגה. לחיצה ארוכה על יום פותחת משימה חדשה לאותו יום. הלוח משותף לכולם.'},
  {sel:'.ov-b',sel2:'.srch-b',title:'מבט על וחיפוש',text:'⊞ מציג את כל הקטגוריות זו לצד זו. 🔍 מחפש משימה.'},
  {sel:'#fab',sel2:'#undo',title:'הוספה וביטול',text:'+ להוספת משימה או קטגוריה, ↶ לביטול הפעולה האחרונה. ההסבר נמצא תמיד ב־i.'}
 ];
@@ -656,6 +681,8 @@ document.addEventListener('click',e=>{
   const li=el.closest('li.task');const id=li&&li.dataset.id;
   switch(el.dataset.act){
     case 'spick':{if(Date.now()-dragEnd<300)return;const t=get(id||el.dataset.id);if(t)openStatus(t,!!el.closest('.nowlist'));break}
+    case 'wkv':wkView=el.dataset.v;ls.set('wkView',wkView);render();break;
+    case 'wkd':if(Date.now()-dragEnd<500)return;wkSel=el.dataset.day;render();break;
     case 'cycle':{if(Date.now()-dragEnd<300)return;const onB=!!el.closest('.nowlist');cycle(id);const t=get(id);if(onB&&t&&t.s==='done')openDoneChoice(t);break}   // done on a board: ask what next
     case 'menu':closeRA();openTask(id);break;
     case 'dmenu':closeRA();if(el.closest('li.nh'))openBlockChoice(el.closest('li.nh').dataset.b);else if(li){const t=get(id);if(!t)break;if(li.closest('.nowlist')&&t.a)openNowChoice(t);else openTask(id)}else if(el.dataset.g!=null)openGroupMenu(el.dataset.a,el.dataset.g);else openAreaMenu(el.dataset.a);break;   // ⋯ on a computer
@@ -719,7 +746,7 @@ function drawAdd(){
   if($('newTx'))draft.text=$('newTx').value;
   if($('newA'))draft.aName=$('newA').value;
   const gs=draft.newA?[]:groupNames(draft.a);
-  $('panel').innerHTML=`<div class="tape"></div><h3>משימה חדשה</h3>
+  $('panel').innerHTML=`<div class="tape"></div><h3>משימה חדשה${draft.day?` · יום ${DFULL[wkDays().findIndex(d=>isoD(d)===draft.day)]||''}`:''}</h3>
     <form id="addForm"><input type="text" id="newTx" placeholder="מה צריך לעשות?" value="${esc(draft.text)}" autocomplete="off">
     <div class="lbl">קטגוריה</div><div class="opts">${areas().map(A=>`<button type="button" class="opt ${A.id===draft.a&&!draft.newA?'on':''}" data-da="${esc(A.id)}">${nameHTML(A.name)}</button>`).join('')}<button type="button" class="opt ${draft.newA?'on':''}" data-danew="1">+ קטגוריה חדשה</button></div>
     ${draft.newA?`<input type="text" id="newA" placeholder="שם הקטגוריה, למשל אירועים" value="${esc(draft.aName||'')}" style="margin-top:12px" autocomplete="off">
@@ -729,7 +756,13 @@ function drawAdd(){
       ${gs.map(g=>`<button type="button" class="opt ${draft.g===g?'on':''}" data-dg="${esc(g)}">${esc(g)}</button>`).join('')}
       <button type="button" class="opt ${draft.newG?'on':''}" data-dnew="1">+ תת־קטגוריה חדשה</button></div>
     ${draft.newG?`<input type="text" id="newG" placeholder="שם תת־הקטגוריה" style="margin-top:12px" autocomplete="off">`:''}
+    <div class="lbl">יום השבוע</div><div class="opts"><button type="button" class="opt ${!draft.day?'on':''}" data-dday="">בלי יום</button>${wkDays().map((d,i)=>`<button type="button" class="opt ${draft.day===isoD(d)?'on':''}" data-dday="${isoD(d)}">${DN[i]}</button>`).join('')}</div>
+    <div class="lbl">חוזרת?</div><div class="opts"><button type="button" class="opt ${!draft.rep?'on':''}" data-drep="">פעם אחת</button><button type="button" class="opt ${draft.rep?'on':''}" data-drep="w">↻ כל שבוע</button></div>
+    ${draft.rep?`<div class="lbl">יום קבוע</div><div class="opts"><button type="button" class="opt ${draft.fd==null?'on':''}" data-dfd="">בלי, אשבץ בעצמי</button>${DN.map((d,i)=>`<button type="button" class="opt ${draft.fd===i?'on':''}" data-dfd="${i}">${d}</button>`).join('')}</div>`:''}
     <div class="act"><button class="btn main" type="submit">הוספה</button></div></form>`;
+  $('panel').querySelectorAll('[data-dday]').forEach(b=>b.onclick=()=>{draft.day=b.dataset.dday||null;drawAdd()});
+  $('panel').querySelectorAll('[data-drep]').forEach(b=>b.onclick=()=>{draft.rep=b.dataset.drep||null;if(!draft.rep)draft.fd=null;drawAdd()});
+  $('panel').querySelectorAll('[data-dfd]').forEach(b=>b.onclick=()=>{draft.fd=b.dataset.dfd===''?null:+b.dataset.dfd;drawAdd()});
   $('panel').querySelectorAll('[data-da]').forEach(b=>b.onclick=()=>{draft.a=b.dataset.da;draft.newA=false;draft.g=null;draft.newG=false;drawAdd()});
   $('panel').querySelector('[data-danew]').onclick=()=>{draft.newA=true;draft.aIcon=draft.aIcon||'star';draft.g=null;draft.newG=false;drawAdd();setTimeout(()=>$('newA').focus(),30)};
   $('panel').querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{draft.aIcon=b.dataset.ic;drawAdd()});
@@ -746,6 +779,8 @@ async function saveNew(){
     newArea={id:uid(),name:n,icon:draft.aIcon||'star',order:areas().reduce((m,x)=>Math.max(m,x.order),0)+1};draft.a=newArea.id}
   const t=text?{id:uid(),t:text,a:draft.a,s:'todo',arch:false,order:nextOrder(),created:Date.now()}:null;
   if(t&&g)t.g=g;
+  if(t&&draft.day&&!(draft.rep&&draft.fd!=null)){t.day=draft.day;t.dayO=tasks.filter(x=>x.day===t.day).reduce((m,x)=>Math.max(m,x.dayO||0),0)+1}   // added from a long press on a day
+  if(t&&draft.rep){t.rep='w';t.wk=isoD(wkStart());if(draft.fd!=null){t.fd=draft.fd;t.day=fdDay(draft.fd);t.dayO=tasks.filter(x=>x.day===t.day).reduce((m,x)=>Math.max(m,x.dayO||0),0)+1}}   // weekly, maybe on a fixed day
   safe((async()=>{await ensureAreasStored();
     if(newArea){if(g&&!t)newArea.groups=[g];storedAreas.push(newArea);await store.putArea(newArea);if(tab!=='all'){tab=newArea.id;ls.set('tab',tab)}}
     else if(g&&!t){const A=storedAreas.find(x=>x.id===draft.a);if(A&&!groupNames(A.id).includes(g)){A.groups=[...groupNames(A.id),g];await store.putArea(A)}}
@@ -768,6 +803,9 @@ function openTask(id){
       <div class="lbl">סטטוס</div><div class="opts">${STATUS.map(([k,n,c])=>`<button type="button" class="opt ${t.s===k?'on':''}" data-st="${k}"><span class="dot" style="background:${c}"></span>${n}</button>`).join('')}</div>
       <div class="lbl">קטגוריה</div><div class="opts">${areas().map(A=>`<button type="button" class="opt ${t.a===A.id?'on':''}" data-ar="${esc(A.id)}">${nameHTML(A.name)}</button>`).join('')}</div>
       <div class="lbl">תת־קטגוריה</div><div class="opts"><button type="button" class="opt ${!t.g?'on':''}" data-gr="">בלי</button>${gs.map(g=>`<button type="button" class="opt ${t.g===g?'on':''}" data-gr="${esc(g)}">${esc(g)}</button>`).join('')}</div>
+      <div class="lbl">השבוע</div><div class="opts"><button type="button" class="opt ${!t.day?'on':''}" data-dy="">בלי יום</button>${wkDays().map((d,i)=>`<button type="button" class="opt ${t.day===isoD(d)?'on':''}" data-dy="${isoD(d)}">${DN[i]}</button>`).join('')}</div>
+      <div class="act"><button class="btn${t.rep==='w'?' main':''}" data-x="rep">${t.rep==='w'?'↻ חוזרת כל שבוע':'↻ לחזור כל שבוע'}</button></div>
+      ${t.rep==='w'?`<div class="lbl">יום קבוע</div><div class="opts"><button type="button" class="opt ${t.fd==null?'on':''}" data-fd="">בלי, אשבץ בעצמי</button>${DN.map((d,i)=>`<button type="button" class="opt ${t.fd===i?'on':''}" data-fd="${i}">${d}</button>`).join('')}</div>`:''}
       ${t.a?`<div class="act"><button class="btn" data-x="now">${t[BK_ON]?'הסרה מ־now':'הוספה ל־now'}</button></div>`:''}<div class="act" style="margin-top:10px">${t.a&&ARCHIVE?`<button class="btn" data-x="arch">`:'<button class="btn" data-x="arch" hidden>'}${t.arch?'החזרה מהארכיון':'העברה לארכיון'}</button><button class="btn del" data-x="del" style="flex:1">מחיקה</button></div>`;
     const P=$('panel');
     P.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{t.s=b.dataset.st;render();safe(store.patchTask(id,{s:t.s}));draw()});
@@ -775,6 +813,9 @@ function openTask(id){
     P.querySelectorAll('[data-gr]').forEach(b=>b.onclick=()=>{const g=b.dataset.gr||null;if((t.g||null)===g)return;if(g)t.g=g;else delete t.g;render();safe(store.putTask(t));draw()});
     P.querySelector('[data-x=arch]').onclick=()=>{onClose=null;commitText();setArch(id,!t.arch);$('sheet').classList.remove('open')};
     const nb=P.querySelector('[data-x=now]');if(nb)nb.onclick=()=>{toNow(t,!t[BK_ON]);draw()};
+    P.querySelectorAll('[data-dy]').forEach(b=>b.onclick=()=>{setDay(t,b.dataset.dy||null,tasks.filter(x=>x.day===b.dataset.dy).reduce((m,x)=>Math.max(m,x.dayO||0),0)+1);draw()});
+    P.querySelector('[data-x=rep]').onclick=()=>{const on=t.rep!=='w';if(on){t.rep='w';t.wk=isoD(wkStart())}else delete t.rep;render();safe(store.patchTask(t.id,on?{rep:'w',wk:t.wk}:{rep:null,fd:null}));if(!on)delete t.fd;draw()};
+    P.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{const v=b.dataset.fd===''?null:+b.dataset.fd;if(v==null){delete t.fd;render();safe(store.patchTask(t.id,{fd:null}))}else{t.fd=v;safe(store.patchTask(t.id,{fd:v}));setDay(t,fdDay(v),tasks.filter(x=>x.day===fdDay(v)).reduce((m,x)=>Math.max(m,x.dayO||0),0)+1)}draw()});
     P.querySelector('[data-x=del]').onclick=()=>{
       onClose=null;commitText();tasks=tasks.filter(x=>x.id!==id);$('sheet').classList.remove('open');render();safe(store.delTask(id));flash('נמחק');
     };
@@ -1122,6 +1163,79 @@ document.addEventListener('scroll',()=>closeRA(),{passive:true});
   document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest(ed))vp.content=held},true);
   const rel=()=>{const a=document.activeElement;if(!a||!a.matches('input,textarea,[contenteditable="true"]'))vp.content=free};
   document.addEventListener('pointerup',()=>setTimeout(rel,900),true);document.addEventListener('focusout',()=>setTimeout(rel,350))}
+/* ---------- the weekly board (18.12.2026): tasks that come back every week, and a day for each task ---------- */
+const pad2=n=>String(n).padStart(2,'0'),isoD=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+function wkStart(d=new Date()){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-x.getDay());return x}
+function wkDays(){const s0=wkStart();return [...Array(7)].map((_,i)=>{const d=new Date(s0);d.setDate(s0.getDate()+i);return d})}
+const DN=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'],DFULL=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+let wkView=ls.get('wkView','list'),wkSel=null;
+const fdDay=i=>isoD(wkDays()[i]);   // this week's date of a fixed weekday
+/* a new week: weekly tasks go back to "to schedule", open again; a one-off task's old day is dropped */
+function rollWeek(){if(mode!=='db')return;const W=isoD(wkStart());
+  for(const t of tasks){if(t.arch)continue;
+    if(t.rep==='w'&&t.wk!==W){const p={wk:W,day:t.fd!=null?fdDay(t.fd):null};if(t.wk&&t.s==='done')p.hist=[...(t.hist||[]),t.day||t.wk].slice(-104);if(t.wk&&t.s!=='todo')p.s='todo';
+      Object.assign(t,p);if(!t.day)delete t.day;replaying=true;safe(store.patchTask(t.id,p));replaying=false}
+    else if(t.rep!=='w'&&t.day&&t.day<W){delete t.day;replaying=true;safe(store.patchTask(t.id,{day:null}));replaying=false}}}
+function wkLI(t){const st=STATUS.find(x=>x[0]===t.s)||STATUS[0],A=areaOf(t.a);
+  return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}"><button class="chkb" data-act="cycle" aria-label="סטטוס: ${st[1]}">${CHK}</button>
+    <div class="txw"><div class="tx">${esc(t.t)}${t.rep==='w'?'<span class="rp">↻</span>':''}</div>${noteLine(t,true)}<div class="from">${tab==='all'&&A?nameHTML(A.name):''}${t.g?(tab==='all'&&A?' · ':'')+esc(t.g):''}${t.rep==='w'?((tab==='all'&&A)||t.g?' · ':'')+'כל שבוע':''}</div></div>
+    <button class="dm" data-act="dmenu" aria-label="אפשרויות">⋯</button></li>`}
+function wkHTML(){
+  const W=wkDays(),today=isoD(new Date()),inA=t=>!t.arch&&(tab==='all'||t.a===tab);
+  const pool=tasks.filter(t=>inA(t)&&t.rep==='w'&&!t.day).sort((a,b)=>(a.order||0)-(b.order||0));
+  const onDay=d=>tasks.filter(t=>inA(t)&&t.day===d).sort((a,b)=>(a.dayO||0)-(b.dayO||0));
+  const a=W[0],z=W[6],rng=a.getMonth()===z.getMonth()?`${a.getDate()}–${z.getDate()}.${z.getMonth()+1}`:`${a.getDate()}.${a.getMonth()+1}–${z.getDate()}.${z.getMonth()+1}`;
+  const anyRep=tasks.some(t=>inA(t)&&t.rep==='w');
+  const poolH=`<div class="wk-pool" data-day=""><div class="wk-l">לשבץ השבוע${wkView==='strip'?' · גוררים ליום למעלה':''}</div><ul class="wkl">${pool.map(wkLI).join('')}</ul>${pool.length?'':`<div class="wk-pe">${anyRep?'הכל משובץ 👍':'משימה שחוזרת כל שבוע: ⋯ ← ↻ לחזור כל שבוע'}</div>`}</div>`;
+  let h=`<section class="sec nowb wkb" id="wkb"><div class="wk-tg"><button data-act="wkv" data-v="list" class="${wkView==='list'?'on':''}" aria-label="כל הימים">☰</button><button data-act="wkv" data-v="strip" class="${wkView==='strip'?'on':''}" aria-label="פס ימים">▦</button></div>
+    <div class="wk-t">this week</div><div class="wk-sub">${rng}${wkView==='list'?' · גוררים משימה ליום':''}</div>`;
+  if(wkView==='strip'){const sel=wkSel&&W.some(d=>isoD(d)===wkSel)?wkSel:today,si=W.findIndex(d=>isoD(d)===sel);
+    h+=`<div class="wk-strip">${W.map((d,i)=>{const k=isoD(d);return `<div class="wk-c${k===sel?' on':''}${k===today?' today':''}${onDay(k).length?'':' no'}" data-act="wkd" data-day="${k}"><b>${DN[i]}</b><span>${d.getDate()}.${d.getMonth()+1}</span><i></i></div>`}).join('')}</div>
+      <div class="wk-dt">יום ${DFULL[si]} ${W[si].getDate()}.${W[si].getMonth()+1}</div><div class="wk-d1" data-day="${sel}"><ul class="wkl">${onDay(sel).map(wkLI).join('')}</ul>${onDay(sel).length?'':'<div class="wk-ed">אין משימות ביום הזה</div>'}</div>`+poolH}
+  else h+=poolH+W.map((d,i)=>{const k=isoD(d),L=onDay(k);return `<div class="wk-d${k===today?' today':''}${k<today?' past':''}" data-day="${k}"><div class="wk-dh"><b>${DN[i]}</b><span>${d.getDate()}.${d.getMonth()+1}</span></div><ul class="wkl">${L.map(wkLI).join('')||'<li class="wk-e"></li>'}</ul></div>`}).join('');
+  return h+'</section>'}
+function setDay(t,day,o){const p={};if((t.day||null)!==(day||null)){if(day)t.day=day;else delete t.day;p.day=day||null}
+  if(o!=null&&o!==t.dayO){t.dayO=o;p.dayO=o}if(t.rep==='w'&&t.wk!==isoD(wkStart())){t.wk=isoD(wkStart());p.wk=t.wk}
+  render();if(Object.keys(p).length)safe(store.patchTask(t.id,p))}
+const wkTarget=ev=>{const b=$('wkb');if(!b)return null;const r=b.getBoundingClientRect();if(ev.clientY<r.top||ev.clientY>r.bottom||ev.clientX<r.left||ev.clientX>r.right)return null;
+  return [...b.querySelectorAll('[data-day]')].find(x=>{const q=x.getBoundingClientRect();return ev.clientX>=q.left&&ev.clientX<=q.right&&ev.clientY>=q.top&&ev.clientY<=q.bottom})||null};
+const wkMark=el=>document.querySelectorAll('#wkb .drop').forEach(x=>{if(x!==el)x.classList.remove('drop')})||(el&&el.classList.add('drop'));
+/* a long press on a day (not on a task) opens a new task for that day (18.12.2026) */
+document.addEventListener('pointerdown',e=>{
+  const D=e.target.closest('#wkb .wk-d,#wkb .wk-c,#wkb .wk-d1');if(!D||e.target.closest('li.task,button'))return;
+  const sx=e.clientX,sy=e.clientY;
+  const timer=setTimeout(()=>{done();dragEnd=Date.now();try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}openAdd(tab==='all'?null:tab);draft.day=D.dataset.day;drawAdd()},450);
+  const mv=ev=>{if(MV(ev,sx,sy))done()},done=()=>{clearTimeout(timer);document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',done);document.removeEventListener('pointercancel',done)};
+  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',done);document.addEventListener('pointercancel',done);
+});
+/* inside the weekly board: a long press (or a mouse drag) moves a task to another day, back to "to schedule", or off the board */
+document.addEventListener('pointerdown',e=>{
+  const li=e.target.closest('#wkb li.task');if(!li||e.target.closest('.chkb,.dm'))return;
+  const sx=e.clientX,sy=e.clientY;let active=false,mv=false,tg=null,out=false;
+  const go=()=>{active=true;li.classList.add('dragging');li.style.touchAction='none';lift(li);li._sx=sx+scrollX;li._sy=sy+scrollY;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},timer=setTimeout(go,380);
+  const fol=ev=>{if(ev.clientY<70)scrollBy(0,-12);else if(ev.clientY>innerHeight-70)scrollBy(0,12);
+    li.style.transform='none';const r=li.getBoundingClientRect();
+    li.style.transform=`translate(${ev.clientX+scrollX-li._sx-(r.left+scrollX-li._p0.x)}px,${ev.clientY+scrollY-li._sy-(r.top+scrollY-li._p0.y)}px) scale(1.03)`};
+  const move=ev=>{
+    if(!active){if(MV(ev,sx,sy)){if(e.pointerType==='mouse'){clearTimeout(timer);go()}else cancel()}return}
+    ev.preventDefault();if(!mv&&MV(ev,sx,sy))mv=true;
+    tg=wkTarget(ev);const t=get(li.dataset.id);if(tg&&tg.dataset.day===''&&t&&t.rep!=='w')tg=null;   // only a weekly task goes back to "to schedule"
+    out=!tg&&!$('wkb').contains(document.elementFromPoint(ev.clientX,ev.clientY));$('wkb').classList.toggle('out',out);wkMark(tg);fol(ev)};
+  const pc=()=>{if(!active)cancel()};
+  const cancel=()=>{clearTimeout(timer);if(touchDrag&&touchDrag.id===timer)touchDrag=null;document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',pc)};
+  touchDrag={move,end:()=>up(),on:()=>active,id:timer};
+  const up=()=>{cancel();if(!active)return;active=false;li.classList.remove('dragging');li.style.touchAction='';dragEnd=Date.now();wkMark(null);const B=$('wkb');B&&B.classList.remove('out');
+    const t=get(li.dataset.id);if(!t){settle(li);return}
+    if(!mv){settle(li);openTask(t.id);return}
+    if(tg){const day=tg.dataset.day;let o=null;if(day){const L=tasks.filter(x=>x.day===day&&x.id!==t.id).sort((a,b)=>(a.dayO||0)-(b.dayO||0));
+        const y=li.getBoundingClientRect().top+li.offsetHeight/2,ix=[...tg.querySelectorAll('li.task')].filter(x=>x!==li).findIndex(x=>{const q=x.getBoundingClientRect();return y<q.top+q.height/2});
+        const at=ix<0?L.length:ix,po=at>0?L[at-1].dayO||0:null,no=at<L.length?L[at].dayO||0:null;o=po==null&&no==null?0:po==null?no-1:no==null?po+1:(po+no)/2}
+      settle(li,()=>setDay(t,day,o));return}
+    if(out){settle(li,()=>setDay(t,null));return}   // off the board: no day (a weekly task waits in "to schedule")
+    settle(li)};
+  document.addEventListener('pointermove',move,{passive:false});
+  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',pc);
+});
 /* ---------- long-press drag to reorder ---------- */
 /* On iPhone the browser takes over a moving finger to scroll and cancels the pointer.
    Once a long-press has started a drag, touch events stop the scroll and carry the drag. */
@@ -1151,10 +1265,11 @@ function flipInsert(box,el,ref){
 function settle(el,then){el.style.transition='transform .18s ease';el.style.transform='';setTimeout(()=>{el.style.transition='';then&&then()},190)}
 document.addEventListener('pointerdown',e=>{
   const li=e.target.closest('li.task');
+  if(li&&li.closest('#wkb'))return;   // the weekly board has its own drag
   if(!li||page==='arch'||e.target.closest('.chkb,.more,.restore,.dm,[contenteditable]'))return;
   const ul=li.parentNode;let active=false,reveal=null,raW0=0;const sx=e.clientX,sy=e.clientY;
   if(!e.target.closest('.ra'))closeRA(li);
-  const inNow=ul.classList.contains('nowlist'), board=$('nowb');let over=false,origNext=null,swiping=false,sdx=0,mv=false,out=false;
+  const inNow=ul.classList.contains('nowlist'), board=$('nowb');let over=false,origNext=null,swiping=false,sdx=0,mv=false,out=false,wkT=null;
   const go=()=>{active=true;origNext=li.nextElementSibling;if(!inNow)looseSlots();li.classList.add('dragging');li.style.touchAction='none';lift(li);li._sx=sx+scrollX;li._sy=sy+scrollY;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},timer=setTimeout(go,380);
   const move=ev=>{
     if(reveal){ev.preventDefault();reveal.style.width=Math.max(0,Math.min(RA_W+30,raW0+ev.clientX-sx))+'px';return}
@@ -1164,6 +1279,7 @@ document.addEventListener('pointerdown',e=>{
       if(!inNow&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){clearTimeout(timer);reveal=raOf(li);raW0=reveal.offsetWidth;reveal.style.transition='none';return}
       if(Math.abs(dx)>8||Math.abs(dy)>8){if(e.pointerType==='mouse'){clearTimeout(timer);go()}else cancel()}return}
     ev.preventDefault();if(!mv&&MV(ev,sx,sy))mv=true;
+    wkT=wkTarget(ev);if(wkT&&wkT.dataset.day==='')wkT=null;wkMark(wkT);if(wkT){if(board)board.classList.remove('drop');over=false;out=false;li.style.opacity='';follow(li,ev,false);return}   // over a day of the weekly board
     if(board&&!inNow){const r=board.getBoundingClientRect();over=ev.clientY<r.bottom-8;board.classList.toggle('drop',over)}
     if(inNow&&board){const r=board.getBoundingClientRect();out=ev.clientY>r.bottom+10||ev.clientY<r.top-10;li.style.opacity=out?.55:''}
     if(!over&&!out){
@@ -1187,6 +1303,7 @@ document.addEventListener('pointerdown',e=>{
       return}
     cancel();if(!active)return;active=false;
     li.classList.remove('dragging');li.style.touchAction='';dragEnd=Date.now();
+    if(wkT&&mv){const day=wkT.dataset.day,t2=get(li.dataset.id);wkMark(null);document.querySelectorAll('.gblk.tmp').forEach(x=>x.remove());if(li.nextElementSibling!==origNext)flipInsert(ul,li,origNext);settle(li,()=>{if(t2)setDay(t2,day,tasks.filter(x=>x.day===day).reduce((m,x)=>Math.max(m,x.dayO||0),0)+1)});return}   // dropped on a day
     if(!mv){document.querySelectorAll('.gblk.tmp').forEach(x=>x.remove());settle(li);const t0=get(li.dataset.id);
       if(inNow){if(t0)t0.a?openNowChoice(t0):openTask(t0.id)}else if(t0){closeRA();openTask(t0.id)}return}   // a long press opens what ⋯ opens (a task with no area on now: the task menu, to file it); a swipe shows ⋯ and the bin (16.12.2026)
     if(inNow&&out){li.style.opacity='';const t1=get(li.dataset.id);settle(li,()=>{if(!t1)return;if(t1.a)toNow(t1,false);else{render();openNowChoice(t1)}});return}   // dragged off the board: back to the list
