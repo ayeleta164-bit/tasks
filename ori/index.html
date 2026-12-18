@@ -1355,7 +1355,7 @@ document.addEventListener('pointerdown',e=>{
     if(reveal){const w=reveal.offsetWidth;cancel();dragEnd=Date.now();reveal.style.transition='';reveal.style.width=w>RA_W/2?RA_W+'px':'0px';if(w<=RA_W/2)setTimeout(()=>closeRA(),200);reveal=null;return}
     cancel();clearTimeout(ovT);if(!active)return;active=false;if(board&&!over)board.classList.remove('drop');
     item.classList.remove('dragging');item.style.touchAction='';box.style.touchAction='';dragEnd=Date.now();
-    if(!mv){settle(item);if(sw0)openRA(sw0);return}
+    if(!mv){settle(item);if(sw0){const d=sw0.dataset;if(d.gg!=null)openGroupMenu(d.ga,d.gg);else if(d.a)openAreaMenu(d.a);else openRA(sw0)}return}   // a long press without moving opens the menu
     if(over){board.classList.remove('drop');if(item.nextElementSibling!==origNext)flipInsert(box,item,origNext);
       settle(item,()=>grpBlk?blockToNow(item.querySelector('ul').dataset.a,item.dataset.gk):blockToNow(item.dataset.area));return}
     settle(item,finish);
