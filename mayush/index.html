@@ -101,6 +101,7 @@ li.task{position:relative}
 .ib{width:22px;height:22px;border-radius:50%;border:1.3px solid var(--muted);color:var(--muted);font:600 13px Georgia,serif;font-style:italic;display:inline-flex;align-items:center;justify-content:center;background:none;cursor:pointer}
 .hd{position:relative}.hd .ib{position:absolute;left:20px;top:50px;width:26px;height:26px;font-size:15px}
 .tz{position:fixed;inset:0;z-index:60;touch-action:none}.hole{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(40,38,70,.45);transition:all .25s ease;pointer-events:none}.tz.nohole{background:rgba(40,38,70,.45)}
+.tc h3 .nw{display:inline-block;font:700 13px Fredoka,Heebo,Arial,sans-serif;color:#fff;background:var(--acc);border-radius:9px;padding:3px 9px;vertical-align:middle;margin-left:6px;transform:rotate(-4deg);letter-spacing:.3px}.rnmini{background:var(--bg);border-radius:14px;padding:8px 10px;font-size:12.5px;direction:rtl}.rnmini .h{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:5px}.rnmini .h b{font-size:11px;color:var(--acc);border:2px solid var(--acc);border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center}.rnmini .r{display:flex;gap:8px;align-items:center;background:#fff;border-radius:9px;padding:4px 8px;margin-top:4px}.rnmini .r .d{min-width:34px;text-align:center;font-size:11px;font-weight:600;color:var(--acc)}.rnmini .r.dn span:last-child{text-decoration:line-through;color:var(--muted)}
 .tc{position:fixed;left:22px;right:22px;max-width:480px;margin:0 auto;background:#fff;border-radius:22px;padding:18px 20px 14px;box-shadow:0 12px 36px rgba(40,38,70,.25);direction:rtl}
 .tc h3{font:700 26px "Amatic SC",cursive;color:var(--ink)}.tc h3 .lat{font:400 22px "Gloria Hallelujah",cursive}.tc p{font-size:15.5px;line-height:1.45;color:var(--ink);margin-top:2px}
 .tc .ill{background:var(--bg);border-radius:16px;padding:14px 12px;margin:12px 0 2px;display:flex;flex-direction:column;align-items:center;gap:8px;direction:rtl}
@@ -500,7 +501,7 @@ const vis=sel=>sel&&[...document.querySelectorAll(sel)].find(e=>{const r=e.getBo
 function startTour(T=TOUR,I=ILL){
   if(tab!=='all'||page!=='main'){tab='all';page='main';ls.set('tab',tab);render()}
   let i=0;const z=document.createElement('div');z.className='tz';document.body.append(z);
-  const end=()=>{z.remove();ls.set('tourDone',true);ls.set('wnOv',true)};
+  const end=()=>{z.remove();ls.set('tourDone',true);newsMark()};
   const show=()=>{const s=T[i],n=T.length,el=vis(s.sel);
     if(el)el.scrollIntoView({block:'center'});
     const Z=parseFloat(getComputedStyle(document.documentElement).zoom)||1,H=innerHeight/Z;
@@ -520,9 +521,14 @@ function startTour(T=TOUR,I=ILL){
   show();
 }
 let tourAuto=false;
+/* "חדש!" once per feature for whoever already knows the app; a new user gets them in the tour (19.12.2026) */
+const NEWS=[{id:'ov',sel:'.ov-b',title:"<span class=\"lat\">What's new</span> · מבט על",text:'כפתור ⊞ חדש למעלה: כל התחומים זה לצד זה, בכתב קטן עם ריבוע סטטוס. לחיצה על משימה קופצת אליה, ולחיצה ארוכה וגרירה מזיזות אותה.',ill:OVILL}];
+const newsSeen=()=>{const a=ls.get('news',[]);if(ls.get('wnOv',false)&&!a.includes('ov'))a.push('ov');return a};
+const newsMark=()=>ls.set('news',NEWS.map(n=>n.id));
+function maybeNews(){const S=newsSeen(),u=NEWS.filter(n=>!S.includes(n.id));if(!u.length)return false;tourAuto=true;setTimeout(()=>startTour(u.map(n=>({sel:n.sel,sel2:n.sel2,title:'<span class="nw">חדש!</span> '+n.title,text:n.text})),u.map(n=>n.ill)),500);return true}
+
 function maybeTour(){if(tourAuto||mode!=='db'||editing||page!=='main'||q!==null)return;
-  if(!ls.get('tourDone',false)){tourAuto=true;setTimeout(startTour,500)}
-  else if(!ls.get('wnOv',false)){tourAuto=true;setTimeout(()=>startTour([{sel:'.ov-b',title:"<span class=\"lat\">What's new</span> · מבט על",text:'כפתור ⊞ חדש למעלה: כל התחומים זה לצד זה, בכתב קטן עם ריבוע סטטוס. לחיצה על משימה קופצת אליה, ולחיצה ארוכה וגרירה מזיזות אותה.'}],[OVILL]),500)}}
+  if(!ls.get('tourDone',false)){tourAuto=true;setTimeout(startTour,500)}else maybeNews()}
 
 
 /* ---------- actions ---------- */
