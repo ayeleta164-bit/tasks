@@ -230,7 +230,7 @@ ul.wkl li.task.dragging{background:#fff;border-radius:12px;box-shadow:0 6px 18px
 .wk-ar{border:0;background:none;color:var(--acc);padding:0 10px;cursor:pointer;vertical-align:-3px}
 .wk-now{border:0;background:var(--icf);color:var(--acc);font:500 12px inherit;font-family:inherit;border-radius:10px;padding:2px 8px;margin-inline-start:4px;cursor:pointer}
 li.wk-g{list-style:none;display:flex;gap:6px;align-items:center;padding:7px 4px;color:var(--muted);font-size:15px;border-bottom:1px dashed var(--line)}li.wk-g:last-child{border-bottom:0}li.wk-g.dn span:first-child{text-decoration:line-through}
-.wk-gp{background:transparent;border:1.5px dashed var(--line)}
+.wk-gp{background:transparent;border:1.5px dashed var(--line)}.wk-gh .chkb{pointer-events:none}ul.wkl li.wk-gh:last-child{border-bottom:0}
 .rn-b{position:absolute;right:84px;top:12px;width:30px;height:27px;border:1.5px solid var(--line);border-radius:10px;background:none;color:var(--acc);font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .rn-bg{position:fixed;inset:0;background:rgba(53,40,41,.22);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);z-index:80;animation:rnf .18s ease}
 .rn{position:fixed;left:50%;width:min(350px,calc(100vw - 36px));transform:translateX(-50%);top:max(24px,8vh);max-height:calc(100vh - 2*max(24px,8vh));overflow:auto;z-index:81;font-family:Fredoka,Heebo,sans-serif;color:var(--ink);background:var(--bg);border-radius:26px;padding:20px 16px 16px;box-shadow:0 18px 44px rgba(90,40,50,.2);animation:rnu .22s ease;-webkit-user-select:none;user-select:none}
@@ -1236,7 +1236,7 @@ function wkHTML(){
   const cur=wkOff===0,pool=cur?tasks.filter(t=>inA(t)&&t.rep==='w'&&!t.day):[];const reps=tasks.filter(t=>inA(t)&&t.rep==='w').sort((a,b)=>(a.order||0)-(b.order||0));
   const onDay=d=>tasks.filter(t=>inA(t)&&t.day===d).sort((a,b)=>(a.dayO||0)-(b.dayO||0));
   const ws=isoD(W[0]),pd=t=>(t.plan||{})[ws];
-  const gh=(t,dn)=>dn?`<li class="wk-g dn"><span>${esc(t.t)}</span><span class="rp">↻</span></li>`:`<li class="task wk-g" data-id="${esc(t.id)}"><span>${esc(t.t)}</span><span class="rp">↻</span></li>`;
+  const gh=(t,dn)=>wkLI({...t,s:dn?'done':'todo'}).replace('<li class="task','<li class="task wk-gh').replace('data-act="cycle"','tabindex="-1"');   // a weekly task in another week looks like any task there
   const ghDay=(d,i)=>wkOff>0?reps.filter(t=>pd(t)?pd(t)===d:t.fd===i).map(t=>gh(t)).join(''):wkOff<0?reps.filter(t=>(t.hist||[]).includes(d)).map(t=>gh(t,1)).join(''):'';   // later weeks: fixed days to come; earlier weeks: what was done
   const a=W[0],z=W[6],rng=a.getMonth()===z.getMonth()?`${a.getDate()}–${z.getDate()}.${z.getMonth()+1}`:`${a.getDate()}.${a.getMonth()+1}–${z.getDate()}.${z.getMonth()+1}`;
   const anyRep=tasks.some(t=>inA(t)&&t.rep==='w');
