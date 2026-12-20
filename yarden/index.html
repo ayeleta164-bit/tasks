@@ -15,7 +15,7 @@
 <meta property="og:title" content="Tasks">
 <meta property="og:description" content="to do">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://ayeleta164-bit.github.io/tasks/chavera/preview.png">
+<meta property="og:image" content="https://ayeleta164-bit.github.io/tasks/yarden/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -238,8 +238,8 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const nameHTML=n=>/[֐-׿]/.test(n)?esc(n):`<span class="lat">${esc(n)}</span>`;
 const icon=k=>ICONS[k]||ICONS.star;
 const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
-const ls={get(k,d){try{const v=localStorage.getItem('chavera.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
-          set(k,v){try{localStorage.setItem('chavera.'+k,JSON.stringify(v))}catch(e){}}};
+const ls={get(k,d){try{const v=localStorage.getItem('yarden.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+          set(k,v){try{localStorage.setItem('yarden.'+k,JSON.stringify(v))}catch(e){}}};
 
 /* ---------- state ---------- */
 let tasks=[], storedAreas=null, ready=false, mode='loading';  // mode: loading | db | local | error
@@ -254,7 +254,7 @@ const areaOf=id=>allAreas().find(a=>a.id===id);
 const get=id=>tasks.find(t=>t.id===id);
 
 /* ---------- storage: one JSON file in a private GitHub repo ---------- */
-const GH={repo:'ayeleta164-bit/tasks-chavera-data',path:'data.json'};
+const GH={repo:'ayeleta164-bit/tasks-yarden-data',path:'data.json'};
 const API=`https://api.github.com/repos/${GH.repo}/contents/${GH.path}`;
 let token=ls.get('ghToken',''), remote=null, sha=null, pending=[], flushing=false, flushT=null;
 const b64e=str=>{const u=new TextEncoder().encode(str);let b='';for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(b)};

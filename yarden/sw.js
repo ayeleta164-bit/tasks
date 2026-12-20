@@ -1,5 +1,5 @@
 // Network first, so updates show at once; the cached copy opens the app offline.
-const C='chavera-v1';
+const C='yarden-v1';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
