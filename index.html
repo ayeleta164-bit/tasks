@@ -510,8 +510,8 @@ function taskLI(t,inNow,blk){
   </li>`;
 }
 const LOOSE='#loose#';
-/* the archive is switched off (15.12.2026); its code stays — set to true to bring it back */
-const ARCHIVE=false;
+/* the archive was off 15.12.2026, back on 20.12.2026 (hers + amuta only) */
+const ARCHIVE=true;
 function listFor(aid,arch){
   const ts=tasks.filter(t=>t.a===aid&&!!t.arch===arch).sort((a,b)=>a.order-b.order);
   return groupsOf(ts,aid,arch).map((G,gi)=>`<div class="gblk${G.loose?' loose':''}${G.g&&!arch&&gclosed[aid+'|'+G.g]?' gc':''}" data-gk="${G.loose?LOOSE:esc(G.g)}">`+(G.loose&&gi>0?`<div class="grp lh"><span>${esc((areaOf(aid)||{}).looseName||'ללא קטגוריה')}</span></div>`:'')+(G.g?`<div class="grp"${arch?` data-ra="${esc(aid)}" data-rg="${esc(G.g)}"`:` data-ga="${esc(aid)}" data-gg="${esc(G.g)}"`}><span>${esc(G.g)}</span>${arch?'':`<button class="gch" data-act="gfold" data-a="${esc(aid)}" data-g="${esc(G.g)}" aria-label="קיפול הקטגוריה"><span class="gn">${G.items.filter(t=>t.s!=='done').length}</span>${CHEV}</button><button class="dm" data-act="dmenu" data-a="${esc(aid)}" data-g="${esc(G.g)}" aria-label="אפשרויות">⋯</button>`}</div>`+(arch?'':noteHTML(aid,G.g)):'')+
