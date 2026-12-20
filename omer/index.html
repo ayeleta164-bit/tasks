@@ -167,6 +167,7 @@ li.task{position:relative}
 .bf svg{width:12px;height:12px;transform:rotate(-90deg);transition:transform .15s}.nowb.col .bf svg{transform:none}
 .nowb.col>*:not(.bf):not(.now-h):not(.wk-t){display:none!important}.nowb.col{padding-bottom:10px}.nowb.col .nch{display:none}
 .bcnt{display:block;direction:rtl;text-align:center;font:400 13px Heebo,Arial,sans-serif;color:var(--muted);margin-top:2px}
+.qp{position:fixed;inset:0;z-index:90;background:rgba(53,40,41,.28);display:flex;align-items:center;justify-content:center;padding:24px}.qp-c{background:var(--bg);border-radius:24px;padding:18px 16px 14px;width:min(300px,100%);box-shadow:0 16px 40px rgba(60,30,40,.22);text-align:center;font-family:Fredoka,Heebo,sans-serif}.qp-c h3{font:700 30px "Amatic SC",cursive;margin:0;color:var(--ink)}.qp-c p{font-size:14.5px;color:var(--ink);margin:2px 0 12px}.qp-c button{display:block;width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px;font:500 15px Fredoka,Heebo,sans-serif;color:var(--ink);margin-top:8px;cursor:pointer;line-height:1.2}.qp-c button small{display:block;font-size:11.5px;color:var(--muted);font-weight:400}.qp-c button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.qp-c button.on small{color:#fff;opacity:.85}.qp-c button.qx{border:0;background:none;color:var(--muted);font-size:13.5px;padding:6px}
 </style>
 </head>
 <body>
@@ -595,6 +596,12 @@ function blockToNow(aid,g){
   for(const t of ts){t[BK_ON]=true;t[BK_O]=n+=step;t[BK_B]=b;store.patchTask(t.id,{[BK_ON]:true,[BK_O]:t[BK_O],[BK_B]:b})}
   render();
 }
+function askPop(title,body,btns){const z=document.createElement('div');z.className='qp';
+  z.innerHTML=`<div class="qp-c"><h3>${title}</h3><p>${body}</p>${btns.map((b,i)=>`<button type="button" data-i="${i}" class="${i===0?'on':i===btns.length-1?'qx':''}">${b}</button>`).join('')}</div>`;
+  document.body.append(z);return new Promise(r=>{z.onclick=e=>{const b=e.target.closest('button');if(b||e.target===z){z.remove();r(b?+b.dataset.i:-1)}}})}
+/* a task dropped into another area or category: make sure it was meant (20.12.2026) */
+const placeName=(a,g)=>{const A=areaOf(a);return `<b>${esc(A?A.name:'')}${g?' · '+esc(g):''}</b>`};
+function confirmMove(t,a,g){return askPop('להעביר?',`«${esc(t.t)}»<br>מ${placeName(t.a,t.g)} ל${placeName(a,g)}`,['כן, להעביר','ביטול']).then(i=>i===0)}
 function nextOrder(){return tasks.reduce((m,t)=>Math.max(m,t.order||0),0)+1}
 
 document.addEventListener('click',e=>{
@@ -1135,7 +1142,8 @@ document.addEventListener('pointerdown',e=>{
         else safe(store.patchTask(t.id,{[BK_B]:null}))}}
     const po=prev?get(prev.dataset.id)[K]||0:null,no=next?get(next.dataset.id)[K]||0:null;
     let o=po==null&&no==null?t[K]:po==null?no-1:no==null?po+1:(po+no)/2;
-    if(moved){const g=nu.dataset.g||null;t[K]=o;t.a=nu.dataset.a;if(g)t.g=g;else delete t.g;safe(store.putTask(t));return}
+    if(moved){const g=nu.dataset.g||null,a=nu.dataset.a,go=()=>{t[K]=o;t.a=a;if(g)t.g=g;else delete t.g;render();safe(store.putTask(t))};
+      if(t.a!==a||(t.g||null)!==g)confirmMove(t,a,g).then(y=>y?go():render());else go();return}
     if(o!==t[K]){t[K]=o;safe(store.patchTask(t.id,{[K]:o}))}
   };
   document.addEventListener('pointermove',move,{passive:false});

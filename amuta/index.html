@@ -745,6 +745,9 @@ function blockToNow(aid,g){
   for(const t of ts){t[BK_ON]=true;t[BK_O]=n+=step;t[BK_B]=b;store.patchTask(t.id,{[BK_ON]:true,[BK_O]:t[BK_O],[BK_B]:b})}
   render();
 }
+/* a task dropped into another area or category: make sure it was meant (20.12.2026) */
+const placeName=(a,g)=>{const A=areaOf(a);return `<b>${esc(A?A.name:'')}${g?' · '+esc(g):''}</b>`};
+function confirmMove(t,a,g){return askPop('להעביר?',`«${esc(t.t)}»<br>מ${placeName(t.a,t.g)} ל${placeName(a,g)}`,['כן, להעביר','ביטול']).then(i=>i===0)}
 function nextOrder(){return tasks.reduce((m,t)=>Math.max(m,t.order||0),0)+1}
 
 document.addEventListener('click',e=>{
@@ -1464,7 +1467,8 @@ document.addEventListener('pointerdown',e=>{
         else safe(store.patchTask(t.id,{[BK_B]:null}))}}
     const po=prev?get(prev.dataset.id)[K]||0:null,no=next?get(next.dataset.id)[K]||0:null;
     let o=po==null&&no==null?t[K]:po==null?no-1:no==null?po+1:(po+no)/2;
-    if(moved){const g=nu.dataset.g||null;t[K]=o;t.a=nu.dataset.a;if(g)t.g=g;else delete t.g;safe(store.putTask(t));return}
+    if(moved){const g=nu.dataset.g||null,a=nu.dataset.a,go=()=>{t[K]=o;t.a=a;if(g)t.g=g;else delete t.g;render();safe(store.putTask(t))};
+      if(t.a!==a||(t.g||null)!==g)confirmMove(t,a,g).then(y=>y?go():render());else go();return}
     if(o!==t[K]){t[K]=o;safe(store.patchTask(t.id,{[K]:o}))}
   };
   document.addEventListener('pointermove',move,{passive:false});
@@ -1496,7 +1500,7 @@ document.addEventListener('pointerdown',e=>{
     const po=prev?(get(prev.dataset.id)||{}).order||0:null,no=next?(get(next.dataset.id)||{}).order||0:null;
     const o=po==null&&no==null?t.order:po==null?no-1:no==null?po+1:(po+no)/2;
     settle(li,render);
-    if(t.a!==a||(t.g||null)!==g){t.order=o;t.a=a;if(g)t.g=g;else delete t.g;safe(store.putTask(t))}
+    if(t.a!==a||(t.g||null)!==g)confirmMove(t,a,g).then(y=>{if(y){t.order=o;t.a=a;if(g)t.g=g;else delete t.g;safe(store.putTask(t))}render()})
     else if(o!==t.order){t.order=o;safe(store.patchTask(t.id,{order:o}))}};
   document.addEventListener('pointermove',move,{passive:false});
   document.addEventListener('pointerup',up);document.addEventListener('pointercancel',pc);
