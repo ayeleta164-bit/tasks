@@ -121,7 +121,7 @@ li.task{position:relative}
 .ill .cb{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px}.ill .cb.f{background:var(--icf);color:var(--acc);font-weight:300;width:36px;height:36px;margin:4px}.ill .cb.u{background:#fff;border:1.5px solid #b9c2d3;color:var(--acc)}.ill .cb svg{width:20px;height:20px}
 .tc .ft{display:flex;align-items:center;justify-content:space-between;margin-top:14px}.tc .dots{display:flex;gap:6px}.tc .dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.tc .dots i.on{background:var(--acc)}
 .tc .nx{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:9px 20px;font:500 15px Fredoka,Arial,sans-serif;cursor:pointer}.tc .sk{background:none;border:0;color:var(--muted);font:500 14px Fredoka,Arial,sans-serif;margin-left:12px;cursor:pointer}
-.arch-row{display:flex;justify-content:flex-end;margin:-2px 16px -14px}.arch-mini{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--muted);font:500 16px Caveat,cursive;direction:ltr;cursor:pointer;padding:2px}.arch-mini svg{width:20px;height:20px}
+.arch-row{display:flex;justify-content:flex-end;margin:-2px 16px -14px}.arch-row.bt{justify-content:center;margin:20px 16px 6px}.arch-mini{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--muted);font:500 16px Caveat,cursive;direction:ltr;cursor:pointer;padding:2px}.arch-mini svg{width:20px;height:20px}
 .arch-link{display:flex;align-items:center;justify-content:center;gap:6px;margin:26px auto 0;font:500 22px Caveat,cursive;color:var(--muted);cursor:pointer;direction:ltr;background:none;border:0}
 .arch-link svg{width:30px;height:30px}
 .back{position:absolute;top:22px;right:18px;font-size:15px;color:var(--acc);cursor:pointer;background:none;border:0;z-index:4}
@@ -411,11 +411,11 @@ function taskLI(t,inNow,blk){
   </li>`;
 }
 const LOOSE='#loose#';
-/* the archive is switched off (15.12.2026); its code stays — set to true to bring it back */
-const ARCHIVE=false;
+/* the archive: back on in every version 20.12.2026 */
+const ARCHIVE=true;
 function listFor(aid,arch){
   const ts=tasks.filter(t=>t.a===aid&&!!t.arch===arch).sort((a,b)=>a.order-b.order);
-  return groupsOf(ts,aid,arch).map((G,gi)=>`<div class="gblk${G.loose?' loose':''}${G.g&&!arch&&gclosed[aid+'|'+G.g]?' gc':''}" data-gk="${G.loose?LOOSE:esc(G.g)}">`+(G.loose&&gi>0?`<div class="grp lh"><span>${esc((areaOf(aid)||{}).looseName||'ללא קטגוריה')}</span></div>`:'')+(G.g?`<div class="grp"${arch?` data-ra="${esc(aid)}" data-rg="${esc(G.g)}"`:` data-ga="${esc(aid)}" data-gg="${esc(G.g)}"`}><span>${esc(G.g)}</span>${arch?'':`<button class="gch" data-act="gfold" data-a="${esc(aid)}" data-g="${esc(G.g)}" aria-label="קיפול הקטגוריה"><span class="gn">${G.items.filter(t=>t.s!=='done').length}</span>${CHEV}</button><button class="dm" data-act="dmenu" data-a="${esc(aid)}" data-g="${esc(G.g)}" aria-label="אפשרויות">⋯</button>`}</div>`+(arch?'':noteHTML(aid,G.g)):'')+
+  return groupsOf(ts,aid,arch).map((G,gi)=>`<div class="gblk${G.loose?' loose':''}${G.g&&gclosed[(arch?'@':'')+aid+'|'+G.g]?' gc':''}" data-gk="${G.loose?LOOSE:esc(G.g)}">`+(G.loose&&gi>0?`<div class="grp lh"><span>${esc((areaOf(aid)||{}).looseName||'ללא קטגוריה')}</span></div>`:'')+(G.g?`<div class="grp"${arch?` data-ra="${esc(aid)}" data-rg="${esc(G.g)}"`:` data-ga="${esc(aid)}" data-gg="${esc(G.g)}"`}><span>${esc(G.g)}</span>${arch?`<button class="gch" data-act="gfold" data-a="@${esc(aid)}" data-g="${esc(G.g)}" aria-label="קיפול הקטגוריה"><span class="gn">${G.items.length}</span>${CHEV}</button>`:`<button class="gch" data-act="gfold" data-a="${esc(aid)}" data-g="${esc(G.g)}" aria-label="קיפול הקטגוריה"><span class="gn">${G.items.filter(t=>t.s!=='done').length}</span>${CHEV}</button><button class="dm" data-act="dmenu" data-a="${esc(aid)}" data-g="${esc(G.g)}" aria-label="אפשרויות">⋯</button>`}</div>`+(arch?'':noteHTML(aid,G.g)):'')+
     `<ul class="sortable" data-a="${esc(aid)}" data-g="${G.loose?'':esc(G.g)}">${G.items.map(t=>taskLI(t)).join('')}</ul>`+
     (!G.items.length&&!arch?`<button class="add" data-act="addIn" data-a="${esc(aid)}" data-g="${esc(G.g)}" aria-label="משימה חדשה"><b>+</b></button>`:'')+`</div>`).join('');
 }
@@ -442,9 +442,10 @@ function render(){
   if(page==='arch'){
     let h=`<button class="back" data-act="home">→ למשימות</button><header><div style="width:66px;margin:0 auto">${ICONS.box}</div><div class="logo">Archive</div></header>${flashEl}`;
     let any=false;
+    {const L=allAreas().filter(A=>tasks.some(t=>t.a===A.id&&t.arch));if(L.length)h+=`<div class="fold-row"><button class="fold" data-act="afoldAll">${L.every(A=>closed['@'+A.id])?'פתיחת הכל':'סגירת הכל'}</button></div>`}
     for(const A of allAreas()){
       const n=tasks.filter(t=>t.a===A.id&&t.arch).length;if(!n)continue;any=true;
-      h+=`<section class="sec"><div class="sec-h" style="cursor:default" data-ra="${esc(A.id)}">${icon(A.icon).replace('<svg','<svg class="ic"')}<span class="nm">${nameHTML(A.name)}</span><span class="ct">${n}</span></div>${listFor(A.id,true)}</section>`;
+      h+=`<section class="sec${closed['@'+A.id]?' closed':''}"><div class="sec-h" data-act="atoggle" data-k="@${esc(A.id)}" data-ra="${esc(A.id)}">${icon(A.icon).replace('<svg','<svg class="ic"')}<span class="nm">${nameHTML(A.name)}</span><span class="ct">${n}</span>${CHEV}</div><div class="list">${listFor(A.id,true)}</div></section>`;
     }
     if(!any)h+=`<div class="empty">הארכיון ריק</div>`;
     root.innerHTML=h;return;
@@ -453,7 +454,7 @@ function render(){
   const fold=tab==='all'?`<div class="fold-row"><button class="fold" data-act="foldAll">${allClosed?'פתיחת הכל':'סגירת הכל'}</button></div>`:'';
   const na=tasks.filter(t=>t.arch&&(tab==='all'||t.a===tab)).length;
   if(q!==null){root.innerHTML=`<header class="hd"><div class="logo">Tasks</div></header>${searchHTML()}`;const qi=$('q');if(qi&&document.activeElement!==qi){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}return}
-  let h=`<header class="hd"><div class="logo">Tasks</div><button class="ib" data-act="tour" aria-label="סיור">i</button><button class="srch-b" data-act="search" aria-label="חיפוש משימה">${SRCH_IC}</button></header>${tabsHTML()}${ARCHIVE?`<div class="arch-row"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button></div>`:''}<div class="hand">to do</div>${banner}${flashEl}`;
+  let h=`<header class="hd"><div class="logo">Tasks</div><button class="ib" data-act="tour" aria-label="סיור">i</button><button class="srch-b" data-act="search" aria-label="חיפוש משימה">${SRCH_IC}</button></header>${tabsHTML()}<div class="hand">to do</div>${banner}${flashEl}`;
   {const nw=tasks.filter(t=>t[BK_ON]&&!t.arch&&(tab==='all'||t.a===tab)).sort((a,b)=>(a[BK_O]||0)-(b[BK_O]||0));
     h+=`<section class="sec nowb${bfold.now?' col':''}" id="nowb">${bfBtn('now')}<div class="now-h">now${bfold.now?`<span class="bcnt">${(c=>c?bfN(c,'משימה אחת','משימות'):'ריק')(nw.filter(x=>x.s!=='done').length)}</span>`:''}</div><ul class="sortable nowlist">${nowRows(nw)}</ul>${nw.length?'':'<div class="now-empty" data-act="addNow">גרור לכאן משימות לעכשיו</div>'}</section>`}
   h+=fold;
@@ -464,6 +465,7 @@ function render(){
     const head=tab==='all'?`<div class="sec-h" data-act="toggle" data-a="${esc(A.id)}">${icon(A.icon).replace('<svg','<svg class="ic"')}<span class="nm">${nameHTML(A.name)}</span><span class="ct">${open}</span>${CHEV}<button class="dm" data-act="dmenu" data-a="${esc(A.id)}" aria-label="אפשרויות">⋯</button></div>`:'';
     h+=`<section class="sec ${isClosed?'closed':''}" data-area="${esc(A.id)}">${head}${isClosed?'':noteHTML(A.id)}<div class="list">${listFor(A.id,false)}${tasks.some(t=>t.a===A.id&&!t.arch)||groupNames(A.id).length?'':`<button class="add" data-act="add" data-a="${esc(A.id)}" aria-label="משימה חדשה"><b>+</b></button>`}</div></section>`;
   }
+  if(ARCHIVE)h+=`<div class="arch-row bt"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button></div>`;   // under the list, 20.12.2026
   root.innerHTML=h;maybeTour();
 }
 
@@ -637,6 +639,8 @@ document.addEventListener('click',e=>{
     case 'archive':page='arch';render();window.scrollTo(0,0);break;
     case 'tour':startTour();break;
     case 'home':page='main';render();break;
+    case 'atoggle':{if(Date.now()-dragEnd<300)return;const k=el.dataset.k;closed[k]=!closed[k];ls.set('closed',closed);render();break}
+    case 'afoldAll':{const L=allAreas().filter(A=>tasks.some(t=>t.a===A.id&&t.arch)),c=!L.every(A=>closed['@'+A.id]);L.forEach(A=>closed['@'+A.id]=c);ls.set('closed',closed);render();break}
     case 'newArea':openAddArea();break;
     case 'connect':{const v=($('tok').value||'').trim();if(!v)return;$('tok').blur();token=v;ls.set('ghToken',v);mode='loading';render();boot();break}
     case 'reconnect':mode='auth';render();break;
@@ -1236,6 +1240,18 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()}
 window.addEventListener('focus',refresh);
 setInterval(refresh,60000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* swiping left on the archive page or the overview goes back home: the page follows the finger (20.12.2026) */
+(()=>{let sx=null,sy=0,op=false,dir=0,dx=0;const R=()=>document.getElementById('root');
+const reset=()=>{const r=R();r.style.transition='';r.style.transform='';r.style.opacity=''};
+document.addEventListener('touchstart',e=>{sx=null;if(page!=='arch'&&page!=='ov'||e.touches.length>1)return;const p=e.touches[0];sx=p.clientX;sy=p.clientY;dir=0;dx=0;op=[...document.querySelectorAll('.ra')].some(a=>a.offsetWidth>2)},{passive:true});
+document.addEventListener('touchmove',e=>{if(sx==null||op)return;const p=e.touches[0],x=p.clientX-sx,y=p.clientY-sy;
+  if(!dir){if(Math.abs(x)<10&&Math.abs(y)<10)return;dir=Math.abs(x)>Math.abs(y)*1.5&&x<0&&!document.querySelector('.qp,#sheet.open,body.dragging')&&!(typeof dragEnd!=='undefined'&&Date.now()-dragEnd<400)?1:-1}
+  if(dir!==1)return;dx=Math.min(0,x);const r=R();r.style.transition='none';r.style.transform=`translateX(${dx}px)`;r.style.opacity=String(1-Math.min(.5,-dx/innerWidth*.6))},{passive:true});
+const end=()=>{if(sx==null)return;sx=null;if(dir!==1)return;const r=R();r.style.transition='transform .18s ease-out,opacity .18s ease-out';
+  if(dx<-innerWidth*.25){r.style.transform=`translateX(${-innerWidth}px)`;r.style.opacity='0';setTimeout(()=>{page='main';render();window.scrollTo(0,0);r.style.transition='none';reset()},180)}
+  else{r.style.transform='';r.style.opacity='';setTimeout(reset,200)}};
+document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true});})();
 }
 </script>
 </body>
