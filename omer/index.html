@@ -168,7 +168,7 @@ li.task{position:relative}
 .nowb.col>*:not(.bf):not(.now-h):not(.wk-t){display:none!important}.nowb.col{padding-bottom:10px}.nowb.col .nch{display:none}
 .bcnt{display:block;direction:rtl;text-align:center;font:400 13px Heebo,Arial,sans-serif;color:var(--muted);margin-top:2px}
 .qp{position:fixed;inset:0;z-index:90;background:rgba(53,40,41,.28);display:flex;align-items:center;justify-content:center;padding:24px}.qp-c{background:var(--bg);border-radius:24px;padding:18px 16px 14px;width:min(300px,100%);box-shadow:0 16px 40px rgba(60,30,40,.22);text-align:center;font-family:Fredoka,Heebo,sans-serif}.qp-c h3{font:700 30px "Amatic SC",cursive;margin:0;color:var(--ink)}.qp-c p{font-size:14.5px;color:var(--ink);margin:2px 0 12px}.qp-c button{display:block;width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px;font:500 15px Fredoka,Heebo,sans-serif;color:var(--ink);margin-top:8px;cursor:pointer;line-height:1.2}.qp-c button small{display:block;font-size:11.5px;color:var(--muted);font-weight:400}.qp-c button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.qp-c button.on small{color:#fff;opacity:.85}.qp-c button.qx{border:0;background:none;color:var(--muted);font-size:13.5px;padding:6px}
-</style>
+.tc .ill:empty{display:none}</style>
 </head>
 <body>
 <div class="app">
@@ -472,6 +472,7 @@ function render(){
 /* ---------- tour: opens by itself the first time, and again from the i button ---------- */
 const ICHK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const MR=(t,q='',x='')=>`<div class="mr"><span class="mq ${q}">${q==='d'?ICHK:''}</span><span>${t}</span>${x}</div>`;
+const ARILL=()=>'';   // archive (20.12.2026): text and the highlighted button only
 const ILL=[
  ()=>`<div class="mt">${[['all','הכל',1],['bag','עבודה'],['home','בית']].map(([i,n,on])=>`<div class="${on?'on':''}">${icon(i)}${n}</div>`).join('')}</div>`,
  ()=>`<div class="row">${[['','לביצוע'],['d','בוצע'],['p','בתהליך']].map(([q,c],k)=>(k?'<span class="ar">←</span>':'')+`<div><div class="mq ${q}" style="width:26px;height:26px;margin:auto">${q==='d'?ICHK:''}</div><div class="cap">${c}</div></div>`).join('')}</div>`,
@@ -479,6 +480,7 @@ const ILL=[
  ()=>`<div class="mr lift">${'<span class="mq"></span><span>לקבוע פגישה</span>'}<span class="tp" style="left:40px;top:6px"></span></div>`+MR('לשלוח מייל'),
  ()=>`<div class="sw">${MR('מייל','','<span class="tp" style="left:14px;top:6px"></span>')}<span class="rb">⋯</span><span class="rb">${TRASH}</span></div><div class="ar">→</div>`,
  ()=>`<div class="nb"><b>now</b>${MR('לקבוע פגישה')}</div><div class="ar">↑</div>`+MR('לשלוח מייל','','<span class="tp" style="left:40px;top:6px"></span>'),
+ ARILL,
  ()=>`<div class="row" style="gap:22px"><div><div class="cb u">${$('undo').innerHTML}</div><div class="cap">ביטול</div></div><div><div class="cb f">+</div><div class="cap">הוספה</div></div></div>`
 ];
 const TOUR=[
@@ -488,14 +490,15 @@ const TOUR=[
  {sel:'#root section.sec:not(.nowb)',title:'סידור בגרירה',text:'לחיצה ארוכה וגרירה משנות סדר.'},
  {sel:'#root section.sec:not(.nowb) li.task',title:'מחיקה ועוד',text:'החלקה ימינה על משימה: פח ו־⋯.'},
  {sel:'#nowb',title:'לוח <span class="lat">now</span>',text:'גרור לכאן את מה שלעכשיו. החלקה הצידה מורידה.'},
+ {sel:'.arch-mini',title:'ארכיון',text:'⋯ ← ״העברה לארכיון״ מוריד משימה מהרשימה ושומר אותה.'},
  {sel:'#fab',sel2:'#undo',title:'הוספה וחזרה',text:'+ להוספה, ↶ לביטול.'}
 ];
 const vis=sel=>sel&&[...document.querySelectorAll(sel)].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.height});
-function startTour(){
+function startTour(T=TOUR,I=ILL){
   if(tab!=='all'||page!=='main'){tab='all';page='main';ls.set('tab',tab);render()}
   let i=0;const z=document.createElement('div');z.className='tz';document.body.append(z);
   const end=()=>{z.remove();ls.set('tourDone',true);newsMark()};
-  const show=()=>{const s=TOUR[i],n=TOUR.length,el=vis(s.sel);
+  const show=()=>{const s=T[i],n=T.length,el=vis(s.sel);
     if(el)el.scrollIntoView({block:'center'});
     const Z=parseFloat(getComputedStyle(document.documentElement).zoom)||1,H=innerHeight/Z;
     let r=null;
@@ -504,7 +507,7 @@ function startTour(){
     const pad=6,pos=!r?`top:50%;transform:translateY(-50%)`:r.top>H/2?`bottom:${Math.max(12,H-r.top+20)}px`:`top:${Math.min(H-220,r.bottom+20)}px`;
     z.classList.toggle('nohole',!r);
     z.innerHTML=(r?`<div class="hole" style="left:${r.left-pad}px;top:${r.top-pad}px;width:${r.right-r.left+pad*2}px;height:${r.bottom-r.top+pad*2}px"></div>`:'')+
-      `<div class="tc" style="${pos}"><h3>${s.title}</h3><p>${s.text}</p><div class="ill">${ILL[i]()}</div><div class="ft"><div class="dots">${TOUR.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
+      `<div class="tc" style="${pos}"><h3>${s.title}</h3><p>${s.text}</p><div class="ill">${I[i]()}</div><div class="ft"><div class="dots">${T.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>
       <div>${i<n-1?'<button class="sk">דילוג</button>':''}<button class="nx">${i<n-1?'הבא':'יאללה, מתחילים'}</button></div></div></div>`;
     {const tc=z.querySelector('.tc'),b=tc.getBoundingClientRect();   // keep the taller card on screen
      if(b.bottom>innerHeight-8){tc.style.top='';tc.style.transform='';tc.style.bottom='12px'}
@@ -515,7 +518,7 @@ function startTour(){
 }
 let tourAuto=false;
 /* "חדש!" once per feature for whoever already knows the app; a new user gets them in the tour (19.12.2026) */
-const NEWS=[];
+const NEWS=[{id:'arch',sel:'.arch-mini',title:'ארכיון',text:'⋯ ← ״העברה לארכיון״ מוריד משימה מהרשימה ושומר אותה.',ill:ARILL}];
 const newsSeen=()=>{const a=ls.get('news',[]);if(ls.get('wnOv',false)&&!a.includes('ov'))a.push('ov');return a};
 const newsMark=()=>ls.set('news',NEWS.map(n=>n.id));
 function maybeNews(){const S=newsSeen(),u=NEWS.filter(n=>!S.includes(n.id));if(!u.length)return false;tourAuto=true;setTimeout(()=>startTour(u.map(n=>({sel:n.sel,sel2:n.sel2,title:'<span class="nw">חדש!</span> '+n.title,text:n.text})),u.map(n=>n.ill)),500);return true}

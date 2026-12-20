@@ -266,7 +266,7 @@ li.wk-g{list-style:none;display:flex;gap:6px;align-items:center;padding:7px 4px;
 .bf svg{width:12px;height:12px;transform:rotate(-90deg);transition:transform .15s}.nowb.col .bf svg{transform:none}
 .nowb.col>*:not(.bf):not(.now-h):not(.wk-t){display:none!important}.nowb.col{padding-bottom:10px}.nowb.col .nch{display:none}
 .bcnt{display:block;direction:rtl;text-align:center;font:400 13px Heebo,Arial,sans-serif;color:var(--muted);margin-top:2px}
-</style>
+.tc .ill:empty{display:none}</style>
 </head>
 <body>
 <div class="app">
@@ -614,6 +614,7 @@ const ICHK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2
 const MR=(t,q='',x='')=>`<div class="mr"><span class="pl" style="color:${STATUS[0][2]};background:${STATUS[0][3]};padding:2px 8px;font-size:11px">${STATUS[0][1]}</span><span>${t}</span>${x}</div>`;   // a task row as it looks here: a status tag, then the name
 const OVILL=()=>`<div class="ovmini">${[['יום גיוס',['הדפסת שילוט','לסגור בלונים']],['מערכת מידע',['רשימת חיילים','דוח חודשי']]].map(([a,ts])=>`<div class="ovc"><div class="ova"><span>${a}</span></div><ul>${ts.map(t=>`<li class="ovt" style="--sc:var(--s-todo)">${CHK}<span>${t}</span></li>`).join('')}</ul></div>`).join('')}</div>`;
 const PL=(t,s)=>{const st=STATUS.find(x=>x[0]===s);return `<span class="pl" style="color:${st?st[2]:'#a8464f'};background:${st?st[3]:'#fae8e9'}">${t}</span>`};
+const ARILL=()=>'';   // archive (20.12.2026): text and the highlighted button only
 const ILL=[
  ()=>`<div class="row"><span class="ib" style="width:34px;height:34px;font-size:19px">i</span></div>`,
  ()=>`<div class="row" style="flex-wrap:wrap;justify-content:center">${PL('בהמשך','todo')}${PL('בתהליך','prog')}${PL('בוצע','done')}${PL('ממתין לאישור','')}</div><div class="cap">אפשר גם לכתוב סטטוס לבד</div>`,
@@ -624,6 +625,7 @@ const ILL=[
  ()=>`<div style="display:flex;gap:12px;justify-content:center;direction:rtl;padding:2px 4px">${DN.map((d,i)=>`<div style="text-align:center;font-size:13px;${i===4?'color:var(--acc);font-weight:700':''}">${d}<div style="height:6px">${i===1||i===4?'<span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc)"></span>':''}</div></div>`).join('')}</div><div style="margin-top:6px;text-align:center;font-size:14px">ריצה <span class="rp">↻</span></div>`,
  ()=>`<div class="rnmini"><div class="h"><b>2/4</b>משימות חוזרות</div>${[['ג׳','ישיבת צוות',1],['ה׳','דוח שבועי'],['','גיבוי מסמכים']].map(([d,t,dn])=>`<div class="r${dn?' dn':''}"><span class="d">${d||'לשבץ'}</span><span>${t}</span></div>`).join('')}</div>`,
  OVILL,
+ ARILL,
  ()=>`<div class="row" style="gap:22px"><div><div class="cb u">${$('undo').innerHTML}</div><div class="cap">ביטול</div></div><div><div class="cb f">+</div><div class="cap">הוספה</div></div></div>`
 ];
 const TOUR=[
@@ -636,6 +638,7 @@ const TOUR=[
  {sel:'#wkb',title:'<span class="lat">this week</span>',text:'גוררים משימה ליום. ⋯ ← ↻ הופך משימה לשבועית: בכל יום ראשון היא חוזרת ל״לשבץ השבוע״. ☰ ▦ מחליפים תצוגה. לחיצה ארוכה על יום פותחת משימה חדשה לאותו יום. הלוח משותף לכולם.'},
  {sel:'#wkb .rn-b',title:'משימות חוזרות',text:'↻ פותח פתק עם כל המשימות החוזרות של השבוע: מה כבר שובץ, מה מחכה לשיבוץ, ובחירת יום בלחיצה.'},
  {sel:'.ov-b',sel2:'.srch-b',title:'מבט על וחיפוש',text:'⊞ מציג את כל הקטגוריות זו לצד זו. 🔍 מחפש משימה.'},
+ {sel:'.arch-mini',title:'ארכיון',text:'⋯ ← ״העברה לארכיון״ מוריד משימה מהרשימה ושומר אותה.'},
  {sel:'#fab',sel2:'#undo',title:'הוספה וביטול',text:'+ להוספת משימה או קטגוריה, ↶ לביטול הפעולה האחרונה. ההסבר נמצא תמיד ב־i.'}
 ];
 const vis=sel=>sel&&[...document.querySelectorAll(sel)].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.height});
@@ -663,7 +666,7 @@ function startTour(T=TOUR,I=ILL){
 }
 let tourAuto=false;
 /* "חדש!" once per feature for whoever already knows the app; a new user gets them in the tour (19.12.2026) */
-const NEWS=[];
+const NEWS=[{id:'arch',sel:'.arch-mini',title:'ארכיון',text:'⋯ ← ״העברה לארכיון״ מוריד משימה מהרשימה ושומר אותה.',ill:ARILL}];
 const newsSeen=()=>{const a=ls.get('news',[]);if(ls.get('wnOv',false)&&!a.includes('ov'))a.push('ov');return a};
 const newsMark=()=>ls.set('news',NEWS.map(n=>n.id));
 function maybeNews(){const S=newsSeen(),u=NEWS.filter(n=>!S.includes(n.id));if(!u.length)return false;tourAuto=true;setTimeout(()=>startTour(u.map(n=>({sel:n.sel,sel2:n.sel2,title:'<span class="nw">חדש!</span> '+n.title,text:n.text})),u.map(n=>n.ill)),500);return true}

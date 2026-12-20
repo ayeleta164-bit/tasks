@@ -183,7 +183,7 @@ li.task{position:relative}
 .nowb.col>*:not(.bf):not(.now-h):not(.wk-t){display:none!important}.nowb.col{padding-bottom:10px}.nowb.col .nch{display:none}
 .bcnt{display:block;direction:rtl;text-align:center;font:400 13px Heebo,Arial,sans-serif;color:var(--muted);margin-top:2px}
 .qp{position:fixed;inset:0;z-index:90;background:rgba(53,40,41,.28);display:flex;align-items:center;justify-content:center;padding:24px}.qp-c{background:var(--bg);border-radius:24px;padding:18px 16px 14px;width:min(300px,100%);box-shadow:0 16px 40px rgba(60,30,40,.22);text-align:center;font-family:Fredoka,Heebo,sans-serif}.qp-c h3{font:700 30px "Amatic SC",cursive;margin:0;color:var(--ink)}.qp-c p{font-size:14.5px;color:var(--ink);margin:2px 0 12px}.qp-c button{display:block;width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px;font:500 15px Fredoka,Heebo,sans-serif;color:var(--ink);margin-top:8px;cursor:pointer;line-height:1.2}.qp-c button small{display:block;font-size:11.5px;color:var(--muted);font-weight:400}.qp-c button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.qp-c button.on small{color:#fff;opacity:.85}.qp-c button.qx{border:0;background:none;color:var(--muted);font-size:13.5px;padding:6px}
-</style>
+.tc .ill:empty{display:none}</style>
 </head>
 <body>
 <div class="app">
@@ -492,6 +492,7 @@ function render(){
 const ICHK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const MR=(t,q='',x='')=>`<div class="mr"><span class="mq ${q}">${q==='d'?ICHK:''}</span><span>${t}</span>${x}</div>`;
 const OVILL=()=>`<div class="ovmini">${[['סטודיו',['לתאם שיעור','להזמין מזרנים']],['בית',['כביסה','לקנות חלב']]].map(([a,ts])=>`<div class="ovc"><div class="ova"><span>${a}</span></div><ul>${ts.map(t=>`<li class="ovt" style="--sc:var(--s-todo)">${CHK}<span>${t}</span></li>`).join('')}</ul></div>`).join('')}</div>`;
+const ARILL=()=>'';   // archive (20.12.2026): text and the highlighted button only
 const ILL=[
  ()=>`<div class="mt">${[['all','הכל',1],['pilates','סטודיו'],['home','בית']].map(([i,n,on])=>`<div class="${on?'on':''}">${icon(i)}${n}</div>`).join('')}</div>`,
  ()=>`<div class="row">${[['','לביצוע'],['d','בוצע'],['p','בתהליך']].map(([q,c],k)=>(k?'<span class="ar">←</span>':'')+`<div><div class="mq ${q}" style="width:26px;height:26px;margin:auto">${q==='d'?ICHK:''}</div><div class="cap">${c}</div></div>`).join('')}</div>`,
@@ -500,6 +501,7 @@ const ILL=[
  ()=>`<div class="sw">${MR('מזרנים','','<span class="tp" style="left:14px;top:6px"></span>')}<span class="rb">⋯</span><span class="rb">${TRASH}</span></div><div class="ar">→</div>`,
  ()=>`<div class="nb"><b>now</b>${MR('לתאם שיעור')}</div><div class="ar">↑</div>`+MR('להזמין מזרנים','','<span class="tp" style="left:40px;top:6px"></span>'),
  OVILL,
+ ARILL,
  ()=>`<div class="row" style="gap:22px"><div><div class="cb u">${$('undo').innerHTML}</div><div class="cap">ביטול</div></div><div><div class="cb f">+</div><div class="cap">הוספה</div></div></div>`
 ];
 const TOUR=[
@@ -510,6 +512,7 @@ const TOUR=[
  {sel:'#root section.sec:not(.nowb) li.task',title:'מחיקה ועוד',text:'החלקה ימינה על משימה: פח ו־⋯.'},
  {sel:'#nowb',title:'לוח <span class="lat">now</span>',text:'גררי לכאן את מה שלעכשיו. החלקה הצידה מורידה.'},
  {sel:'.ov-b',title:'מבט על',text:'⊞ מציג את כל התחומים זה לצד זה. לחיצה ארוכה וגרירה מזיזות משימה, גם לקטגוריה אחרת.'},
+ {sel:'.arch-mini',title:'ארכיון',text:'⋯ ← ״העברה לארכיון״ מוריד משימה מהרשימה ושומר אותה.'},
  {sel:'#fab',sel2:'#undo',title:'הוספה וחזרה',text:'+ להוספה, ↶ לביטול.'}
 ];
 const vis=sel=>sel&&[...document.querySelectorAll(sel)].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.height});
@@ -537,7 +540,7 @@ function startTour(T=TOUR,I=ILL){
 }
 let tourAuto=false;
 /* "חדש!" once per feature for whoever already knows the app; a new user gets them in the tour (19.12.2026) */
-const NEWS=[{id:'ov',sel:'.ov-b',title:"<span class=\"lat\">What's new</span> · מבט על",text:'כפתור ⊞ חדש למעלה: כל התחומים זה לצד זה, בכתב קטן עם ריבוע סטטוס. לחיצה על משימה קופצת אליה, ולחיצה ארוכה וגרירה מזיזות אותה.',ill:OVILL}];
+const NEWS=[{id:'ov',sel:'.ov-b',title:"<span class=\"lat\">What's new</span> · מבט על",text:'כפתור ⊞ חדש למעלה: כל התחומים זה לצד זה, בכתב קטן עם ריבוע סטטוס. לחיצה על משימה קופצת אליה, ולחיצה ארוכה וגרירה מזיזות אותה.',ill:OVILL},{id:'arch',sel:'.arch-mini',title:'ארכיון',text:'⋯ ← ״העברה לארכיון״ מוריד משימה מהרשימה ושומר אותה.',ill:ARILL}];
 const newsSeen=()=>{const a=ls.get('news',[]);if(ls.get('wnOv',false)&&!a.includes('ov'))a.push('ov');return a};
 const newsMark=()=>ls.set('news',NEWS.map(n=>n.id));
 function maybeNews(){const S=newsSeen(),u=NEWS.filter(n=>!S.includes(n.id));if(!u.length)return false;tourAuto=true;setTimeout(()=>startTour(u.map(n=>({sel:n.sel,sel2:n.sel2,title:'<span class="nw">חדש!</span> '+n.title,text:n.text})),u.map(n=>n.ill)),500);return true}
