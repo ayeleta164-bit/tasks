@@ -1595,12 +1595,17 @@ window.addEventListener('focus',refresh);
 setInterval(refresh,60000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
-/* swiping left on the archive page or the overview goes back home (20.12.2026) */
-(()=>{let sx=null,sy=0,op=false;
-document.addEventListener('touchstart',e=>{if(page!=='arch'&&page!=='ov'||e.touches.length>1){sx=null;return}const p=e.touches[0];sx=p.clientX;sy=p.clientY;op=[...document.querySelectorAll('.ra')].some(a=>a.offsetWidth>2)},{passive:true});
-document.addEventListener('touchend',e=>{if(sx==null)return;const p=e.changedTouches[0],dx=p.clientX-sx,dy=p.clientY-sy;sx=null;
-  if(op||dx>-70||Math.abs(dy)>Math.abs(dx)/2||(typeof dragEnd!=='undefined'&&Date.now()-dragEnd<400)||document.querySelector('.qp,#sheet.open'))return;
-  page='main';render();window.scrollTo(0,0)},{passive:true});})();
+/* swiping left on the archive page or the overview goes back home: the page follows the finger (20.12.2026) */
+(()=>{let sx=null,sy=0,op=false,dir=0,dx=0;const R=()=>document.getElementById('root');
+const reset=()=>{const r=R();r.style.transition='';r.style.transform='';r.style.opacity=''};
+document.addEventListener('touchstart',e=>{sx=null;if(page!=='arch'&&page!=='ov'||e.touches.length>1)return;const p=e.touches[0];sx=p.clientX;sy=p.clientY;dir=0;dx=0;op=[...document.querySelectorAll('.ra')].some(a=>a.offsetWidth>2)},{passive:true});
+document.addEventListener('touchmove',e=>{if(sx==null||op)return;const p=e.touches[0],x=p.clientX-sx,y=p.clientY-sy;
+  if(!dir){if(Math.abs(x)<10&&Math.abs(y)<10)return;dir=Math.abs(x)>Math.abs(y)*1.5&&x<0&&!document.querySelector('.qp,#sheet.open,body.dragging')&&!(typeof dragEnd!=='undefined'&&Date.now()-dragEnd<400)?1:-1}
+  if(dir!==1)return;dx=Math.min(0,x);const r=R();r.style.transition='none';r.style.transform=`translateX(${dx}px)`;r.style.opacity=String(1-Math.min(.5,-dx/innerWidth*.6))},{passive:true});
+const end=()=>{if(sx==null)return;sx=null;if(dir!==1)return;const r=R();r.style.transition='transform .18s ease-out,opacity .18s ease-out';
+  if(dx<-innerWidth*.25){r.style.transform=`translateX(${-innerWidth}px)`;r.style.opacity='0';setTimeout(()=>{page='main';render();window.scrollTo(0,0);r.style.transition='none';reset()},180)}
+  else{r.style.transform='';r.style.opacity='';setTimeout(reset,200)}};
+document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true});})();
 }
 </script>
 </body>
