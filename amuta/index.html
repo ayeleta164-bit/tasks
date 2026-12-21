@@ -266,7 +266,7 @@ li.wk-g{list-style:none;display:flex;gap:6px;align-items:center;padding:7px 4px;
 .bf svg{width:12px;height:12px;transform:rotate(-90deg);transition:transform .15s}.nowb.col .bf svg{transform:none}
 .nowb.col>*:not(.bf):not(.now-h):not(.wk-t){display:none!important}.nowb.col{padding-bottom:10px}.nowb.col .nch{display:none}
 .bcnt{display:block;direction:rtl;text-align:center;font:400 13px Heebo,Arial,sans-serif;color:var(--muted);margin-top:2px}
-.tc .ill:empty{display:none}</style>
+.tc .ill:empty{display:none}#root section.sec.cdrop{box-shadow:0 0 0 2px var(--s-prog);transition:box-shadow .15s}</style>
 </head>
 <body>
 <div class="app">
@@ -1172,8 +1172,10 @@ document.addEventListener('keydown',e=>{
   if(onBoard){const co=cur[BK_O]||0,nx=tasks.filter(x=>x[BK_ON]&&!x.arch&&(up?(x[BK_O]||0)<co:(x[BK_O]||0)>co)).sort((a,b)=>up?b[BK_O]-a[BK_O]:a[BK_O]-b[BK_O])[0];
     n[BK_ON]=true;n[BK_O]=nx?(co+nx[BK_O])/2:co+(up?-1:1);
     if(cur[BK_B]){const [ba,bg]=cur[BK_B].split('|');n[BK_B]=cur[BK_B];n.a=ba;if(bg!=null)n.g=bg}}   // a new line inside a block stays in it
+  const wkD=tx.closest('#wkb [data-day]'),onWk=!onBoard&&tx.closest('#wkb');   // Enter on the weekly board: the new task goes on the same day, right after (21.12.2026)
+  if(onWk){if(wkD){n.day=wkD.dataset.day;n.dayO=(cur.day===n.day?cur.dayO||0:0)+(up?-0.5:0.5)}else if(cur.wkp)n.wkp=cur.wkp}
   tasks.push(n);renderLater=false;render();
-  const li=document.querySelector(`li.task[data-id="${n.id}"]`);
+  const li=document.querySelector(`${onWk?'#wkb ':''}li.task[data-id="${n.id}"]`)||document.querySelector(`li.task[data-id="${n.id}"]`);
   if(li)startEdit(li);
   // Enter on the board adds a task that lives only on the board
   // a new task is stored only once it has text (on Enter or when leaving it)
@@ -1437,6 +1439,8 @@ document.addEventListener('pointerdown',e=>{
     wkT=wkTarget(ev);wkMark(wkT);if(wkT){if(board)board.classList.remove('drop');over=false;out=false;li.style.opacity='';follow(li,ev,false);return}   // over a day of the weekly board
     if(board&&!inNow){const r=board.getBoundingClientRect();over=ev.clientY<r.bottom-8;board.classList.toggle('drop',over)}
     if(inNow&&board){const r=board.getBoundingClientRect();out=ev.clientY>r.bottom+10||ev.clientY<r.top-10;li.style.opacity=out?.55:''}
+      if(!inNow){const ch=[...document.querySelectorAll('#root section.sec.closed[data-area]')].find(S=>{const r=S.getBoundingClientRect();return r.height&&ev.clientY>=r.top&&ev.clientY<r.bottom});   // over a folded area: drop into it (21.12.2026)
+        document.querySelectorAll('#root section.sec.cdrop').forEach(S=>{if(S!==ch)S.classList.remove('cdrop')});li._cd=ch?ch.dataset.area:null;if(ch){ch.classList.add('cdrop');follow(li,ev,false);return}}
     if(!over&&!out){
       let tgt=li.parentNode;
       if(!inNow){const hit=[...document.querySelectorAll('ul.sortable:not(.nowlist)')].find(u=>{const r=(u.closest('.gblk')||u).getBoundingClientRect();return r.height&&ev.clientY>=r.top&&ev.clientY<r.bottom});if(hit)tgt=hit}
@@ -1462,6 +1466,9 @@ document.addEventListener('pointerdown',e=>{
     if(!mv){document.querySelectorAll('.gblk.tmp').forEach(x=>x.remove());settle(li);const t0=get(li.dataset.id);
       if(inNow){if(t0)t0.a?openNowChoice(t0):openTask(t0.id)}else if(t0){closeRA();openTask(t0.id)}return}   // a long press opens what ⋯ opens (a task with no area on now: the task menu, to file it); a swipe shows ⋯ and the bin (16.12.2026)
     if(inNow&&out){li.style.opacity='';const t1=get(li.dataset.id);settle(li,()=>{if(!t1)return;if(t1.a)toNow(t1,false);else{render();openNowChoice(t1)}});return}   // dragged off the board: back to the list
+    if(li._cd&&mv&&!inNow){const a=li._cd,t=get(li.dataset.id);li._cd=null;document.querySelectorAll('#root section.sec.cdrop').forEach(S=>S.classList.remove('cdrop'));document.querySelectorAll('.gblk.tmp').forEach(x=>{if(!x.contains(li))x.remove()});
+      if(li.nextElementSibling!==origNext)flipInsert(ul,li,origNext);
+      settle(li,()=>{if(!t||t.a===a)return render();confirmMove(t,a,null).then(y=>{if(y){t.order=nextOrder();t.a=a;delete t.g;render();safe(store.putTask(t))}else render()})});return}   // dropped on a folded area (21.12.2026)
     const t=get(li.dataset.id);
     const dropTmp=()=>document.querySelectorAll('.gblk.tmp').forEach(x=>{if(!x.contains(li))x.remove()});
     if(over){board.classList.remove('drop');dropTmp();if(li.nextElementSibling!==origNext)flipInsert(ul,li,origNext);

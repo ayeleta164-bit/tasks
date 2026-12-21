@@ -178,7 +178,7 @@ li.task{position:relative}
 .nowb.col>*:not(.bf):not(.now-h):not(.wk-t){display:none!important}.nowb.col{padding-bottom:10px}.nowb.col .nch{display:none}
 .bcnt{display:block;direction:rtl;text-align:center;font:400 13px Heebo,Arial,sans-serif;color:var(--muted);margin-top:2px}
 .qp{position:fixed;inset:0;z-index:90;background:rgba(53,40,41,.28);display:flex;align-items:center;justify-content:center;padding:24px}.qp-c{background:var(--bg);border-radius:24px;padding:18px 16px 14px;width:min(300px,100%);box-shadow:0 16px 40px rgba(60,30,40,.22);text-align:center;font-family:Fredoka,Heebo,sans-serif}.qp-c h3{font:700 30px "Amatic SC",cursive;margin:0;color:var(--ink)}.qp-c p{font-size:14.5px;color:var(--ink);margin:2px 0 12px}.qp-c button{display:block;width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px;font:500 15px Fredoka,Heebo,sans-serif;color:var(--ink);margin-top:8px;cursor:pointer;line-height:1.2}.qp-c button small{display:block;font-size:11.5px;color:var(--muted);font-weight:400}.qp-c button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.qp-c button.on small{color:#fff;opacity:.85}.qp-c button.qx{border:0;background:none;color:var(--muted);font-size:13.5px;padding:6px}
-.tc .ill:empty{display:none}</style>
+.tc .ill:empty{display:none}#root section.sec.cdrop{box-shadow:0 0 0 2px var(--s-prog);transition:box-shadow .15s}</style>
 </head>
 <body>
 <div class="app">
@@ -1139,6 +1139,8 @@ document.addEventListener('pointerdown',e=>{
     ev.preventDefault();if(!mv&&MV(ev,sx,sy))mv=true;
     if(board&&!inNow){const r=board.getBoundingClientRect();over=ev.clientY<r.bottom-8;board.classList.toggle('drop',over)}
     if(inNow&&board){const r=board.getBoundingClientRect();out=ev.clientY>r.bottom+10||ev.clientY<r.top-10;li.style.opacity=out?.55:''}
+      if(!inNow){const ch=[...document.querySelectorAll('#root section.sec.closed[data-area]')].find(S=>{const r=S.getBoundingClientRect();return r.height&&ev.clientY>=r.top&&ev.clientY<r.bottom});   // over a folded area: drop into it (21.12.2026)
+        document.querySelectorAll('#root section.sec.cdrop').forEach(S=>{if(S!==ch)S.classList.remove('cdrop')});li._cd=ch?ch.dataset.area:null;if(ch){ch.classList.add('cdrop');follow(li,ev,false);return}}
     if(!over&&!out){
       let tgt=li.parentNode;
       if(!inNow){const hit=[...document.querySelectorAll('ul.sortable:not(.nowlist)')].find(u=>{const r=(u.closest('.gblk')||u).getBoundingClientRect();return r.height&&ev.clientY>=r.top&&ev.clientY<r.bottom});if(hit)tgt=hit}
@@ -1163,6 +1165,9 @@ document.addEventListener('pointerdown',e=>{
     if(!mv){document.querySelectorAll('.gblk.tmp').forEach(x=>x.remove());settle(li);const t0=get(li.dataset.id);
       if(inNow){if(t0)t0.a?openNowChoice(t0):openTask(t0.id)}else if(t0){closeRA();openTask(t0.id)}return}   // a long press opens what ⋯ opens (a task with no area on now: the task menu, to file it); a swipe shows ⋯ and the bin (16.12.2026)
     if(inNow&&out){li.style.opacity='';const t1=get(li.dataset.id);settle(li,()=>{if(!t1)return;if(t1.a)toNow(t1,false);else{render();openNowChoice(t1)}});return}   // dragged off the board: back to the list
+    if(li._cd&&mv&&!inNow){const a=li._cd,t=get(li.dataset.id);li._cd=null;document.querySelectorAll('#root section.sec.cdrop').forEach(S=>S.classList.remove('cdrop'));document.querySelectorAll('.gblk.tmp').forEach(x=>{if(!x.contains(li))x.remove()});
+      if(li.nextElementSibling!==origNext)flipInsert(ul,li,origNext);
+      settle(li,()=>{if(!t||t.a===a)return render();confirmMove(t,a,null).then(y=>{if(y){t.order=nextOrder();t.a=a;delete t.g;render();safe(store.putTask(t))}else render()})});return}   // dropped on a folded area (21.12.2026)
     const t=get(li.dataset.id);
     const dropTmp=()=>document.querySelectorAll('.gblk.tmp').forEach(x=>{if(!x.contains(li))x.remove()});
     if(over){board.classList.remove('drop');dropTmp();if(li.nextElementSibling!==origNext)flipInsert(ul,li,origNext);
