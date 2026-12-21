@@ -185,7 +185,7 @@ li.task{position:relative}
 .flt-m div{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 12px;border-radius:10px;font-size:16px;cursor:pointer}
 .flt-m div.on{background:var(--icf);font-weight:600}.flt-m div i{font-style:normal;color:var(--muted);font-size:13px}
 li.task.flt-h,.gblk.flt-h,section.sec.flt-e{display:none!important}
-</style>
+.ncs{gap:10px;align-items:center}.nc-o{width:36px;height:36px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;flex:none}.nc-o.on{border:3px solid var(--ink,#2c2c3a);box-shadow:inset 0 0 0 2px #fff}</style>
 </head>
 <body>
 <div class="app">
@@ -866,21 +866,23 @@ function qGo(id){const t=get(id);q=null;if(!t){render();return}
 
 /* area and group menus: rename, note, delete */
 function openAreaMenu(aid){
-  const A=areaOf(aid);if(!A)return;$('panel').innerHTML='';let ic=A.icon,armed=false;
+  const A=areaOf(aid);if(!A)return;$('panel').innerHTML='';let ic=A.icon,nc=A.nc||'',armed=false;
   const n=tasks.filter(t=>t.a===aid).length;
   const draw=()=>{const cur=$('mName')?$('mName').value:A.name;
     $('panel').innerHTML=`<div class="tape"></div><input type="text" id="mName" value="${esc(cur)}" autocomplete="off">
       <div class="lbl">אייקון</div><div class="opts">${PICK.map(k=>`<button type="button" class="opt ${ic===k?'on':''}" data-ic="${k}" style="padding:4px 8px" aria-label="${k}">${ICONS[k]}</button>`).join('')}</div>
+      <div class="lbl">צבע ב־now</div><div class="opts ncs">${NC.map(c=>`<button type="button" class="nc-o${nc===c?' on':''}" data-nc="${c}" style="background:${c}" aria-label="צבע"></button>`).join('')}<button type="button" class="opt${nc==='none'||(!nc&&!NC_AUTO)?' on':''}" data-nc="none">בלי</button></div>
       <div class="lbl2">הערה</div><textarea id="mNote" rows="2">${esc($('mNote')?$('mNote').value:noteOf(aid))}</textarea>
       <div class="act"><button class="btn" data-x="arch"${ARCHIVE?'':' hidden'}>העברה לארכיון</button><button class="btn del" data-x="del" style="flex:1">${armed?'למחוק את התחום'+(n?` ואת ${n} המשימות שבו`:'')+'?':'מחיקת התחום'}</button></div>`;
     $('panel').querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{ic=b.dataset.ic;draw()});
+    $('panel').querySelectorAll('[data-nc]').forEach(b=>b.onclick=()=>{nc=b.dataset.nc;draw()});
     $('panel').querySelector('[data-x=arch]').onclick=()=>{const f=onClose;onClose=null;f&&f();$('sheet').classList.remove('open');archiveArea(aid)};
     $('panel').querySelector('[data-x=del]').onclick=()=>{if(!armed){armed=true;draw();return}
       onClose=null;$('sheet').classList.remove('open');
       deleteArea(aid)};
   };
-  onClose=()=>{const v=($('mName').value||'').trim();setNote(aid,null,$('mNote').value);if((v&&v!==A.name)||ic!==A.icon)safe((async()=>{await ensureAreasStored();
-    const S=storedAreas.find(x=>x.id===aid);if(!S)return;if(v)S.name=v;S.icon=ic;render();await store.putArea(S)})())};
+  onClose=()=>{const v=($('mName').value||'').trim();setNote(aid,null,$('mNote').value);if((v&&v!==A.name)||ic!==A.icon||nc!==(A.nc||''))safe((async()=>{await ensureAreasStored();
+    const S=storedAreas.find(x=>x.id===aid);if(!S)return;if(v)S.name=v;S.icon=ic;if(nc)S.nc=nc;else delete S.nc;render();await store.putArea(S)})())};
   draw();openSheet();
 }
 function openGroupMenu(aid,g){
@@ -1350,6 +1352,12 @@ document.addEventListener('click',e=>{const m=e.target.closest('.flt-m [data-f]'
   if(e.target.closest('.flt-b')){if(e.target.closest('[data-fx]')){flt='all';ls.set('flt',flt);fOpen=false}else fOpen=!fOpen;applyFlt();return}
   if(fOpen&&!e.target.closest('.flt-m')){fOpen=false;applyFlt()}},true);
 })();
+
+/* a colour per area on the now board (21.12.2026): chosen in the area's ⋯ menu */
+const NC=["#cc8396", "#dcaab5", "#b06a7f", "#e3bfc8", "#9e7a86", "#c9a3ae", "#a8909a", "#d7c3c9", "#7f86a8", "#b7b0c9", "#6a6783", "#bdbdc4", "#7d79c6", "#9b8fd0", "#5e5a8c", "#a3a0b5", "#8c5a60", "#c49ca1", "#6e4a4f", "#b98b8f", "#a8777c", "#d8b9bc", "#8f7f80", "#c7b8b4", "#2f4b7c", "#7d8fb0", "#4f6a99", "#a9b6cc", "#3d4f6e", "#8fa1c0", "#6f7c93", "#b8c2d4"],NC_AUTO=false;
+function ncOf(aid){const A=areaOf(aid);if(!A||A.nc==='none')return null;if(A.nc)return A.nc;if(!NC_AUTO)return null;const i=areas().findIndex(x=>x.id===aid);return i<0?null:NC[i%4]}
+function applyNC(){document.querySelectorAll('#nowb li.task').forEach(li=>{const t=get(li.dataset.id),c=t&&t.a?ncOf(t.a):null;if(!c)return;li.style.setProperty('--sc',c);const tx=li.querySelector('.tx');if(tx)tx.style.color=c})}
+{const r1=render;render=function(...a){const x=r1.apply(this,a);try{applyNC()}catch(e){}return x}}
 }
 </script>
 </body>
