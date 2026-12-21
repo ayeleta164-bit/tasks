@@ -525,7 +525,7 @@ function startTour(T=TOUR,I=ILL){
 }
 let tourAuto=false;
 /* "חדש!" once per feature for whoever already knows the app; a new user gets them in the tour (19.12.2026) */
-const NEWS=[{id:'arch',sel:'.arch-mini',title:'ארכיון',text:'⋯ ← ״העברה לארכיון״ מוריד משימה מהרשימה ושומר אותה.',ill:ARILL}];
+const NEWS=[{id:'arch',sel:'.arch-mini',title:'ארכיון',text:'⋯ ← ״העברה לארכיון״ מוריד משימה מהרשימה ושומר אותה.',ill:ARILL},{id:'nc',sel:'#root section.sec .sec-h .dm',title:'צבע לכל תחום ב־now',text:'⋯ ליד תחום ← ״צבע ב־now״. המשימות של התחום יופיעו ב־now בצבע שבחרת.',ill:ARILL}];
 const newsSeen=()=>{const a=ls.get('news',[]);if(ls.get('wnOv',false)&&!a.includes('ov'))a.push('ov');return a};
 const newsMark=()=>ls.set('news',NEWS.map(n=>n.id));
 function maybeNews(){const S=newsSeen(),u=NEWS.filter(n=>!S.includes(n.id));if(!u.length)return false;tourAuto=true;setTimeout(()=>startTour(u.map(n=>({sel:n.sel,sel2:n.sel2,title:'<span class="nw">חדש!</span> '+n.title,text:n.text})),u.map(n=>n.ill)),500);return true}
