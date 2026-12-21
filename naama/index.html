@@ -1353,7 +1353,7 @@ document.addEventListener('click',e=>{const m=e.target.closest('.flt-m [data-f]'
 })();
 
 /* a colour per area on the now board (21.12.2026): chosen in the area's ⋯ menu */
-const NC=["#cc8396", "#dcaab5", "#b06a7f", "#e3bfc8", "#9e7a86", "#c9a3ae", "#a8909a", "#d7c3c9", "#7f86a8", "#b7b0c9", "#6a6783", "#bdbdc4", "#7d79c6", "#9b8fd0", "#5e5a8c", "#a3a0b5", "#8c5a60", "#c49ca1", "#6e4a4f", "#b98b8f", "#a8777c", "#d8b9bc", "#8f7f80", "#c7b8b4", "#2f4b7c", "#7d8fb0", "#4f6a99", "#a9b6cc", "#3d4f6e", "#8fa1c0", "#6f7c93", "#b8c2d4"],NC_AUTO=false;
+const NC=["#cc8396", "#dcaab5", "#b06a7f", "#e3bfc8", "#9e7a86", "#c9a3ae", "#a8909a", "#d7c3c9", "#7f86a8", "#b7b0c9", "#6a6783", "#bdbdc4", "#7d79c6", "#9b8fd0", "#5e5a8c", "#a3a0b5", "#8c5a60", "#c49ca1", "#6e4a4f", "#b98b8f", "#a8777c", "#d8b9bc", "#8f7f80", "#c7b8b4", "#2f4b7c", "#7d8fb0", "#4f6a99", "#a9b6cc", "#3d4f6e", "#8fa1c0", "#6f7c93", "#b8c2d4", "#5f7f5a", "#8fab86", "#3f5f45", "#b5c9ad", "#6e8f73", "#a3b899", "#4d6b5c", "#c8d6c0", "#a8423f", "#c96b66", "#7e2f30", "#d9938d", "#b55450", "#e3b2ad", "#8f4a48", "#c47f7a", "#d07a3a", "#e0a06a", "#b5612a", "#ecc199", "#c98b5a", "#f0b37a", "#9e5a2e", "#e6cfb5"],NC_AUTO=false;
 function ncOf(aid){const A=areaOf(aid);if(!A||A.nc==='none')return null;if(A.nc)return A.nc;if(!NC_AUTO)return null;const i=areas().findIndex(x=>x.id===aid);return i<0?null:NC[i%4]}
 function applyNC(){document.querySelectorAll('#nowb li.task').forEach(li=>{const t=get(li.dataset.id),c=t&&t.a?ncOf(t.a):null;if(!c)return;li.style.setProperty('--sc',c);const tx=li.querySelector('.tx');if(tx)tx.style.color=c})}
 {const r1=render;render=function(...a){const x=r1.apply(this,a);try{applyNC()}catch(e){}return x}}
