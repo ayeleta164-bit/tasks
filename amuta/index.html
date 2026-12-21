@@ -1346,6 +1346,10 @@ function rnClick(e){const x=e.target;if(x.closest('[data-rx]')){closeRN();return
 const wkTarget=ev=>{const b=$('wkb');if(!b)return null;const r=b.getBoundingClientRect();if(ev.clientY<r.top||ev.clientY>r.bottom||ev.clientX<r.left||ev.clientX>r.right)return null;
   return [...b.querySelectorAll('[data-day]')].find(x=>{const q=x.getBoundingClientRect();return ev.clientX>=q.left&&ev.clientX<=q.right&&ev.clientY>=q.top&&ev.clientY<=q.bottom})||null};
 const wkMark=el=>document.querySelectorAll('#wkb .drop').forEach(x=>{if(x!==el)x.classList.remove('drop')})||(el&&el.classList.add('drop'));
+/* a tap on a day's white card or empty space also opens a new task for that day, like + in the lists (21.12.2026) */
+document.addEventListener('click',e=>{if(page!=='main'||Date.now()-dragEnd<400||document.body.classList.contains('wkdrag'))return;
+  const D=e.target.closest('#wkb .wk-d1')||(e.target.closest('#wkb .wk-d .wkl')&&e.target.closest('#wkb .wk-d'));if(!D||!D.dataset.day||e.target.closest('li.task,button,[data-act]'))return;
+  openAdd(tab==='all'?null:tab);draft.day=D.dataset.day;drawAdd()});
 /* a long press on a day (not on a task) opens a new task for that day (18.12.2026) */
 document.addEventListener('pointerdown',e=>{
   const D=e.target.closest('#wkb .wk-d,#wkb .wk-c,#wkb .wk-d1');if(!D||e.target.closest('li.task,button'))return;
