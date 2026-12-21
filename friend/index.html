@@ -183,7 +183,14 @@ li.task{position:relative}
 .nowb.col>*:not(.bf):not(.now-h):not(.wk-t){display:none!important}.nowb.col{padding-bottom:10px}.nowb.col .nch{display:none}
 .bcnt{display:block;direction:rtl;text-align:center;font:400 13px Heebo,Arial,sans-serif;color:var(--muted);margin-top:2px}
 .qp{position:fixed;inset:0;z-index:90;background:rgba(53,40,41,.28);display:flex;align-items:center;justify-content:center;padding:24px}.qp-c{background:var(--bg);border-radius:24px;padding:18px 16px 14px;width:min(300px,100%);box-shadow:0 16px 40px rgba(60,30,40,.22);text-align:center;font-family:Fredoka,Heebo,sans-serif}.qp-c h3{font:700 30px "Amatic SC",cursive;margin:0;color:var(--ink)}.qp-c p{font-size:14.5px;color:var(--ink);margin:2px 0 12px}.qp-c button{display:block;width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px;font:500 15px Fredoka,Heebo,sans-serif;color:var(--ink);margin-top:8px;cursor:pointer;line-height:1.2}.qp-c button small{display:block;font-size:11.5px;color:var(--muted);font-weight:400}.qp-c button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.qp-c button.on small{color:#fff;opacity:.85}.qp-c button.qx{border:0;background:none;color:var(--muted);font-size:13.5px;padding:6px}
-.tc .ill:empty{display:none}#root section.sec.cdrop{box-shadow:0 0 0 2px var(--s-prog);transition:box-shadow .15s}</style>
+.tc .ill:empty{display:none}#root section.sec.cdrop{box-shadow:0 0 0 2px var(--s-prog);transition:box-shadow .15s}.fold-row.has-flt{justify-content:space-between;align-items:center;position:relative}
+.flt-b{display:inline-flex;align-items:center;gap:5px;border:none;background:none;color:var(--muted);font:400 13px inherit;font-family:inherit;padding:5px 4px;border-radius:999px;cursor:pointer}
+.flt-b span{font-size:13px}.flt-b.on{background:var(--acc,var(--s-prog));color:#fff;padding:3px 10px;line-height:1.2}.flt-b .fx{opacity:.85;margin-right:4px;font-size:11px;padding:2px}
+.flt-m{position:absolute;right:0;top:34px;z-index:30;background:var(--card);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.14);padding:6px;min-width:190px;direction:rtl}
+.flt-m div{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 12px;border-radius:10px;font-size:16px;cursor:pointer}
+.flt-m div.on{background:var(--icf);font-weight:600}.flt-m div i{font-style:normal;color:var(--muted);font-size:13px}
+li.task.flt-h,.gblk.flt-h,section.sec.flt-e{display:none!important}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1331,6 +1338,30 @@ const end=()=>{if(sx==null)return;sx=null;if(dir!==1)return;const r=R();r.style.
   if(dx<-innerWidth*.25){r.style.transform=`translateX(${-innerWidth}px)`;r.style.opacity='0';setTimeout(()=>{page='main';render();window.scrollTo(0,0);r.style.transition='none';reset()},180)}
   else{r.style.transform='';r.style.opacity='';setTimeout(reset,200)}};
 document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true});})();
+
+/* filter (21.12.2026): the funnel above the areas shows only now / in progress / to do / done; the now board is not filtered */
+(()=>{let flt=ls.get('flt','all'),fOpen=false;
+const FIC='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.4V18l-3.6 2v-7.6z"/></svg>';
+const FL=()=>[['all','הכל'],['now','now'],['prog',STATUS[1][1]],['todo',STATUS[0][1]],['done','בוצעו']];
+const fOk=(t,k)=>k==='all'||(k==='now'?!!t[BK_ON]:(STATUS.find(x=>x[0]===t.s)?t.s:'todo')===k);
+function applyFlt(){if(page!=='main')return;const root=$('root');let row=root.querySelector('.fold-row');
+  const secs=[...root.querySelectorAll('section.sec[data-area]')];if(!secs.length)return;
+  if(!row){row=document.createElement('div');row.className='fold-row';secs[0].before(row)}
+  row.classList.add('has-flt');row.querySelectorAll('.flt-b,.flt-m').forEach(x=>x.remove());
+  const lab=(FL().find(x=>x[0]===flt)||[])[1];if(!lab)flt='all';
+  const b=document.createElement('button');b.className='flt-b'+(flt!=='all'?' on':'');b.type='button';
+  b.innerHTML=FIC+(flt!=='all'?`<span>${lab}</span><span class="fx" data-fx="1">✕</span>`:'<span>סינון</span>');row.prepend(b);
+  if(fOpen){const ids=new Set(secs.map(s=>s.dataset.area)),pool=tasks.filter(t=>!t.arch&&ids.has(t.a));
+    const m=document.createElement('div');m.className='flt-m';m.innerHTML=FL().map(([k,n])=>`<div data-f="${k}" class="${k===flt?'on':''}"><span>${n}</span><i>${pool.filter(t=>fOk(t,k)).length}</i></div>`).join('');row.append(m)}
+  for(const S of secs){S.querySelectorAll('li.task').forEach(li=>{const t=get(li.dataset.id);li.classList.toggle('flt-h',!!t&&!t.fresh&&li.dataset.id!==editing&&!fOk(t,flt))});
+    S.querySelectorAll('.gblk').forEach(G=>G.classList.toggle('flt-h',flt!=='all'&&!!G.querySelector('li.task')&&!G.querySelector('li.task:not(.flt-h)')));
+    S.classList.toggle('flt-e',flt!=='all'&&!S.querySelector('li.task:not(.flt-h)'))}}
+const r0=render;render=function(...a){const x=r0.apply(this,a);try{applyFlt()}catch(e){}return x};
+document.addEventListener('click',e=>{const m=e.target.closest('.flt-m [data-f]');
+  if(m){flt=m.dataset.f;ls.set('flt',flt);fOpen=false;applyFlt();return}
+  if(e.target.closest('.flt-b')){if(e.target.closest('[data-fx]')){flt='all';ls.set('flt',flt);fOpen=false}else fOpen=!fOpen;applyFlt();return}
+  if(fOpen&&!e.target.closest('.flt-m')){fOpen=false;applyFlt()}},true);
+})();
 }
 </script>
 </body>
