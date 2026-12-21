@@ -352,6 +352,8 @@ function adopt(d){
   resetShadow();
   ls.set('cache',{tasks,areas:storedAreas});
 }
+/* names that took in the ↻ mark when edited (until 21.12.2026): clean them once they load */
+function fixRp(){for(const t of tasks)if(t.t.includes('↻')){const v=t.t.replace(/↻/g,'').replace(/\s+/g,' ').trim();if(v){t.t=v;safe(store.patchTask(t.id,{t:v}))}}}
 /* undo history: every change records what it replaced; kept per device, across visits */
 let hist=ls.get('hist',[]), fut=[], replaying=false, inAction=false, shT=new Map(), shA=new Map();
 const cl=o=>o==null?null:JSON.parse(JSON.stringify(o));
@@ -415,7 +417,7 @@ async function flush(){
 async function refresh(){
   if(editing)return;
   if(!token||flushing||document.hidden)return;
-  try{const old=sha;await pull();if(sha!==old||mode!=='db'){adopt(remote);mode='db';render()}if(pending.length)flush()}
+  try{const old=sha;await pull();if(sha!==old||mode!=='db'){adopt(remote);mode='db';fixRp();render()}if(pending.length)flush()}
   catch(e){console.error(e);if(e.auth&&mode!=='db'){mode='auth';render()}}
 }
 /* groups stay until deleted by hand: any group a task uses is kept in its area's list */
@@ -1047,7 +1049,7 @@ function saveArea(){
 let editing=null, renderLater=false;
 function caretEnd(el){const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}
 function startEdit(li){
-  const tx=li.querySelector('.tx');if(!tx)return;tx.querySelectorAll('.nm').forEach(x=>x.remove());   // the (now) mark is not part of the name
+  const tx=li.querySelector('.tx');if(!tx)return;tx.querySelectorAll('.nm,.rp').forEach(x=>x.remove());   // the ↻ (21.12.2026) and (now) mark is not part of the name
   editing=li.dataset.id;tx.setAttribute('contenteditable','plaintext-only');
   if(tx.contentEditable!=='plaintext-only')tx.setAttribute('contenteditable','true');
   tx.focus();caretEnd(tx);
@@ -1055,7 +1057,7 @@ function startEdit(li){
 function endEdit(tx,{keep}={}){
   const id=editing;editing=null;tx.removeAttribute('contenteditable');
   const t=get(id);if(!t)return;
-  const v=tx.innerText.replace(/\s+/g,' ').trim();
+  const v=tx.innerText.replace(/↻/g,'').replace(/\s+/g,' ').trim();
   if(t.fresh){delete t.fresh;
     if(v){t.t=v;safe(store.putTask(t))}else tasks=tasks.filter(x=>x.id!==id)}
   else if(!v){tasks=tasks.filter(x=>x.id!==id);safe(store.delTask(id))}
@@ -1514,7 +1516,7 @@ if(token&&cached){tasks=cached.tasks||[];storedAreas=cached.areas||null;mode='db
 else if(!token)mode='auth';
 render();
 async function boot(){
-  try{await pull();adopt(remote);mode='db';
+  try{await pull();adopt(remote);mode='db';fixRp();
     if(storedAreas&&storedAreas.length){replaying=true;areas().forEach(A=>syncGroups(A.id));replaying=false}
     replaying=true;mergeAnow();replaying=false;
     render();if(pending.length)flush()}
