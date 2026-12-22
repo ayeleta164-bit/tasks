@@ -101,7 +101,7 @@ li.task{position:relative}
 .ib{width:22px;height:22px;border-radius:50%;border:1.3px solid var(--muted);color:var(--muted);font:600 13px Georgia,serif;font-style:italic;display:inline-flex;align-items:center;justify-content:center;background:none;cursor:pointer}
 .hd{position:relative}.hd .ib{position:absolute;left:20px;top:50px;width:26px;height:26px;font-size:15px}
 .tz{position:fixed;inset:0;z-index:60;touch-action:none}.hole{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(40,38,70,.45);transition:all .25s ease;pointer-events:none}.tz.nohole{background:rgba(40,38,70,.45)}
-.tc h3 .nw{display:inline-block;font:700 13px Fredoka,Heebo,Arial,sans-serif;color:#fff;background:var(--acc);border-radius:9px;padding:3px 9px;vertical-align:middle;margin-left:6px;transform:rotate(-4deg);letter-spacing:.3px}.rnmini{background:var(--bg);border-radius:14px;padding:8px 10px;font-size:12.5px;direction:rtl}.rnmini .h{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:5px}.rnmini .h b{font-size:11px;color:var(--acc);border:2px solid var(--acc);border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center}.rnmini .r{display:flex;gap:8px;align-items:center;background:#fff;border-radius:9px;padding:4px 8px;margin-top:4px}.rnmini .r .d{min-width:34px;text-align:center;font-size:11px;font-weight:600;color:var(--acc)}.rnmini .r.dn span:last-child{text-decoration:line-through;color:var(--muted)}
+.tc h3 .nw,.pa-c h3 .nw{display:inline-block;font:700 13px Fredoka,Heebo,Arial,sans-serif;color:#fff;background:var(--acc);border-radius:9px;padding:3px 9px;vertical-align:middle;margin-left:6px;transform:rotate(-4deg);letter-spacing:.3px}.rnmini{background:var(--bg);border-radius:14px;padding:8px 10px;font-size:12.5px;direction:rtl}.rnmini .h{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:5px}.rnmini .h b{font-size:11px;color:var(--acc);border:2px solid var(--acc);border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center}.rnmini .r{display:flex;gap:8px;align-items:center;background:#fff;border-radius:9px;padding:4px 8px;margin-top:4px}.rnmini .r .d{min-width:34px;text-align:center;font-size:11px;font-weight:600;color:var(--acc)}.rnmini .r.dn span:last-child{text-decoration:line-through;color:var(--muted)}
 .tc{position:fixed;left:22px;right:22px;max-width:480px;margin:0 auto;background:#fff;border-radius:22px;padding:18px 20px 14px;box-shadow:0 12px 36px rgba(40,38,70,.25);direction:rtl}
 .tc h3{font:700 26px "Amatic SC",cursive;color:var(--ink)}.tc h3 .lat{font:400 22px "Gloria Hallelujah",cursive}.tc p{font-size:15.5px;line-height:1.45;color:var(--ink);margin-top:2px}
 .tc .ill{background:var(--bg);border-radius:16px;padding:14px 12px;margin:12px 0 2px;display:flex;flex-direction:column;align-items:center;gap:8px;direction:rtl}
@@ -226,6 +226,10 @@ li.wk-g{list-style:none;display:flex;gap:6px;align-items:center;padding:7px 4px;
 .rn .go{flex:none;font:500 12.5px Fredoka,Heebo,sans-serif;color:#fff;background:var(--acc);border:0;border-radius:10px;padding:6px 11px;cursor:pointer}
 .rn-pk{flex-basis:100%;display:flex;gap:4px;justify-content:space-between;padding-top:4px}.rn-pk button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:5px 0;font:600 13px Fredoka,Heebo,sans-serif;color:var(--acc);cursor:pointer;line-height:1.1}.rn-pk button small{display:block;font-size:9.5px;font-weight:400;color:var(--muted)}.rn-pk button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.rn-pk button.on small{color:#fff}.rn-pk button.past{opacity:.5}
 .rn-e{color:var(--muted);font-size:13px;text-align:center;padding:8px 0}
+.pa-bg{position:fixed;inset:0;background:rgba(30,40,60,.32);z-index:95;display:flex;align-items:center;justify-content:center;padding:22px;animation:rnf .18s ease}
+.pa-c{background:#fff;border-radius:22px;padding:20px 18px 16px;width:min(340px,100%);box-shadow:0 14px 40px rgba(0,0,0,.18);font-family:Fredoka,Heebo,sans-serif}
+.pa-c h3{margin:0 0 6px;font:600 19px Heebo,sans-serif;color:var(--ink)}.pa-c p{margin:0 0 14px;color:var(--muted);font-size:14.5px;line-height:1.45}
+.pa-b{display:flex;gap:8px}.pa-b button{flex:1;border:0;border-radius:12px;padding:11px 0;font:500 15px Fredoka,Heebo,sans-serif;cursor:pointer}.pa-b .y{background:var(--acc);color:#fff}.pa-b .n{background:var(--icf);color:var(--acc)}
 .rn-push{margin-top:14px;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.35}.rn-push span{flex:1}.rn-push button{flex:none;font:500 12.5px Fredoka,Heebo,sans-serif;color:#fff;background:var(--acc);border:0;border-radius:10px;padding:6px 11px;cursor:pointer}.rn-push.on button{background:var(--icf);color:var(--acc)}
 #wkb .wk-d1{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 12px;margin:12px 2px 0;min-height:46px}.wk-d1+.wk-pool{margin-top:16px}li.wk-g,li.wk-g *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* ---- fold now / this week (18.12.2026) ---- */
@@ -1598,15 +1602,28 @@ function pushRow(){
 const u8=b=>{const r=atob((b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
 function pushOp(op){pending.push(op);ls.set('pending',pending);clearTimeout(flushT);flushT=setTimeout(flush,300)}
 async function setPush(on){
-  try{const reg=await navigator.serviceWorker.ready;
+  try{const pp=on?Notification.requestPermission():null;const reg=await navigator.serviceWorker.ready;
     if(!on){const s=await reg.pushManager.getSubscription();if(s){pushOp({k:'push',v:{endpoint:s.endpoint},off:true});await s.unsubscribe()}ls.set('pushOn',false);drawRN();flash('ההתראות כובו');return}
-    const p=await Notification.requestPermission();if(p!=='granted'){flash('ההתראות חסומות בהגדרות הטלפון');return}
+    const p=await pp;if(p!=='granted'){flash('ההתראות חסומות בהגדרות הטלפון');return}
     const s=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
-    pushOp({k:'push',v:s.toJSON()});ls.set('pushOn',true);drawRN();flash('ההתראות הופעלו')}
+    pushOp({k:'push',v:s.toJSON()});ls.set('pushOn',true);ls.set('pushAsk',0);drawRN();flash('ההתראות הופעלו')}
   catch(e){console.error(e);flash('לא הצלחתי להפעיל התראות')}}
 /* the notification opens the app with ?rn: show the recurring-tasks note once the tasks are in */
 {let wantRN=new URLSearchParams(location.search).has('rn');if(wantRN)history.replaceState(null,'',location.pathname);
   const r2=render;render=function(...a){const x=r2.apply(this,a);if(wantRN&&mode==='db'){wantRN=false;setTimeout(openRN,300)}return x}}
+
+/* asks once to turn notifications on (22.12.2026, option B); "אחר כך" asks again in 3 days */
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function pushAsk(){
+  if(pushOn()||document.querySelector('.tz,.qp,#rn,.pa-bg,#sheet.open'))return;
+  const last=ls.get('pushAsk',0);if(last<0||Date.now()-last<3*864e5)return;
+  const ios=!pushOK()&&isIOS&&!standalone;if(!pushOK()&&!ios)return;
+  const z=document.createElement('div');z.className='pa-bg';
+  z.innerHTML=`<div class="pa-c"><h3><span class="nw">חדש!</span> התראות לטלפון</h3><p>🔔 כשיש משימה חוזרת שלא שובצה השבוע, תקבל התראה. לחיצה עליה פותחת את המשימות החוזרות.${ios?'<br><br>כדי להפעיל, צריך לפתוח את האפליקציה מהאייקון במסך הבית.':''}</p><div class="pa-b">${ios?'<button class="y" data-pa="n">הבנתי</button>':'<button class="y" data-pa="y">להפעיל</button><button class="n" data-pa="n">אחר כך</button>'}</div></div>`;
+  document.body.append(z);
+  z.onclick=e=>{const b=e.target.closest('[data-pa]');if(!b&&e.target!==z)return;z.remove();
+    if(b&&b.dataset.pa==='y')setPush(true);else ls.set('pushAsk',Date.now())}}
+{let asked=false;const r3=render;render=function(...a){const x=r3.apply(this,a);if(!asked&&mode==='db'&&ls.get('tourDone',false)){asked=true;setTimeout(()=>{if(!document.querySelector('.tz'))pushAsk();else asked=false},1800)}return x}}
 }
 </script>
 </body>
