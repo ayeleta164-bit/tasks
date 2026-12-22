@@ -307,7 +307,7 @@ function combine(){
   const S=JSON.parse(JSON.stringify(shared)),cats=S.areas.slice().sort((a,b)=>(a.order||0)-(b.order||0));shKnown=new Set(cats.map(a=>a.id));
   d.tasks=d.tasks.filter(t=>t.a!==SH.area).concat(S.tasks.map(x=>fromShared(x,S)));   // the old copies in my file stay there, unseen
   let A=d.areas.find(a=>a.id===SH.area);if(!A){A={id:SH.area,name:'עמותה',icon:'para',order:d.areas.reduce((m,x)=>Math.max(m,x.order||0),0)+1};d.areas.push(A)}
-  A.groups=cats.map(c=>c.name);const gn={};for(const c of cats)if(c.note)gn[c.name]=c.note;A.gnotes=gn;delete A.looseAt;
+  A.groups=cats.filter(c=>!c.arch).map(c=>c.name);const gn={};for(const c of cats)if(c.note)gn[c.name]=c.note;   // an archived category stays out (22.12.2026)A.gnotes=gn;delete A.looseAt;
   return d}
 /* one change, written to the file it belongs to */
 function route(op,d1,d2){
@@ -321,9 +321,10 @@ function route(op,d1,d2){
       if('g' in v){v.a=catId(d2,v.g);delete v.g}   // my category there is a category of its own
       applyOp(d2,{k:'patch',id:op.id,v})}return}
   if(op.k==='del'){applyOp(d1,op);applyOp(d2,op);return}
-  if(op.k==='area'&&op.v.id===SH.area){const v={...op.v};delete v.groups;delete v.gnotes;applyOp(d1,{k:'area',v});
+  if(op.k==='area'&&op.v.id===SH.area){const v={...op.v};delete v.groups;delete v.gnotes;delete v.goneG;applyOp(d1,{k:'area',v});
     const gs=op.v.groups||[],gn=op.v.gnotes||{};
-    gs.forEach((g,i)=>{const id=catId(d2,g),C=shArea(d2,id);C.order=i+1;if(gn[g])C.note=gn[g];else delete C.note});
+    gs.forEach((g,i)=>{const id=catId(d2,g),C=shArea(d2,id);C.order=i+1;delete C.arch;if(gn[g])C.note=gn[g];else delete C.note});
+    if(op.v.goneG!=null)for(const C of d2.areas)if(C.name===op.v.goneG&&!gs.includes(C.name))C.arch=true;   // a category archived here is archived there too, so it does not come back (22.12.2026)
     lastGroups=gs;return}
   applyOp(d1,op)}
 function applyOp(d,op){
@@ -601,7 +602,7 @@ function archiveArea(aid){
 function archiveGroup(aid,g){
   safe((async()=>{await ensureAreasStored();
     for(const t of tasks.filter(t=>t.a===aid&&t.g===g&&!t.arch)){t.arch=true;store.patchTask(t.id,{arch:true})}
-    const S=storedAreas.find(x=>x.id===aid);if(S){S.groups=groupNames(aid).filter(x=>x!==g);store.putArea(S)}
+    const S=storedAreas.find(x=>x.id===aid);if(S){S.groups=groupNames(aid).filter(x=>x!==g);S.goneG=g;store.putArea(S);delete S.goneG}
     render();flash('הקטגוריה עברה לארכיון')})());
 }
 function toNow(t,on){t[BK_ON]=on;const p={[BK_ON]:on};if(!on&&t[BK_B]){t[BK_B]=null;p[BK_B]=null}if(on){t[BK_O]=tasks.reduce((m,x)=>Math.max(m,x[BK_ON]&&x[BK_O]||0),0)+1;p[BK_O]=t[BK_O]}render();safe(store.patchTask(t.id,p))}
