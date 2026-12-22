@@ -226,6 +226,7 @@ li.wk-g{list-style:none;display:flex;gap:6px;align-items:center;padding:7px 4px;
 .rn .go{flex:none;font:500 12.5px Fredoka,Heebo,sans-serif;color:#fff;background:var(--acc);border:0;border-radius:10px;padding:6px 11px;cursor:pointer}
 .rn-pk{flex-basis:100%;display:flex;gap:4px;justify-content:space-between;padding-top:4px}.rn-pk button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:5px 0;font:600 13px Fredoka,Heebo,sans-serif;color:var(--acc);cursor:pointer;line-height:1.1}.rn-pk button small{display:block;font-size:9.5px;font-weight:400;color:var(--muted)}.rn-pk button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.rn-pk button.on small{color:#fff}.rn-pk button.past{opacity:.5}
 .rn-e{color:var(--muted);font-size:13px;text-align:center;padding:8px 0}
+.rn-push{margin-top:14px;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.35}.rn-push span{flex:1}.rn-push button{flex:none;font:500 12.5px Fredoka,Heebo,sans-serif;color:#fff;background:var(--acc);border:0;border-radius:10px;padding:6px 11px;cursor:pointer}.rn-push.on button{background:var(--icf);color:var(--acc)}
 #wkb .wk-d1{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 12px;margin:12px 2px 0;min-height:46px}.wk-d1+.wk-pool{margin-top:16px}li.wk-g,li.wk-g *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* ---- fold now / this week (18.12.2026) ---- */
 .nowb{position:relative}.bf{position:absolute;left:12px;top:12px;z-index:3;width:26px;height:26px;border:0;background:none;padding:0;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -356,6 +357,7 @@ function applyOp(d,op){
   else if(op.k==='del'){if(i>=0)d.tasks.splice(i,1)}
   else if(op.k==='adel'){d.areas=d.areas.filter(a=>a.id!==op.id)}
   else if(op.k==='area'){const j=d.areas.findIndex(a=>a.id===op.v.id);if(j>=0)d.areas[j]=op.v;else d.areas.push(op.v)}
+  else if(op.k==='push'){d.push=(d.push||[]).filter(x=>x.endpoint!==op.v.endpoint);if(!op.off)d.push.push({...op.v,at:Date.now()});d.push=d.push.slice(-5)}   // this device's notification address (22.12.2026)
 }
 function adopt(d){
   tasks=JSON.parse(JSON.stringify(d.tasks)).filter(t=>typeof t.t==='string');
@@ -1272,8 +1274,9 @@ function drawRN(){const N=$('rn');if(!N)return;const W=wkDays(),ks=W.map(isoD),t
   const li=t=>{const i=ks.indexOf(t.day),d=W[i];return `<li class="${t.s==='done'?'dn':''}" data-rid="${esc(t.id)}"><button class="dy" data-rp="1" aria-label="להחליף יום"><b>${DN[i]}</b><small>${d.getDate()}.${d.getMonth()+1}</small></button>${ic(t)}<span class="tt"><b>${esc(t.t)}</b><span class="ar">${nm(t)}${t.fd!=null?'<span class="pin">קבוע</span>':''}</span></span><span class="ok ${t.s==='prog'?'prog':t.s==='done'?'':'todo'}">${t.s==='done'?'✓':''}</span>${pk(t)}</li>`};
   const ui=t=>`<li data-rid="${esc(t.id)}">${ic(t)}<span class="tt"><b>${esc(t.t)}</b><span class="ar">${nm(t)}</span></span><button class="go" data-rp="1">לשבץ</button>${pk(t)}</li>`;
   N.innerHTML=`<button class="rn-x" data-rx="1" aria-label="סגירה">✕</button><div class="rn-hd"><div class="rn-ring"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="27" cy="27" r="22" fill="none" stroke="var(--s-prog)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}"/></svg><b>${dn}/${R.length}</b></div><div><div class="rn-t">משימות חוזרות</div><div class="rn-s">${R.length?`${sch.length} שובצו · ${un.length} מחכות לשיבוץ`:'עוד אין משימות חוזרות'}</div></div></div>`+
-    (R.length?(sch.length?`<div class="rn-h">השבוע</div><ul>${sch.map(li).join('')}</ul>`:'')+(un.length?`<div class="rn-h">מחכות לשיבוץ</div><ul>${un.map(ui).join('')}</ul>`:''):`<div class="rn-e">משימה שחוזרת כל שבוע: ⋯ ← ↻ לחזור כל שבוע</div>`)}
+    (R.length?(sch.length?`<div class="rn-h">השבוע</div><ul>${sch.map(li).join('')}</ul>`:'')+(un.length?`<div class="rn-h">מחכות לשיבוץ</div><ul>${un.map(ui).join('')}</ul>`:''):`<div class="rn-e">משימה שחוזרת כל שבוע: ⋯ ← ↻ לחזור כל שבוע</div>`)+pushRow()}
 function rnClick(e){const x=e.target;if(x.closest('[data-rx]')){closeRN();return}
+  const pb=x.closest('[data-push]');if(pb){setPush(pb.dataset.push==='on');return}
   const L=x.closest('li[data-rid]');if(!L)return;const t=get(L.dataset.rid);if(!t)return;
   const d=x.closest('[data-rd]');if(d){const o=wkOff;wkOff=0;setDay(t,d.dataset.rd);wkOff=o;rnPick=null;render();drawRN();return}
   if(x.closest('[data-rp]')){rnPick=rnPick===t.id?null:t.id;drawRN();return}
@@ -1583,6 +1586,27 @@ const NC=["#2f4b7c", "#7d8fb0", "#4f6a99", "#a9b6cc", "#3d4f6e", "#8fa1c0", "#6f
 function ncOf(aid){const A=areaOf(aid);if(!A||A.nc==='none')return null;if(A.nc)return A.nc;if(!NC_AUTO)return null;const i=areas().findIndex(x=>x.id===aid);return i<0?null:NC[i%4]}
 function applyNC(){document.querySelectorAll('#nowb li.task').forEach(li=>{const t=get(li.dataset.id),c=t&&t.a?ncOf(t.a):null;if(!c)return;li.style.setProperty('--sc',c);const tx=li.querySelector('.tx');if(tx)tx.style.color=c})}
 {const r1=render;render=function(...a){const x=r1.apply(this,a);try{applyNC()}catch(e){}return x}}
+
+/* ---------- a notification when a weekly task is not scheduled this week (22.12.2026); sent by a weekly job in tasks-data ---------- */
+const VAPID='BOqCKn12rCMbGmfUtonJsP7URm9nyMfW3XFIpoIirvA47FHgoFxUMTlX6xcgQBOZIoGHNv1EDFf1OFEEywQccHM';
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const pushOn=()=>ls.get('pushOn',false)&&pushOK()&&Notification.permission==='granted';
+function pushRow(){
+  if(!pushOK())return `<div class="rn-push"><span>🔔 כדי לקבל תזכורת על משימות חוזרות שלא שובצו, צריך להוסיף את האפליקציה למסך הבית (שיתוף ← הוספה למסך הבית) ולפתוח אותה משם.</span></div>`;
+  return pushOn()?`<div class="rn-push on"><span>🔔 התראה פעילה: כשיש משימה חוזרת שלא שובצה השבוע</span><button data-push="off">כיבוי</button></div>`
+    :`<div class="rn-push"><span>🔔 לקבל התראה כשיש משימה חוזרת שלא שובצה השבוע</span><button data-push="on">להפעיל</button></div>`}
+const u8=b=>{const r=atob((b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+function pushOp(op){pending.push(op);ls.set('pending',pending);clearTimeout(flushT);flushT=setTimeout(flush,300)}
+async function setPush(on){
+  try{const reg=await navigator.serviceWorker.ready;
+    if(!on){const s=await reg.pushManager.getSubscription();if(s){pushOp({k:'push',v:{endpoint:s.endpoint},off:true});await s.unsubscribe()}ls.set('pushOn',false);drawRN();flash('ההתראות כובו');return}
+    const p=await Notification.requestPermission();if(p!=='granted'){flash('ההתראות חסומות בהגדרות הטלפון');return}
+    const s=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
+    pushOp({k:'push',v:s.toJSON()});ls.set('pushOn',true);drawRN();flash('ההתראות הופעלו')}
+  catch(e){console.error(e);flash('לא הצלחתי להפעיל התראות')}}
+/* the notification opens the app with ?rn: show the recurring-tasks note once the tasks are in */
+{let wantRN=new URLSearchParams(location.search).has('rn');if(wantRN)history.replaceState(null,'',location.pathname);
+  const r2=render;render=function(...a){const x=r2.apply(this,a);if(wantRN&&mode==='db'){wantRN=false;setTimeout(openRN,300)}return x}}
 }
 </script>
 </body>
