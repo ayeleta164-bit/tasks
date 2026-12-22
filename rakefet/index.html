@@ -239,7 +239,13 @@ li.wk-g{list-style:none;display:flex;gap:6px;align-items:center;padding:7px 4px;
 .flt-m div{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 12px;border-radius:10px;font-size:16px;cursor:pointer}
 .flt-m div.on{background:var(--icf);font-weight:600}.flt-m div i{font-style:normal;color:var(--muted);font-size:13px}
 li.task.flt-h,.gblk.flt-h,section.sec.flt-e{display:none!important}
-.ncs{gap:10px;align-items:center}.nc-o{width:36px;height:36px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;flex:none}.nc-o.on{border:3px solid var(--ink,#2c2c3a);box-shadow:inset 0 0 0 2px #fff}</style>
+.ncs{gap:10px;align-items:center}.nc-o{width:36px;height:36px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;flex:none}.nc-o.on{border:3px solid var(--ink,#2c2c3a);box-shadow:inset 0 0 0 2px #fff}.cs-bg{position:fixed;inset:0;background:rgba(30,30,45,.32);z-index:96;display:flex;align-items:center;justify-content:center;padding:22px}
+.cs-c{background:#fff;border-radius:22px;padding:20px 18px 16px;width:min(340px,100%);box-shadow:0 14px 40px rgba(0,0,0,.18);font-family:Fredoka,Heebo,sans-serif}
+.cs-c .bl{width:54px;height:54px;border-radius:50%;background:var(--icf);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 10px}
+.cs-c h3{margin:0 0 6px;font:600 19px Heebo,sans-serif;color:var(--ink);text-align:center}.cs-c p{margin:0 0 14px;color:var(--muted);font-size:14.5px;line-height:1.45}.cs-c p b{color:var(--ink);font-weight:600}
+.cs-b{display:flex;gap:8px}.cs-b button{flex:1;border:0;border-radius:12px;padding:11px 0;font:500 15px Fredoka,Heebo,sans-serif;cursor:pointer}.cs-b .y{background:var(--acc);color:#fff}.cs-b .n{background:var(--icf);color:var(--acc)}
+.tc .ft:has(.cs-l){flex-wrap:wrap}.cs-l{display:block;order:3;flex-basis:100%;text-align:center;border:0;background:none;color:var(--muted);font:12px Heebo,sans-serif;margin:10px 0 0;padding:0;cursor:pointer;text-decoration:underline}
+</style>
 </head>
 <body>
 <div class="app">
@@ -588,7 +594,7 @@ const vis=sel=>sel&&[...document.querySelectorAll(sel)].find(e=>{const r=e.getBo
 function startTour(T=TOUR,I=ILL){
   if(tab!=='all'||page!=='main'){tab='all';page='main';ls.set('tab',tab);render()}
   let i=0;const z=document.createElement('div');z.className='tz';document.body.append(z);
-  const end=()=>{z.remove();ls.set('tourDone',true);newsMark()};
+  const end=()=>{z.remove();csTour=false;ls.set('tourDone',true);newsMark()};
   const show=()=>{const s=T[i],n=T.length,el=vis(s.sel);
     if(el)el.scrollIntoView({block:'center'});
     const Z=parseFloat(getComputedStyle(document.documentElement).zoom)||1,H=innerHeight/Z;
@@ -599,7 +605,7 @@ function startTour(T=TOUR,I=ILL){
     z.classList.toggle('nohole',!r);
     z.innerHTML=(r?`<div class="hole" style="left:${r.left-pad}px;top:${r.top-pad}px;width:${r.right-r.left+pad*2}px;height:${r.bottom-r.top+pad*2}px"></div>`:'')+
       `<div class="tc" style="${pos}"><h3>${s.title}</h3><p>${s.text}</p><div class="ill">${I[i]()}</div><div class="ft"><div class="dots">${T.length>1?T.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join(''):''}</div>
-      <div>${i<n-1?'<button class="sk">דילוג</button>':''}<button class="nx">${i<n-1?'הבא':n>1?'יאללה, מתחילות':'הבנתי'}</button></div></div></div>`;
+      ${csTour?`<button class="cs-l" data-csopen="1">📊 נתוני שימוש: ${ls.get('consent',null)===true?'מאושר':'לא מאושר'} · שינוי</button>`:''}<div>${i<n-1?'<button class="sk">דילוג</button>':''}<button class="nx">${i<n-1?'הבא':n>1?'יאללה, מתחילות':'הבנתי'}</button></div></div></div>`;
     {const tc=z.querySelector('.tc'),b=tc.getBoundingClientRect();   // keep the taller card on screen
      if(b.bottom>innerHeight-8){tc.style.top='';tc.style.transform='';tc.style.bottom='12px'}
      else if(b.top<8){tc.style.bottom='';tc.style.transform='';tc.style.top='12px'}}
@@ -734,7 +740,7 @@ document.addEventListener('click',e=>{
     case 'addIn':{const n={id:uid(),t:'',fresh:true,a:el.dataset.a,g:el.dataset.g,s:'todo',arch:false,order:nextOrder(),created:Date.now()};
       tasks.push(n);render();const li=document.querySelector(`li.task[data-id="${n.id}"]`);if(li)startEdit(li);break}
     case 'archive':page='arch';render();window.scrollTo(0,0);break;
-    case 'tour':startTour();break;
+    case 'tour':csTour=true;startTour();break;
     case 'home':page='main';render();break;
     case 'atoggle':{if(Date.now()-dragEnd<300)return;const k=el.dataset.k;closed[k]=!closed[k];ls.set('closed',closed);render();break}
     case 'afoldAll':{const L=allAreas().filter(A=>tasks.some(t=>t.a===A.id&&t.arch)),c=!L.every(A=>closed['@'+A.id]);L.forEach(A=>closed['@'+A.id]=c);ls.set('closed',closed);render();break}
@@ -1583,6 +1589,44 @@ const NC=["#7f86a8", "#b7b0c9", "#6a6783", "#bdbdc4", "#7d79c6", "#9b8fd0", "#5e
 function ncOf(aid){const A=areaOf(aid);if(!A||A.nc==='none')return null;if(A.nc)return A.nc;if(!NC_AUTO)return null;const i=areas().findIndex(x=>x.id===aid);return i<0?null:NC[i%4]}
 function applyNC(){document.querySelectorAll('#nowb li.task').forEach(li=>{const t=get(li.dataset.id),c=t&&t.a?ncOf(t.a):null;if(!c)return;li.style.setProperty('--sc',c);const tx=li.querySelector('.tx');if(tx)tx.style.color=c})}
 {const r1=render;render=function(...a){const x=r1.apply(this,a);try{applyNC()}catch(e){}return x}}
+
+/* ---------- usage numbers, only with consent (22.12.2026): which buttons and on which days; never any text; usage.json in this user's repo ---------- */
+let csTour=false;
+const UGF=`https://api.github.com/repos/${GH.repo}/contents/usage.json`;
+let ug=ls.get('ug',{c:{},d:{}}),ugT=null,ugBusy=false;
+const ugDay=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function ugAdd(k){if(ls.get('consent',null)!==true)return;ug.c[k]=(ug.c[k]||0)+1;const d=ugDay();ug.d[d]=(ug.d[d]||0)+1;ls.set('ug',ug);clearTimeout(ugT);ugT=setTimeout(ugSend,60000)}
+async function ugSend(force){
+  const c=ls.get('consent',null);if(!token||c===null||ugBusy)return;if(c===true&&!Object.keys(ug.c).length&&!force)return;ugBusy=true;
+  try{const H={Authorization:'Bearer '+token,Accept:'application/vnd.github+json'};
+    const g=await fetch(UGF+'?t='+Date.now(),{cache:'no-store',headers:H});let cur={users:{}},sh=null;
+    if(g.ok){const j=await g.json();sh=j.sha;try{cur=JSON.parse(b64d(j.content))}catch(e){}}
+    cur.users=cur.users||{};const who=ls.get('who','')||'me',u=cur.users[who]||{c:{},d:{}},sent=JSON.parse(JSON.stringify(ug));
+    u.consent=c;u.at=Date.now();u.c=u.c||{};u.d=u.d||{};
+    if(c===true){for(const k in sent.c)u.c[k]=(u.c[k]||0)+sent.c[k];for(const k in sent.d)u.d[k]=(u.d[k]||0)+sent.d[k]}else{u.c={};u.d={}}
+    cur.users[who]=u;
+    const r=await fetch(UGF,{method:'PUT',headers:H,body:JSON.stringify({message:'usage',content:b64e(JSON.stringify(cur,null,1)),...(sh?{sha:sh}:{})})});
+    if(r.ok){for(const k in sent.c){ug.c[k]-=sent.c[k];if(ug.c[k]<=0)delete ug.c[k]}for(const k in sent.d){ug.d[k]-=sent.d[k];if(ug.d[k]<=0)delete ug.d[k]}ls.set('ug',ug)}}
+  catch(e){}finally{ugBusy=false}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&Object.keys(ug.c).length)ugSend()});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act],[data-x],.tc .sk,.tc .nx');if(!el)return;
+  ugAdd(el.dataset.act?'a:'+el.dataset.act:el.dataset.x?'x:'+el.dataset.x:el.classList.contains('sk')?'tour:skip':'tour:next')},true);
+{const f0=flash;flash=function(m){if(/לא נשמר|נכשלה|לא תקין/.test(m||''))ugAdd('err');return f0.apply(this,arguments)}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-csopen]'))consentAsk(true)});
+function consentAsk(force){
+  if(!force&&(ls.get('consent',null)!==null||document.querySelector('.tz,.qp,#rn,.pa-bg,.cs-bg,#sheet.open')))return false;
+  const m=false,c=ls.get('consent',null);
+  const z=document.createElement('div');z.className='cs-bg';
+  z.innerHTML=`<div class="cs-c"><div class="bl">📊</div><h3>${m?'עוזר':'עוזרת'} לנו להשתפר?</h3><p>כדי לשפר את האפליקציה, נרצה לאסוף <b>נתוני שימוש כלליים</b>: באילו פיצ׳רים משתמשים ומתי, מה עובד טוב ומה פחות.<br><br>🔒 <b>לא נראה את המשימות, השמות או כל תוכן אישי.</b><br><br><span style="font-size:13px">אפשר לשנות את הבחירה בכל זמן: כפתור i, בתחתית הסיור.</span></p><div class="cs-b"><button class="y" data-cs="y">${m?'מאשר':'מאשרת'}</button><button class="n" data-cs="n">לא, תודה</button></div></div>`;
+  document.body.append(z);
+  z.onclick=e=>{const b=e.target.closest('[data-cs]');if(!b){if(force&&e.target===z)z.remove();return}z.remove();
+    const v=b.dataset.cs==='y';ls.set('consent',v);if(v)ugAdd('open');ugSend(true);
+    const r=document.querySelector('.cs-l');if(r)r.textContent=`📊 נתוני שימוש: ${v?'מאושר':'לא מאושר'} · שינוי`;
+    if(force)flash(v?'תודה! נתוני השימוש מאושרים':'נתוני השימוש לא נאספים')};
+  return true}
+{let asked=false,opened=false;const r4=render;render=function(...a){const x=r4.apply(this,a);
+  if(mode==='db'&&!opened){opened=true;ugAdd('open')}
+  if(!asked&&mode==='db'&&ls.get('tourDone',false)){asked=true;setTimeout(()=>{if(ls.get('consent',null)===null&&!consentAsk())asked=false},2600)}return x}}
 }
 </script>
 </body>
