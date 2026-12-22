@@ -568,7 +568,7 @@ function render(){
   const na=tasks.filter(t=>t.arch&&(tab==='all'||t.a===tab)).length;
   if(q!==null){root.innerHTML=`<header><div class="logo">Tasks</div></header>${searchHTML()}`;const qi=$('q');if(qi&&document.activeElement!==qi){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}return}
   let h=`<header><div class="logo">Tasks</div><button class="srch-b" data-act="search" aria-label="חיפוש משימה">${SRCH_IC}</button><button class="ov-b" data-act="overview" aria-label="מבט על">${OV_IC}</button></header>${tabsHTML()}<div class="hand">to do</div>${banner}${flashEl}`;
-  {const nw=tasks.filter(t=>t[BK_ON]&&!t.arch&&(tab==='all'||t.a===tab)).sort((a,b)=>(a[BK_O]||0)-(b[BK_O]||0));
+  {const nw=tasks.filter(t=>t[BK_ON]&&!t.arch&&!NOW_OFF.has(t.id)&&(tab==='all'||t.a===tab)).sort((a,b)=>(a[BK_O]||0)-(b[BK_O]||0));
     h+=`<section class="sec nowb${bfold.now?' col':''}" id="nowb">${bfBtn('now')}<div class="now-h">now${bfold.now?`<span class="bcnt">${(c=>c?bfN(c,'משימה אחת','משימות'):'ריק')(nw.filter(x=>x.s!=='done').length)}</span>`:''}</div><ul class="sortable nowlist">${nowRows(nw)}</ul>${nw.length?'':'<div class="now-empty" data-act="addNow">גררי לכאן משימות לעכשיו</div>'}</section>`}
   h+=fold;
   const shown=tab==='all'?areas():[areaOf(tab)];
@@ -584,7 +584,9 @@ function render(){
 
 /* ---------- actions ---------- */
 const NEXT={todo:'done',done:'prog',prog:'todo'};
-const nowMark=t=>t[BK_ON]&&t.s!=='done'&&!t.arch?'<span class="nm">(now)</span>':'';   // on the board: (now) after its name in the list, until done (16.12.2026)
+/* hers only (22.12.2026): these nonprofit tasks stay on the shared now (the nonprofit app shows them) but not on my board, until she says; פנסיה stays */
+const NOW_OFF=new Set(["60566b68-fd47-40cd-80b4-6ae9e64a9f33", "12bca8d3-5c0d-476f-ae50-776ed9c78c16", "a74329f4-eec0-4dd2-a9bc-4d27eea575b4", "e8f4fcfe-8876-4d6a-a765-d98221c3ee0b", "3979b5bf-3220-44dd-9799-f9b6d0c63ef8", "c06f5480-3f59-44d5-b05b-f3c6f3be7d06", "4b180131-dd9e-4b38-92ef-f6f3c62634e5", "a7ef1038-fff2-4704-908d-a55f48793172"]);
+const nowMark=t=>t[BK_ON]&&t.s!=='done'&&!t.arch&&!NOW_OFF.has(t.id)?'<span class="nm">(now)</span>':'';   // on the board: (now) after its name in the list, until done (16.12.2026)
 const effS=t=>t.sl&&t.s!=='done'?'prog':t.s;   // a status written by hand in the nonprofit's app is 'in progress' here
 const subLine=(t,lab)=>{const x=[t.sl&&t.s!=='done'?esc(t.sl):'',t.n?(lab?'<b class="tnl">הערה:</b> ':'')+esc(t.n):''].filter(Boolean).join(' · ');return x?`<div class="tnt">${x}</div>`:''};   // on now: before where it is from, with 'הערה:' (16.12.2026)
 function setS(t,s){t.s=s;const p={s};if(t.sl){delete t.sl;p.sl=null}return p}
