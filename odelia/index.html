@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" id="vp" content="width=device-width, initial-scale=1">
+<title>Tasks</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tasks">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#fdf5f8">
+<meta property="og:title" content="Tasks">
+<meta property="og:description" content="to do">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ayeleta164-bit.github.io/tasks/odelia/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="A personal task manager with a tab for each area of life and a combined view of everything. Tasks are grouped in soft white cards, marked as to do, in progress or done with a tap, reordered by dragging, and moved to an archive. Light lilac design with hand-written titles; a to-do list or task board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Caveat:wght@500&family=Fredoka:wght@400;500;600&family=Gloria+Hallelujah&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+:root{color-scheme:light;--bg:#fdf5f8;--card:#fff;--ink:#2c2c3a;--muted:#a98a97;--line:#f5e3eb;--acc:#c2457a;--icf:#f9dce8;
+  --s-todo:#f0cadb;--s-prog:#e79bbb;--s-done:#f0cadb}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--ink)}
+html{zoom:.9}
+body{font:16px/1.4 Fredoka,"Varela Round",Arial,sans-serif;overflow-x:clip;min-height:100vh}
+button,input{font:inherit;color:inherit}
+.app{max-width:560px;margin:0 auto;padding-bottom:120px;position:relative;overflow-x:clip}
+html,body{overscroll-behavior-x:none}
+header{text-align:center;padding:30px 16px 0}
+.logo{font-family:"Gloria Hallelujah",cursive;font-size:46px;line-height:1.1;direction:ltr}
+.tabs{display:flex;gap:2px;padding:16px 10px 4px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;padding:0 7px;white-space:nowrap;text-align:center;cursor:pointer;opacity:.55;transition:opacity .2s;background:none;border:0}
+.tab svg{width:40px;height:40px;display:block;margin:0 auto 2px}
+.tab>span{display:block;font:700 21px/1.1 "Amatic SC",cursive;position:relative;padding-bottom:5px}
+.tab.on{opacity:1}
+.tab.on>span::after{content:"";position:absolute;left:5%;right:5%;bottom:0;height:6px;background:var(--acc);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 6' preserveAspectRatio='none'%3E%3Cpath d='M1 4 Q15 1 30 3.5 T59 2.5' stroke='black' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 6' preserveAspectRatio='none'%3E%3Cpath d='M1 4 Q15 1 30 3.5 T59 2.5' stroke='black' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.lat{font-family:Caveat,cursive;font-weight:500;font-size:.92em}
+.fold-row{display:flex;justify-content:flex-end;margin:-8px 18px -8px}.fold{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--muted);font:400 13px Fredoka,sans-serif;cursor:pointer;padding:6px 2px}.fold svg{width:16px;height:16px}
+.pwrap{position:relative;width:100%;max-width:560px;transition:transform .2s}.pwrap.drag{transition:none}
+.x-out{position:absolute;top:-17px;right:18px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 3px 10px rgba(44,44,58,.18)}.x-out svg{width:20px;height:20px}
+.hand{font-family:"Gloria Hallelujah",cursive;color:var(--acc);text-align:center;font-size:24px;margin:12px 0 2px;direction:ltr}
+.sec{background:var(--card);border-radius:22px;padding:2px 14px 6px;margin:14px;box-shadow:0 4px 14px rgba(0,0,0,.04)}
+.sec-h{display:flex;align-items:center;gap:12px;padding:14px 4px 10px;cursor:pointer;border-bottom:1.5px solid var(--line)}
+.sec-h svg.ic{width:34px;height:34px;flex:none}
+.sec-h .nm{font:700 30px/1.1 "Amatic SC",cursive;flex:1}
+.sec-h .ct{font-size:17px;color:var(--muted)}
+.chev{width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:1.6;transition:transform .2s}
+.sec.closed .chev{transform:rotate(90deg)}
+.sec.closed .list{display:none}
+.grp{display:flex;align-items:center;justify-content:space-between}
+.grp .gmenu,.sec-h .amenu{padding:0 6px;font-size:18px;margin-inline-start:auto}
+.grp{font:500 21px Caveat,"Amatic SC",cursive;color:var(--acc);margin:10px 6px 0;text-align:right}
+ul{list-style:none}
+li.task{display:flex;align-items:center;gap:10px;padding:11px 6px;border-bottom:1px solid var(--line);background:var(--card);touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.gblk.dragging{background:#fff;border-radius:14px;box-shadow:0 8px 22px rgba(194,69,122,.3);position:relative;z-index:3}
+.sec-h,.tab,li.task,.grp{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sec.dragging{box-shadow:0 10px 28px rgba(194,69,122,.3);position:relative;z-index:3}
+.tab.dragging{opacity:1;background:#fff;border-radius:14px;box-shadow:0 6px 16px rgba(194,69,122,.3);position:relative;z-index:3}
+li.task.dragging{box-shadow:0 6px 18px rgba(194,69,122,.25);border-radius:12px;position:relative;z-index:3}
+.chkb{background:none;border:0;padding:4px;margin:-4px;cursor:pointer;flex:none;display:flex}
+.chk{width:24px;height:24px}
+.chk rect{fill:#fff;stroke:var(--sc);stroke-width:2}
+.chk path{stroke:#fff;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+li.s-prog .chk rect,li.s-done .chk rect{fill:var(--sc)}
+li.s-done .chk path{opacity:1}
+.tx[contenteditable]{outline:none;cursor:text;-webkit-user-select:text;user-select:text;background:var(--bg);border-radius:8px;margin:-3px -6px;padding:3px 6px}
+li.s-done .tx[contenteditable]{text-decoration:none;color:var(--ink)}
+.tx{flex:1;font-size:16.5px;line-height:1.35;overflow-wrap:anywhere}
+li.s-done .tx{color:var(--muted);text-decoration:line-through;text-decoration-color:#555}
+.more{background:none;border:0;width:36px;height:36px;color:var(--muted);font-size:20px;cursor:pointer;flex:none;border-radius:50%}
+.restore{background:none;border:0;font-size:14px;color:var(--acc);cursor:pointer;font-weight:500;flex:none;padding:6px}
+.list>.gblk:last-child>ul>li.task:last-child{border-bottom:0}
+.add{display:flex;gap:10px;align-items:center;padding:11px 6px;color:var(--muted);font-size:15px;cursor:pointer;background:none;border:0;width:100%;text-align:right}
+.add b{font-size:22px;color:var(--acc);font-weight:500;width:24px;text-align:center}
+.nowb{overflow:hidden;background:#fffafc;border:1.5px solid var(--s-todo);box-shadow:none;transition:background .15s,border-color .15s}
+.nowb.drop{background:#fbe3ee;border-color:var(--acc)}
+.now-h{font-family:"Gloria Hallelujah",cursive;color:var(--acc);font-size:21px;direction:ltr;text-align:center;padding:8px 4px 2px}
+.nowlist li.task{align-items:flex-start}.nowlist li.nh{list-style:none;justify-content:flex-start;gap:8px;margin:12px 4px 0;padding:0}.nowlist li.nh:first-child{margin-top:2px}.nowlist .blift{position:relative;z-index:3;background:#fff;box-shadow:0 8px 22px rgba(194,69,122,.25)}.nowlist li.nh{touch-action:pan-y pinch-zoom}.nowlist li.nh small{font:400 12px Fredoka,Arial,sans-serif;color:var(--muted)}
+.nowlist li.task{background:transparent}.nowlist li.task:last-child{border-bottom:0}.txw{flex:1;min-width:0}.from{font-size:12px;color:var(--muted);margin-top:1px}
+.now-empty{color:var(--muted);font-size:14px;text-align:center;padding:10px 6px 14px}
+html,body{overflow-x:hidden}
+.sheet.center{align-items:center;padding:20px;box-sizing:border-box}.sheet.center .pwrap{max-width:380px}.sheet.center .panel{border-radius:26px}
+.nowadd{margin-top:2px}.nc-opts{justify-content:center;margin-top:12px}
+.gblk.tmp ul{min-height:40px;border:1.5px dashed var(--line);border-radius:12px;margin:4px 6px 8px}
+.ra{position:absolute;left:0;top:0;bottom:0;width:0;overflow:hidden;display:flex;flex-direction:row-reverse;justify-content:flex-start;background:var(--card);box-shadow:8px 0 14px -8px rgba(40,38,70,.18);transition:width .2s ease;z-index:2}
+.ra-b{flex:0 0 56px;background:none;border:0;border-right:1px solid var(--line);color:var(--s-prog);display:flex;align-items:center;justify-content:center;cursor:pointer}.ra-b svg{width:22px;height:22px}.ra-m{font-size:22px}.ra-r{flex:1;font:500 14px Fredoka,Arial,sans-serif}.ra-b.armed{font:500 13px Fredoka,Arial,sans-serif;color:var(--acc)}
+.sec-h,.grp{position:relative}.grp .ra-b{flex-basis:52px}
+li.task{position:relative}
+.nc-q{font:700 26px "Amatic SC",cursive;margin-bottom:6px;text-align:center}.nc-t{text-align:center;color:var(--muted);font-size:15px;margin-bottom:4px}
+.copy{text-align:center;direction:ltr;color:var(--muted);font:500 13px Fredoka,Arial,sans-serif;opacity:.75;margin:28px 0 0}
+.ib{width:22px;height:22px;border-radius:50%;border:1.3px solid var(--muted);color:var(--muted);font:600 13px Georgia,serif;font-style:italic;display:inline-flex;align-items:center;justify-content:center;background:none;cursor:pointer}
+.hd{position:relative}.hd .ib{position:absolute;left:20px;top:50px;width:26px;height:26px;font-size:15px}
+.tz{position:fixed;inset:0;z-index:60;touch-action:none}.hole{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(40,38,70,.45);transition:all .25s ease;pointer-events:none}.tz.nohole{background:rgba(40,38,70,.45)}
+.tc h3 .nw{display:inline-block;font:700 13px Fredoka,Heebo,Arial,sans-serif;color:#fff;background:var(--acc);border-radius:9px;padding:3px 9px;vertical-align:middle;margin-left:6px;transform:rotate(-4deg);letter-spacing:.3px}.rnmini{background:var(--bg);border-radius:14px;padding:8px 10px;font-size:12.5px;direction:rtl}.rnmini .h{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:5px}.rnmini .h b{font-size:11px;color:var(--acc);border:2px solid var(--acc);border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center}.rnmini .r{display:flex;gap:8px;align-items:center;background:#fff;border-radius:9px;padding:4px 8px;margin-top:4px}.rnmini .r .d{min-width:34px;text-align:center;font-size:11px;font-weight:600;color:var(--acc)}.rnmini .r.dn span:last-child{text-decoration:line-through;color:var(--muted)}
+.tc{position:fixed;left:22px;right:22px;max-width:480px;margin:0 auto;background:#fff;border-radius:22px;padding:18px 20px 14px;box-shadow:0 12px 36px rgba(40,38,70,.25);direction:rtl}
+.tc h3{font:700 26px "Amatic SC",cursive;color:var(--ink)}.tc h3 .lat{font:400 22px "Gloria Hallelujah",cursive}.tc p{font-size:15.5px;line-height:1.45;color:var(--ink);margin-top:2px}
+.tc .ill{background:var(--bg);border-radius:16px;padding:14px 12px;margin:12px 0 2px;display:flex;flex-direction:column;align-items:center;gap:8px;direction:rtl}
+.ill .row{display:flex;align-items:center;gap:10px}.ill .ar{color:var(--muted);font-size:18px}
+.ill .mr{position:relative;display:flex;align-items:center;gap:9px;background:#fff;border-radius:11px;padding:8px 12px;width:200px;font-size:14.5px;color:var(--ink);box-shadow:0 1px 3px rgba(40,38,70,.06)}
+.ill .mq{flex:0 0 18px;height:18px;border:1.7px solid #f0cadb;border-radius:5px;display:flex;align-items:center;justify-content:center}.ill .mq.d{background:#f0cadb;border-color:#f0cadb}.ill .mq.p{background:#e79bbb;border-color:#e79bbb}
+.ill .mq svg{width:12px;height:12px}.ill .cap{font-size:11.5px;color:var(--muted);text-align:center;margin-top:3px}
+.ill .tp{position:absolute;width:24px;height:24px;border-radius:50%;background:rgba(194,69,122,.28);border:2px solid var(--acc);animation:tpp 1.4s ease-in-out infinite}
+@keyframes tpp{50%{transform:scale(.8)}}
+.ill .caret{display:inline-block;width:1.5px;height:16px;background:var(--acc);margin-right:1px;vertical-align:middle;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.ill .key{font:500 12px Fredoka,Arial,sans-serif;color:var(--acc);border:1.5px solid var(--acc);border-radius:7px;padding:1px 7px}
+.ill .mt{display:flex;gap:16px}.ill .mt>div{display:flex;flex-direction:column;align-items:center;font:700 17px "Amatic SC",cursive;color:var(--muted);padding-bottom:3px}.ill .mt>div.on{color:var(--ink);border-bottom:2.5px solid var(--acc)}.ill .mt svg{width:30px;height:30px}
+.ill .lift{transform:translateX(-10px) rotate(-2deg) scale(1.04);box-shadow:0 6px 16px rgba(40,38,70,.16)}
+.ill .sw{display:flex;align-items:stretch;background:#fff;border-radius:11px;overflow:hidden;width:224px;box-shadow:0 1px 3px rgba(40,38,70,.06)}.ill .sw .mr{box-shadow:none;border-radius:0;width:auto;flex:1}
+.ill .rb{flex:0 0 38px;display:flex;align-items:center;justify-content:center;color:var(--s-prog);border-right:1px solid var(--line);order:0;font-size:17px}.ill .rb svg{width:18px;height:18px}
+.ill .nb{border:1.5px solid #f0cadb;border-radius:14px;padding:4px 10px 10px;display:flex;flex-direction:column;align-items:center;gap:6px}.ill .nb b{font:400 15px "Gloria Hallelujah",cursive;color:var(--acc)}
+.ill .cb{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px}.ill .cb.f{background:var(--icf);color:var(--acc);font-weight:300;width:36px;height:36px;margin:4px}.ill .cb.u{background:#fff;border:1.5px solid #f0cadb;color:var(--acc)}.ill .cb svg{width:20px;height:20px}
+.tc .ft{display:flex;align-items:center;justify-content:space-between;margin-top:14px}.tc .dots{display:flex;gap:6px}.tc .dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.tc .dots i.on{background:var(--acc)}
+.tc .nx{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:9px 20px;font:500 15px Fredoka,Arial,sans-serif;cursor:pointer}.tc .sk{background:none;border:0;color:var(--muted);font:500 14px Fredoka,Arial,sans-serif;margin-left:12px;cursor:pointer}
+.arch-row{display:flex;justify-content:flex-end;margin:-2px 16px -14px}.arch-row.bt{justify-content:center;margin:20px 16px 6px}.arch-mini{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--muted);font:500 16px Caveat,cursive;direction:ltr;cursor:pointer;padding:2px}.arch-mini svg{width:20px;height:20px}
+.arch-link{display:flex;align-items:center;justify-content:center;gap:6px;margin:26px auto 0;font:500 22px Caveat,cursive;color:var(--muted);cursor:pointer;direction:ltr;background:none;border:0}
+.arch-link svg{width:30px;height:30px}
+.back{position:absolute;top:22px;right:18px;font-size:15px;color:var(--acc);cursor:pointer;background:none;border:0;z-index:4}
+.empty{color:var(--muted);text-align:center;padding:16px 6px 6px;font-size:15px}
+.connect{padding:18px 18px 20px;text-align:center}
+.cn-h{font:700 30px "Amatic SC";margin-bottom:4px}.cn-t{color:var(--muted);font-size:14px;margin-bottom:14px}
+.connect input{width:100%;box-sizing:border-box;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font:inherit;font-size:15px;outline:none;background:var(--bg)}
+.connect input:focus{border-color:var(--s-prog)}
+.go{margin-top:12px;background:var(--acc);color:#fff;border:0;border-radius:14px;padding:11px 30px;font:500 16px Fredoka,sans-serif;cursor:pointer}
+.cn-l{display:block;margin-top:14px;color:var(--acc);font-size:14px}.cn-e{margin-top:10px;color:#b46a8a;font-size:13px}
+.undo{position:fixed;right:max(22px,calc(50% - 258px));bottom:34px;width:48px;height:48px;border-radius:50%;background:#fff;border:1.5px solid var(--s-todo);color:var(--acc);cursor:pointer;z-index:5;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(194,69,122,.18);padding:0}.redo{right:calc(max(22px,calc(50% - 258px)) + 56px)}
+.undo svg{width:24px;height:24px}.undo:disabled{opacity:.35;cursor:default}
+.note{margin:12px 14px;padding:12px 14px;border-radius:16px;background:#fff;color:var(--muted);font-size:14px;text-align:center}
+.fab{position:fixed;left:max(22px,calc(50% - 258px));bottom:39px;width:38px;height:38px;border-radius:50%;background:var(--icf);color:var(--acc);border:none;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:5}.fab::after{content:"";position:absolute;inset:-6px}
+.sheet{position:fixed;inset:0;background:rgba(44,44,58,.25);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.open{display:flex}
+.panel{position:relative;width:100%;max-width:560px;background:var(--bg);border-radius:26px 26px 0 0;padding:30px 22px 30px;max-height:88vh;overflow-y:auto}
+.tape{position:absolute;top:-10px;left:50%;width:84px;height:22px;background:rgba(196,192,236,.7);transform:translateX(-50%) rotate(-2deg)}
+.hx{display:flex;align-items:center;gap:10px}.x{width:34px;height:34px;border-radius:50%;border:0;background:#fff;color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.05)}.x svg{width:18px;height:18px}
+.panel h3{font:700 28px "Amatic SC",cursive;margin-bottom:10px}
+.panel input[type=text]{width:100%;border:none;border-bottom:1.5px solid var(--ink);background:transparent;font-size:17px;padding:6px 0;outline:none}
+.panel input[type=text]:focus{border-bottom-color:var(--acc)}
+.lbl{font:700 20px "Amatic SC",cursive;margin:14px 0 6px}
+.opts{display:flex;flex-wrap:wrap;gap:7px}
+.opt{padding:7px 13px;border-radius:999px;border:1.3px solid var(--line);background:#fff;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.opt.on{border-color:var(--acc);background:var(--acc);color:#fff}
+.opt .dot{width:10px;height:10px;border-radius:50%}
+.opt.on .dot{background:#fff!important}
+.opt svg{width:30px;height:30px;display:block}
+.act{display:flex;gap:10px;margin-top:22px}
+.btn{flex:1;padding:13px;border-radius:14px;border:1.5px solid var(--acc);background:transparent;color:var(--acc);font-size:16px;font-weight:500;cursor:pointer}
+.btn.main{background:var(--acc);color:#fff}
+.inrow{display:flex;gap:8px;margin-top:12px}.inrow input{flex:1;min-width:0}.inrow .btn{flex:0 0 auto;padding:10px 18px}
+.btn.del{border-color:#d9a3a3;color:#b65f5f;flex:0 0 auto;padding:13px 16px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.nowlist li.nh{border-right:2.5px solid var(--s-todo);padding-right:10px!important;margin-right:2px!important}.nowlist li.inb{border-right:2.5px solid var(--s-todo);padding-right:10px;margin-right:2px}.nowlist li.inb-last{margin-bottom:12px}.nt{font-size:13px;line-height:1.4;color:var(--muted);padding:6px 54px 8px 16px;white-space:pre-wrap;word-break:break-word}.sec>.nt:first-child{padding:4px 16px 6px}.grp+.nt{padding:0 18px 6px}.ied{outline:none;background:var(--bg);border-radius:8px;-webkit-user-select:text;user-select:text;cursor:text}.lbl2{font-size:13px;color:var(--muted);margin:12px 4px 6px}#mNote,#edNote{width:100%;box-sizing:border-box;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:64px;resize:vertical;background:#fff;color:var(--ink)}.grp.lh{color:var(--muted);font-size:19px}header{position:relative}.srch-b{position:absolute;right:14px;top:40px;width:40px;height:40px;border:none;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;border-radius:50%}.srch-b:hover{color:var(--acc)}.qbar{display:flex;gap:8px;align-items:center;margin:18px 0 10px}.qbar input{flex:1;font:inherit;font-size:17px;border:1px solid var(--line);border-radius:14px;padding:11px 14px;background:#fff;color:var(--ink);outline:none;min-width:0}.qbar input:focus{border-color:var(--acc)}.qx{border:none;background:none;color:var(--acc);font:inherit;font-size:15px;cursor:pointer;padding:8px}.qres{background:#fff;border-radius:22px;padding:4px 14px}.qr{display:block;width:100%;text-align:right;border:none;background:none;font:inherit;color:var(--ink);padding:12px 2px;border-bottom:1px solid var(--line);cursor:pointer}.qr:last-child{border-bottom:none}.qr .qt{font-size:16px}.qr.dn .qt{color:var(--muted);text-decoration:line-through}.qr small{display:block;font-size:12px;color:var(--muted);margin-top:2px}.qr mark{background:var(--icf);color:inherit;border-radius:4px;padding:0 1px}.qnone{color:var(--muted);text-align:center;padding:20px 0;font-size:14px}li.task.hl{animation:hl 1.6s ease}@keyframes hl{0%,40%{background:var(--icf)}100%{background:transparent}}.gch{display:inline-flex;align-items:center;gap:6px;border:none;background:none;padding:4px 6px;cursor:pointer;font:15px Fredoka,"Varela Round",Arial,sans-serif;color:var(--muted)}.gblk.gc{padding-bottom:10px;border-bottom:1px solid var(--line)}.gch .chev{width:12px;height:12px}.gch .gn{display:none}.gblk.gc .gch .gn{display:inline}.gblk.gc .chev{transform:rotate(90deg)}.nowlist li.bhid{display:none}.nowlist li.nh.bc{margin-bottom:12px}.nowlist li.nh.bc .gn{display:inline}.nowlist li.nh.bc .chev,.nowb.nc .nch .chev{transform:rotate(90deg)}.nowlist li.nh .gn,.nch .gn{display:none}.nch{border:none;background:none;padding:2px 6px;margin-left:4px;cursor:pointer;color:var(--muted);font:14px Fredoka,Arial,sans-serif;display:inline-flex;align-items:center;gap:5px;vertical-align:middle}.nch .chev{width:12px;height:12px}.nowb.nc .nch .gn{display:inline}.nowb.nc>ul,.nowb.nc>.now-empty{display:none}.gblk.gc>ul,.gblk.gc>.add,.gblk.gc>.nt{display:none}.dm{display:none}html.desk .dm{display:flex;align-items:center;justify-content:center;position:absolute;left:4px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:none;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;opacity:0;padding:0;z-index:2}html.desk li.task{position:relative}html.desk li.task:hover>.dm,html.desk .grp:hover>.dm,html.desk .sec-h:hover>.dm,html.desk .dm:focus-visible{opacity:1}html.desk .dm:hover{background:var(--icf);color:var(--acc)}html.desk .grp>.dm{position:static;transform:none}html.desk .grp>.gch{margin-right:auto}html.desk .sec-h>.dm{position:static;transform:none}html.desk .nowlist li.nh{position:relative}html.desk .nowlist li.nh:hover>.dm{opacity:1}html.desk .nowlist li.nh>.dm{position:static;transform:none;margin-right:auto}.ov-b{position:absolute;left:52px;top:43px;width:40px;height:40px;border:none;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;border-radius:50%}
+.ovg{column-count:2;column-gap:10px;padding:4px 10px 60px}@media(min-width:760px){.ovg{column-count:3;max-width:980px;margin:0 auto}}
+.ovc{break-inside:avoid;background:#fff;border-radius:18px;padding:12px 12px 8px;margin:0 0 10px;box-shadow:0 1px 0 var(--line)}
+.ova{margin-bottom:6px}.ova span{font-size:19px;line-height:1.2;background:linear-gradient(transparent 35%,#f7c9d3 35%,#f7c9d3 90%,transparent 90%);padding:0 4px}
+.ovh{margin:8px 0 3px}.ovh span{font-size:13px;color:#2c2c3a;background:linear-gradient(transparent 30%,#d3ebcb 30%,#d3ebcb 92%,transparent 92%);padding:0 4px}
+.ovc ul{list-style:none;margin:0;padding:0}.ovt{display:flex;align-items:flex-start;gap:6px;font-size:12.5px;line-height:1.35;padding:3px 0}
+.ovt .chkb{padding:2px;margin:-1px 0 0}.ovt .chk{width:15px;height:15px}.ovt span{cursor:pointer;word-break:break-word}.ovt.s-done span{text-decoration:line-through;color:var(--muted)}
+.ove{font-size:12px;color:var(--muted)}.ovt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#fff;border-radius:8px}.ovt.dragging{position:relative;z-index:5;box-shadow:0 6px 18px rgba(194,69,122,.28)}
+.ovmini{display:flex;gap:8px;direction:rtl;text-align:right}.ovmini .ovc{flex:1;margin:0;padding:8px;box-shadow:0 0 0 1px var(--line)}.ovmini .ova span{font-size:14px}.ovmini .ovt{font-size:11px}.ovmini .ovt .chk{width:12px;height:12px;flex:none}
+.tx .nm{color:var(--acc);font-size:.8em;font-weight:600;margin-inline-start:6px;white-space:nowrap}
+@keyframes pin{from{opacity:0}}@keyframes pup{from{transform:scale(.85);opacity:0}}
+.tnt{font-size:12.5px;color:var(--muted);margin-top:1px;white-space:pre-wrap;word-break:break-word}
+.tnt .tnl{font-weight:600}
+.nowlist .from{font-size:11px}   /* on now: where it is from, smaller than the note (16.12.2026) */
+/* ---- fold now / this week (18.12.2026) ---- */
+.nowb{position:relative}.bf{position:absolute;left:12px;top:12px;z-index:3;width:26px;height:26px;border:0;background:none;padding:0;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.bf svg{width:12px;height:12px;transform:rotate(-90deg);transition:transform .15s}.nowb.col .bf svg{transform:none}
+.nowb.col>*:not(.bf):not(.now-h):not(.wk-t){display:none!important}.nowb.col{padding-bottom:10px}.nowb.col .nch{display:none}
+.bcnt{display:block;direction:rtl;text-align:center;font:400 13px Heebo,Arial,sans-serif;color:var(--muted);margin-top:2px}
+.qp{position:fixed;inset:0;z-index:90;background:rgba(53,40,41,.28);display:flex;align-items:center;justify-content:center;padding:24px}.qp-c{background:var(--bg);border-radius:24px;padding:18px 16px 14px;width:min(300px,100%);box-shadow:0 16px 40px rgba(60,30,40,.22);text-align:center;font-family:Fredoka,Heebo,sans-serif}.qp-c h3{font:700 30px "Amatic SC",cursive;margin:0;color:var(--ink)}.qp-c p{font-size:14.5px;color:var(--ink);margin:2px 0 12px}.qp-c button{display:block;width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px;font:500 15px Fredoka,Heebo,sans-serif;color:var(--ink);margin-top:8px;cursor:pointer;line-height:1.2}.qp-c button small{display:block;font-size:11.5px;color:var(--muted);font-weight:400}.qp-c button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.qp-c button.on small{color:#fff;opacity:.85}.qp-c button.qx{border:0;background:none;color:var(--muted);font-size:13.5px;padding:6px}
+.tc .ill:empty{display:none}#root section.sec.cdrop{box-shadow:0 0 0 2px var(--s-prog);transition:box-shadow .15s}.fold-row.has-flt{justify-content:space-between;align-items:center;position:relative}
+.flt-b{display:inline-flex;align-items:center;gap:5px;border:none;background:none;color:var(--muted);font:400 13px inherit;font-family:inherit;padding:5px 4px;border-radius:999px;cursor:pointer}
+.flt-b span{font-size:13px}.flt-b.on{background:var(--acc,var(--s-prog));color:#fff;padding:3px 10px;line-height:1.2}.flt-b .fx{opacity:.85;margin-right:4px;font-size:11px;padding:2px}
+.flt-m{position:absolute;right:0;top:34px;z-index:30;background:var(--card);border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.14);padding:6px;min-width:190px;direction:rtl}
+.flt-m div{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 12px;border-radius:10px;font-size:16px;cursor:pointer}
+.flt-m div.on{background:var(--icf);font-weight:600}.flt-m div i{font-style:normal;color:var(--muted);font-size:13px}
+li.task.flt-h,.gblk.flt-h,section.sec.flt-e{display:none!important}
+.ncs{gap:10px;align-items:center}.nc-o{width:36px;height:36px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;flex:none}.nc-o.on{border:3px solid var(--ink,#2c2c3a);box-shadow:inset 0 0 0 2px #fff}.cs-bg{position:fixed;inset:0;background:rgba(30,30,45,.32);z-index:96;display:flex;align-items:center;justify-content:center;padding:22px}
+.cs-c{background:#fff;border-radius:22px;padding:20px 18px 16px;width:min(340px,100%);box-shadow:0 14px 40px rgba(0,0,0,.18);font-family:Fredoka,Heebo,sans-serif}
+.cs-c .bl{width:54px;height:54px;border-radius:50%;background:var(--icf);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 10px}
+.cs-c h3{margin:0 0 6px;font:600 19px Heebo,sans-serif;color:var(--ink);text-align:center}.cs-c p{margin:0 0 14px;color:var(--muted);font-size:14.5px;line-height:1.45}.cs-c p b{color:var(--ink);font-weight:600}
+.cs-b{display:flex;gap:8px}.cs-b button{flex:1;border:0;border-radius:12px;padding:11px 0;font:500 15px Fredoka,Heebo,sans-serif;cursor:pointer}.cs-b .y{background:var(--acc);color:#fff}.cs-b .n{background:var(--icf);color:var(--acc)}
+.cs-l{display:block;border:0;background:none;color:var(--muted);font:12px Heebo,sans-serif;margin:8px 0 0;padding:0;cursor:pointer;text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="root"><header><div class="logo">Tasks</div></header><div class="note">טוען…</div></div>
+  <div class="copy">© Ayelet Assael</div>
+</div>
+<button class="fab" id="fab" aria-label="משימה חדשה"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></button>
+<button class="undo" id="undo" aria-label="ביטול הפעולה האחרונה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+<button class="undo redo" id="redo" aria-label="החזרת הפעולה שבוטלה" hidden><svg style="transform:scaleX(-1)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+<div class="sheet" id="sheet"><div class="pwrap" id="pwrap"><button type="button" class="x-out" id="xout" aria-label="סגירה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="panel" id="panel"></div></div></div>
+
+<script>
+{
+/* ---------- icons ---------- */
+const S='stroke="#2c2c3a" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+const F='style="fill:var(--icf)"';
+const ICONS={
+  eiffel:`<svg viewBox="0 0 48 48"><path d="M22.5 9h3l1.5 10h-6z" ${F}/><path d="M21 19h6l2.5 9h-11z" ${F}/><path d="M18.5 28h11l4.5 12h-6c0-4-2-6.5-4-6.5s-4 2.5-4 6.5h-6z" ${F}/><path d="M24 4v5M22.5 9h3M22.5 9 21 19M25.5 9 27 19M19.5 19h9M21 19l-2.5 9M27 19l2.5 9M17 28h14M18.5 28 14 40M29.5 28 34 40M12 40h24M20 40c0-4 2-6.5 4-6.5s4 2.5 4 6.5M22 14h4" ${S}/><path d="M24 25.3c-.7-1.3-2.6-.8-2.3.6l2.3 2 2.3-2c.3-1.4-1.6-1.9-2.3-.6z" fill="#c9a0cc"/></svg>`,
+  paw:`<svg viewBox="0 0 48 48"><path d="M24 25c-5 0-10 5-10 9 0 3 2 4 5 4 2 0 3-1 5-1s3 1 5 1c3 0 5-1 5-4 0-4-5-9-10-9z" ${F}/><path d="M24 25c-5 0-10 5-10 9 0 3 2 4 5 4 2 0 3-1 5-1s3 1 5 1c3 0 5-1 5-4 0-4-5-9-10-9z" ${S}/><ellipse cx="13" cy="22" rx="3" ry="4" transform="rotate(-20 13 22)" ${F}/><ellipse cx="13" cy="22" rx="3" ry="4" transform="rotate(-20 13 22)" ${S}/><ellipse cx="20" cy="14" rx="3" ry="4.2" ${F}/><ellipse cx="20" cy="14" rx="3" ry="4.2" ${S}/><ellipse cx="28" cy="14" rx="3" ry="4.2" ${F}/><ellipse cx="28" cy="14" rx="3" ry="4.2" ${S}/><ellipse cx="35" cy="22" rx="3" ry="4" transform="rotate(20 35 22)" ${F}/><ellipse cx="35" cy="22" rx="3" ry="4" transform="rotate(20 35 22)" ${S}/><path d="M24 30.5c-.8-1.5-3-.9-2.6.7L24 33.5l2.6-2.3c.4-1.6-1.8-2.2-2.6-.7z" fill="#c9a0cc"/></svg>`,
+  all:`<svg viewBox="0 0 48 48"><path d="M13 9h22a3 3 0 0 1 3 3v27a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3z" ${F}/><path d="M13 9h22a3 3 0 0 1 3 3v27a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3z" ${S}/><path d="M18 6h12v6H18z" fill="#fff" stroke="#2c2c3a" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 21l2 2 4-4M26 21h7M16 30l2 2 4-4M26 30h7" ${S}/></svg>`,
+  game:`<svg viewBox="0 0 48 48"><path d="M10 20c0-4 3-6 7-6h14c4 0 7 2 7 6l2 12c1 5-5 7-8 3l-3-4H19l-3 4c-3 4-9 2-8-3z" ${F}/><path d="M10 20c0-4 3-6 7-6h14c4 0 7 2 7 6l2 12c1 5-5 7-8 3l-3-4H19l-3 4c-3 4-9 2-8-3z" ${S}/><path d="M17 19v6M14 22h6" ${S}/><circle cx="30" cy="20.5" r="1.2" fill="#2c2c3a"/><circle cx="33.5" cy="24" r="1.2" fill="#2c2c3a"/><path d="M22 10c1-3 4-3 4 0" ${S}/></svg>`,
+  pilates:`<svg viewBox="0 0 48 48"><rect x="5" y="37" width="38" height="4.5" rx="2.2" ${F}/><rect x="5" y="37" width="38" height="4.5" rx="2.2" ${S}/><circle cx="16.5" cy="13.5" r="3.3" ${S}/><path d="M24 34.5L18.5 18.8M24 34.5l13.5-12.5M19.2 21l13.3-5.2" ${S} stroke-width="2"/></svg>`,
+  stroller:`<svg viewBox="0 0 48 48"><path d="M24 22V8a14 14 0 0 1 14 14z" ${F}/><path d="M10 22h28c0 7-6 11-14 11s-14-4-14-11z" ${F}/><path d="M24 22V8a14 14 0 0 1 14 14M10 22h28c0 7-6 11-14 11s-14-4-14-11zM10 22l-3.5-7H3" ${S}/><circle cx="15" cy="39" r="3.6" ${S}/><circle cx="33" cy="39" r="3.6" ${S}/><path d="M24 26.5c-.8-1.5-3-.9-2.6.7L24 29.5l2.6-2.3c.4-1.6-1.8-2.2-2.6-.7z" fill="#c9a0cc"/></svg>`,
+  heart:`<svg viewBox="0 0 48 48"><path d="M24 36s-12-7-12-16c0-4 3-7 6.5-7 2.6 0 4.5 1.6 5.5 3.6 1-2 2.9-3.6 5.5-3.6 3.5 0 6.5 3 6.5 7 0 9-12 16-12 16z" ${F}/><path d="M24 36s-12-7-12-16c0-4 3-7 6.5-7 2.6 0 4.5 1.6 5.5 3.6 1-2 2.9-3.6 5.5-3.6 3.5 0 6.5 3 6.5 7 0 9-12 16-12 16z" ${S}/><path d="M6 34c5 0 8 4 12 6h10M42 34c-5 0-8 4-12 6" ${S}/></svg>`,
+  bag:`<svg viewBox="0 0 48 48"><rect x="8" y="16" width="32" height="22" rx="3" ${F}/><rect x="8" y="16" width="32" height="22" rx="3" ${S}/><path d="M19 16v-4h10v4M8 25c10 4 22 4 32 0M24 25v4" ${S}/></svg>`,
+  home:`<svg viewBox="0 0 48 48"><path d="M11 22v17h26V22" ${F}/><path d="M8 24L24 10l16 14M11 22v17h26V22" ${S}/><path d="M21 39v-9h6v9M33 13v5" ${S}/><path d="M24 22c-1-2-4-1-3 1l3 3 3-3c1-2-2-3-3-1z" fill="#c9a0cc"/></svg>`,
+  star:`<svg viewBox="0 0 48 48"><path d="M24 9l4.5 9.5 10 1.3-7.3 7 1.9 10.2L24 32l-9.1 5 1.9-10.2-7.3-7 10-1.3z" ${F}/><path d="M24 9l4.5 9.5 10 1.3-7.3 7 1.9 10.2L24 32l-9.1 5 1.9-10.2-7.3-7 10-1.3z" ${S}/></svg>`,
+  book:`<svg viewBox="0 0 48 48"><path d="M10 12c5-2 10-2 14 1v24c-4-3-9-3-14-1z" ${F}/><path d="M10 12c5-2 10-2 14 1v24c-4-3-9-3-14-1zM38 12c-5-2-10-2-14 1v24c4-3 9-3 14-1z" ${S}/></svg>`,
+  piano:`<svg viewBox="0 0 48 48"><rect x="5" y="10" width="38" height="28" rx="3.5" ${F}/><rect x="8" y="18" width="32" height="17" rx="1.5" fill="#fff"/><path d="M14.4 18v17M20.8 18v17M27.2 18v17M33.6 18v17" ${S}/><path d="M13 18h3v9h-3zM19.4 18h3v9h-3zM32.2 18h3v9h-3z" fill="#2c2c3a"/><rect x="5" y="10" width="38" height="28" rx="3.5" ${S}/><path d="M8 18h32v17H8z" ${S}/></svg>`,
+  note:`<svg viewBox="0 0 48 48"><ellipse cx="19" cy="35" rx="7" ry="5.2" transform="rotate(-20 19 35)" ${F}/><ellipse cx="19" cy="35" rx="7" ry="5.2" transform="rotate(-20 19 35)" ${S}/><path d="M25.3 33V7c2 5 10 6 10 14 0 3-1.5 5-3 6" ${S}/></svg>`,
+  bottle:`<svg viewBox="0 0 48 48"><g transform="rotate(32 24 25)"><path d="M20.5 13c0-4 1.6-7 3.5-7s3.5 3 3.5 7" ${F}/><path d="M20.5 13c0-4 1.6-7 3.5-7s3.5 3 3.5 7" ${S}/><rect x="17" y="13" width="14" height="5" rx="2" ${S}/><rect x="15.5" y="18" width="17" height="25" rx="5.5" ${F}/><rect x="15.5" y="18" width="17" height="25" rx="5.5" ${S}/><path d="M15.5 25h4.5M15.5 30h3M15.5 35h4.5" ${S}/><path d="M26 33.5c-1-1.8-3.6-.9-2.8.9l2.8 2.6 2.8-2.6c.8-1.8-1.8-2.7-2.8-.9z" fill="#e58fa6"/></g></svg>`,
+  cart:`<svg viewBox="0 0 48 48"><path d="M12.7 23h26.3l-3.5 12H15.5z" ${F}/><path d="M5 11h5l5.5 24h21M10 23h29l-3.5 12" ${S}/><path d="M17 23v12M24 23v12M31 23v12" ${S}/><circle cx="17" cy="40.5" r="2.5" ${S}/><circle cx="33" cy="40.5" r="2.5" ${S}/></svg>`,
+  basket:`<svg viewBox="0 0 48 48"><path d="M8 22h32l-3.5 17h-25z" ${F}/><path d="M8 22h32l-3.5 17h-25zM6 22h36M16 22l5-11M32 22l-5-11M16 28v6M24 28v6M32 28v6" ${S}/></svg>`,
+  shoplist:`<svg viewBox="0 0 48 48"><rect x="12" y="7" width="24" height="34" rx="3" ${F}/><rect x="12" y="7" width="24" height="34" rx="3" ${S}/><path d="M17 16l1.5 1.5 3-3M24 16h7M17 24l1.5 1.5 3-3M24 24h7M24 32h7" ${S}/><circle cx="18.5" cy="32" r="1.3" ${S}/></svg>`,
+  cartlove:`<svg viewBox="0 0 48 48"><path d="M11 17h28l-3.5 14H14z" ${F}/><path d="M4 10h5.5l5 23h21M10 17h29l-3.5 14" ${S}/><circle cx="17" cy="39" r="2.5" ${S}/><circle cx="33" cy="39" r="2.5" ${S}/><path d="M24.5 22c-1.4-2.5-5-1.2-3.9 1.3l3.9 3.6 3.9-3.6c1.1-2.5-2.5-3.8-3.9-1.3z" fill="#e58fa6"/></svg>`,
+  laptop:`<svg viewBox="0 0 48 48"><rect x="10" y="11" width="28" height="19" rx="2.5" ${F}/><rect x="10" y="11" width="28" height="19" rx="2.5" ${S}/><path d="M5 34h38l-1.5 3.5a2 2 0 0 1-1.8 1.2H8.3a2 2 0 0 1-1.8-1.2z" ${F}/><path d="M10 30l-5 4h38l-5-4M5 34l1.5 3.5a2 2 0 0 0 1.8 1.2h31.4a2 2 0 0 0 1.8-1.2L43 34M21 36.3h6" ${S}/><path d="M24 19c-1-2.2-4.3-1.2-3.3 1.1l3.3 3 3.3-3c1-2.3-2.3-3.3-3.3-1.1z" fill="#e58fa6"/></svg>`,
+  hands:`<svg viewBox="0 0 48 48"><path d="M10.5 16.5c3-1.5 6-2.2 9-1.5h9c3-.8 6-.2 9 1l-6.5 13.8-3 1.8-4-1-4.3-.8-4.2-1.3z" ${F}/><path d="M3 18l7-3 7 15-7 3z" ${F}/><path d="M45 18l-7-3-7 15 7 3z" ${F}/><path d="M3 18l7-3 7 15-7 3zM45 18l-7-3-7 15 7 3z" ${S}/><path d="M10.5 16.5c3-1.5 6-2.2 9-1.5l3 1" ${S}/><path d="M37.5 16.5c-3-1.2-6-1.8-9-1l-7.5 4.5c-1.7 1.1-.6 3.6 1.4 3l5-2 6.8 8.3" ${S}/><path d="M15.5 28.5l2.5 2.5c1 1 2.5.4 2.6-.9M18 26l4 4c1 1 2.6.3 2.6-1.1M21 23.5l4.6 4.4c1 1 2.7.2 2.5-1.3M30.5 30.5c-.2 1.3-1.6 1.9-2.6 1.2" ${S}/><path d="M24 10.5c-.9-1.9-3.8-1-2.9 1l2.9 2.6 2.9-2.6c.9-2-2-2.9-2.9-1z" fill="#e58fa6"/></svg>`,
+  chart:`<svg viewBox="0 0 48 48"><rect x="13.5" y="27" width="6" height="12" rx="1" ${F}/><rect x="22.5" y="20" width="6" height="19" rx="1" ${F}/><rect x="31.5" y="13" width="6" height="26" rx="1" ${F}/><path d="M8 8v31h33" ${S}/><rect x="13.5" y="27" width="6" height="12" rx="1" ${S}/><rect x="22.5" y="20" width="6" height="19" rx="1" ${S}/><rect x="31.5" y="13" width="6" height="26" rx="1" ${S}/><path d="M13 21l8.5-7 6 3 8-8.5" stroke="#e58fa6" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 8.3l3.6.2.2 3.6" stroke="#e58fa6" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  hanzi:`<svg viewBox="0 0 48 48"><rect x="10.5" y="14.5" width="27" height="16" rx="3" ${F}/><path d="M10.5 14.5h27v16h-27zM24 6v36" ${S}/></svg>`,
+  xue:`<svg viewBox="0 0 48 48"><path d="M13 21h22v5H13z" ${F}/><path d="M17 8l2 4M24 7v5M31 8l-2 4M11 18v-4h26v4M17 21h14l-7 6M24 27v12c0 2-1 3-4 2M12 32h24" ${S}/></svg>`,
+  lantern:`<svg viewBox="0 0 48 48"><ellipse cx="24" cy="25" rx="13" ry="11" ${F}/><path d="M24 5v6M18 11h12M18 39h12M24 39v5M11 25c0-6 6-11 13-11s13 5 13 11-6 11-13 11-13-5-13-11zM18 14.5c-3 6-3 15 0 21M30 14.5c3 6 3 15 0 21M24 14v22" ${S}/><path d="M22 44.5h4" stroke="#e58fa6" stroke-width="2" stroke-linecap="round"/></svg>`,
+  bowl:`<svg viewBox="0 0 48 48"><path d="M8 25h32c0 8-7 14-16 14S8 33 8 25z" ${F}/><path d="M8 25h32c0 8-7 14-16 14S8 33 8 25zM18 39l-1 3h14l-1-3M27 21l13-13M31 23l12-10" ${S}/><path d="M17 19c1-2 3-2 4 0s3 2 4 0" ${S}/></svg>`,
+  nihao:`<svg viewBox="0 0 48 48"><path d="M8 12a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H20l-7 6v-6h-1a4 4 0 0 1-4-4z" ${F}/><path d="M8 12a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H20l-7 6v-6h-1a4 4 0 0 1-4-4z" ${S}/><text x="24" y="24.5" text-anchor="middle" font-size="11" font-weight="600" fill="#2c2c3a" font-family="Noto Sans CJK SC,PingFang SC,sans-serif">你好</text></svg>`,
+  wine:`<svg viewBox="0 0 48 48"><path d="M15 9h18c1 7 0 13-9 15-9-2-10-8-9-15z" ${F}/><path d="M15.6 16h16.8c-.8 4-3.5 7-8.4 8-4.9-1-7.6-4-8.4-8z" fill="#d98aa0" opacity=".55"/><path d="M15 9h18c1 7 0 13-9 15-9-2-10-8-9-15zM24 24v14M17 39h14" ${S}/></svg>`,
+  wine2:`<svg viewBox="0 0 48 48"><g transform="rotate(-14 17 24)"><path d="M10 9h13c.7 5 0 9.5-6.5 11C10 18.5 9.3 14 10 9z" ${F}/><path d="M10.5 14h12c-.6 3-2.6 5.2-6 6-3.4-.8-5.4-3-6-6z" fill="#d98aa0" opacity=".55"/><path d="M10 9h13c.7 5 0 9.5-6.5 11C10 18.5 9.3 14 10 9zM16.5 20v12M12 33h9" ${S}/></g><g transform="rotate(14 31 24)"><path d="M25 9h13c.7 5 0 9.5-6.5 11C25 18.5 24.3 14 25 9z" ${F}/><path d="M25.5 14h12c-.6 3-2.6 5.2-6 6-3.4-.8-5.4-3-6-6z" fill="#d98aa0" opacity=".55"/><path d="M25 9h13c.7 5 0 9.5-6.5 11C25 18.5 24.3 14 25 9zM31.5 20v12M27 33h9" ${S}/></g><path d="M24 5.5c-.7-1.4-2.7-.8-2 .7l2 1.8 2-1.8c.7-1.5-1.3-2.1-2-.7z" fill="#e58fa6"/></svg>`,
+  kids:`<svg viewBox="0 0 48 48"><circle cx="16" cy="12" r="4.5" ${F}/><circle cx="16" cy="12" r="4.5" ${S}/><path d="M10 31l3-13h6l3 13z" ${F}/><path d="M10 31l3-13h6l3 13zM14 31v8M18 31v8M13 20l-4 7" ${S}/><circle cx="33" cy="19" r="3.8" ${F}/><circle cx="33" cy="19" r="3.8" ${S}/><path d="M28.5 25.5h9V34h-9z" ${F}/><path d="M28.5 25.5h9V34h-9zM31 34v5M35 34v5M37.5 27l3.5 5" ${S}/><path d="M20.5 24.5c3 1.5 5.5 2 8 2" ${S}/><path d="M24 11.5c-.7-1.3-2.7-.8-2.3.6L24 14l2.3-1.9c.4-1.4-1.6-1.9-2.3-.6z" fill="#e58fa6"/></svg>`,
+  blocks:`<svg viewBox="0 0 48 48"><rect x="8" y="25" width="14" height="14" rx="2" ${F}/><rect x="8" y="25" width="14" height="14" rx="2" ${S}/><rect x="25" y="25" width="14" height="14" rx="2" ${S}/><path d="M16.5 10l8 11h-16z" ${F}/><path d="M16.5 10l8 11h-16z" ${S}/><circle cx="34" cy="15" r="6" ${S}/><path d="M28.6 13c3 1.6 7.8 1.6 10.8 0" ${S}/><path d="M15 32h0M32 30v5M29.5 32.5h5" ${S}/><path d="M15 30.5c-.8-1.5-3-.9-2.6.7L15 33.5l2.6-2.3c.4-1.6-1.8-2.2-2.6-.7z" fill="#e58fa6"/></svg>`,
+  cream:`<svg viewBox="0 0 48 48"><path d="M10 25h28v10a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z" ${F}/><path d="M10 25h28v10a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z" ${S}/><rect x="11.5" y="15" width="25" height="10" rx="3" fill="#e58fa6" opacity=".45"/><rect x="11.5" y="15" width="25" height="10" rx="3" ${S}/><path d="M24 30c-1-2-4-1-3 1.2l3 2.8 3-2.8c1-2.2-2-3.2-3-1.2z" fill="#e58fa6"/><path d="M39 5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="#c9a0cc"/></svg>`,
+  lipstick:`<svg viewBox="0 0 48 48"><g transform="rotate(-18 24 24)"><path d="M19 19v-7l10-5v12z" fill="#e58fa6" opacity=".75"/><path d="M19 19v-7l10-5v12z" ${S}/><rect x="17" y="19" width="14" height="5" rx="1.5" ${S}/><rect x="16" y="24" width="16" height="17" rx="2.5" ${F}/><rect x="16" y="24" width="16" height="17" rx="2.5" ${S}/><path d="M20 29v7" ${S}/></g></svg>`,
+  nails:`<svg viewBox="0 0 48 48"><rect x="16" y="20" width="16" height="20" rx="4" ${F}/><rect x="16" y="20" width="16" height="20" rx="4" ${S}/><path d="M19 20v-4h10v4M21 16V7h6v9" ${S}/><path d="M20 27c4 2 4 6 0 8" stroke="#e58fa6" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M38 10l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="#c9a0cc"/></svg>`,
+  leaf:`<svg viewBox="0 0 48 48"><path d="M12 36C10 20 22 10 38 10c0 16-10 28-26 26z" ${F}/><path d="M12 36C10 20 22 10 38 10c0 16-10 28-26 26zM12 36l16-16" ${S}/></svg>`,
+  cup:`<svg viewBox="0 0 48 48"><path d="M10 18h22v10a9 9 0 0 1-9 9h-4a9 9 0 0 1-9-9z" ${F}/><path d="M10 18h22v10a9 9 0 0 1-9 9h-4a9 9 0 0 1-9-9zM32 21h3a4 4 0 0 1 0 8h-3M17 8c-2 3 2 4 0 7M24 8c-2 3 2 4 0 7" ${S}/></svg>`,
+  para:`<svg viewBox="0 0 48 48"><g transform="rotate(18 24 25)"><path d="M7 20C7 11 15 5 24 5s17 6 17 15c-2.8-2.2-5.7-2.2-8.5 0-2.8-2.2-5.7-2.2-8.5 0-2.8-2.2-5.7-2.2-8.5 0-2.8-2.2-5.7-2.2-8.5 0z" ${F}/><path d="M7 20C7 11 15 5 24 5s17 6 17 15c-2.8-2.2-5.7-2.2-8.5 0-2.8-2.2-5.7-2.2-8.5 0-2.8-2.2-5.7-2.2-8.5 0-2.8-2.2-5.7-2.2-8.5 0z" ${S}/><path d="M24 5c-3 4-4 9-4 15M24 5c3 4 4 9 4 15M7 20l13.5 12M41 20L27.5 32M20 20l1.5 11.5M28 20l-1.5 11.5" ${S} stroke-width="1.2"/><circle cx="24" cy="31" r="2.6" ${S}/><path d="M24 33.6v5.6M24 35.2l-3.5-2.8M24 35.2l3.5-2.8M24 39.2l-2.6 4.6M24 39.2l2.6 4.6" ${S}/></g></svg>`,
+  plus:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="14" ${F}/><circle cx="24" cy="24" r="14" ${S}/><path d="M24 17v14M17 24h14" ${S}/></svg>`,
+  box:`<svg viewBox="0 0 48 48"><path d="M9 18h30v18a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z" ${F}/><path d="M7 11h34v7H7zM9 18v18a3 3 0 0 0 3 3h24a3 3 0 0 0 3-3V18M20 25h8" ${S}/></svg>`
+};
+const PICK=['star','book','leaf','cup','heart','para','home','bag','game','pilates','stroller','paw','eiffel','piano','note','bottle','cart','basket','shoplist','cartlove','laptop','hands','chart','hanzi','xue','lantern','bowl','nihao','wine','wine2','kids','blocks','cream','lipstick','nails'];
+const CHK='<svg class="chk" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6"/><path d="M6.5 12.5l4 4 8-9"/></svg>';
+const CHEV='<svg class="chev" viewBox="0 0 14 14"><path d="M3 5l4 4 4-4"/></svg>';
+const STATUS=[['todo','לביצוע','var(--s-todo)'],['prog','בתהליך','var(--s-prog)'],['done','בוצע','var(--s-done)']];
+const DEFAULT_AREAS=[
+  {id:'home',name:'בית',icon:'home',order:1},
+  {id:'work',name:'עבודה',icon:'bag',order:2}
+];
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nameHTML=n=>/[֐-׿]/.test(n)?esc(n):`<span class="lat">${esc(n)}</span>`;
+const icon=k=>ICONS[k]||ICONS.star;
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+const ls={get(k,d){try{const v=localStorage.getItem('odelia.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+          set(k,v){try{localStorage.setItem('odelia.'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- state ---------- */
+let tasks=[], storedAreas=null, ready=false, mode='loading';  // mode: loading | db | local | error
+/* a computer with a mouse shows ⋯ on rows and titles, in place of the long press (15.12.2026) */
+if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.documentElement.classList.add('desk');
+let BK_ON='now',BK_O='nowOrder',BK_B='nowB';   // one now board, shared: an area page shows its own tasks from it (15.12.2026)
+let tab=ls.get('tab','all'), page='main', closed=ls.get('closed',{}), gclosed=ls.get('gclosed',{}), nclosed=ls.get('nclosed',{});   // nclosed: folded now boards (tab) and blocks (tab#block)   // gclosed: folded categories, 'area|category'
+let db=null, base='';
+const allAreas=()=>(storedAreas&&storedAreas.length?storedAreas:DEFAULT_AREAS).slice().sort((a,b)=>a.order-b.order);
+const areas=()=>allAreas().filter(a=>!a.arch);   // an archived area lives only on the archive page
+const areaOf=id=>allAreas().find(a=>a.id===id);
+const get=id=>tasks.find(t=>t.id===id);
+
+/* ---------- storage: one JSON file in a private GitHub repo ---------- */
+const GH={repo:'ayeleta164-bit/tasks-odelia-data',path:'data.json'};
+const API=`https://api.github.com/repos/${GH.repo}/contents/${GH.path}`;
+let token=ls.get('ghToken',''), remote=null, sha=null, pending=[], flushing=false, flushT=null;
+const b64e=str=>{const u=new TextEncoder().encode(str);let b='';for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(b)};
+const b64d=str=>new TextDecoder().decode(Uint8Array.from(atob(str.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function gh(method,body){
+  const r=await fetch(API+(method==='GET'?'?t='+Date.now():''),{method,cache:'no-store',
+    headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},
+    body:body?JSON.stringify(body):undefined});
+  return r;
+}
+async function pull(){
+  const r=await gh('GET');
+  if(r.status===404){remote={areas:[],tasks:[]};sha=null;return}
+  if(r.status===401||r.status===403){const e=new Error('auth');e.auth=true;throw e}
+  if(!r.ok)throw new Error('GET '+r.status);
+  const j=await r.json();sha=j.sha;
+  try{remote=JSON.parse(b64d(j.content))}catch(e){remote={areas:[],tasks:[]}}
+  remote.areas=remote.areas||[];remote.tasks=remote.tasks||[];
+}
+function applyOp(d,op){
+  const i=d.tasks.findIndex(t=>t.id===op.id);
+  if(op.k==='put'){if(i>=0)d.tasks[i]=op.v;else d.tasks.push(op.v)}
+  else if(op.k==='patch'){if(i>=0)Object.assign(d.tasks[i],op.v)}
+  else if(op.k==='del'){if(i>=0)d.tasks.splice(i,1)}
+  else if(op.k==='adel'){d.areas=d.areas.filter(a=>a.id!==op.id)}
+  else if(op.k==='area'){const j=d.areas.findIndex(a=>a.id===op.v.id);if(j>=0)d.areas[j]=op.v;else d.areas.push(op.v)}
+}
+function adopt(d){
+  tasks=JSON.parse(JSON.stringify(d.tasks)).filter(t=>typeof t.t==='string');
+  storedAreas=JSON.parse(JSON.stringify(d.areas));
+  const st={tasks,areas:storedAreas};for(const op of pending)applyOp(st,JSON.parse(JSON.stringify(op)));storedAreas=st.areas;
+  resetShadow();
+  ls.set('cache',{tasks,areas:storedAreas});
+}
+/* undo history: every change records what it replaced; kept per device, across visits */
+let hist=ls.get('hist',[]), fut=[], replaying=false, inAction=false, shT=new Map(), shA=new Map();
+const cl=o=>o==null?null:JSON.parse(JSON.stringify(o));
+function resetShadow(){shT=new Map(tasks.map(t=>[t.id,cl(t)]));shA=new Map((storedAreas||[]).map(a=>[a.id,cl(a)]))}
+function record(op){
+  const isA=op.k==='area'||op.k==='adel', id=isA?(op.id||op.v.id):op.id;
+  if(!replaying){
+    let e=hist[hist.length-1];
+    if(!inAction){fut=[];e=[];hist.push(e);if(hist.length>500)hist.shift();inAction=true;setTimeout(()=>inAction=false,0)}
+    if(!e.some(r=>r.a===isA&&r.id===id))e.push({a:isA,id,prev:cl((isA?shA:shT).get(id))});
+    ls.set('hist',hist);
+  }
+  const cur=isA?(storedAreas||[]).find(a=>a.id===id):get(id);
+  if(cur)(isA?shA:shT).set(id,cl(cur));else (isA?shA:shT).delete(id);
+  updUndo();
+}
+function updUndo(){const off=mode==='loading'||mode==='error'||mode==='auth',u=$('undo'),d=$('redo');if(u){u.disabled=!hist.length;u.hidden=off}if(d)d.hidden=off||!fut.length}
+/* ↷ brings back what ↶ took away; any new change clears it, as Ctrl+Y does */
+const snap=e=>e.map(r=>({a:r.a,id:r.id,prev:cl(r.a?(storedAreas||[]).find(a=>a.id===r.id):get(r.id))}));
+function undo(){
+  const e=hist.pop();ls.set('hist',hist);if(!e){updUndo();return}
+  fut.push(snap(e));applyStep(e);flash('בוטל');
+}
+function redo(){
+  const e=fut.pop();if(!e){updUndo();return}
+  hist.push(snap(e));ls.set('hist',hist);applyStep(e);flash('הוחזר');
+}
+function applyStep(e){
+  replaying=true;
+  for(const r of e.slice().reverse()){
+    if(r.a){storedAreas=storedAreas||[];const i=storedAreas.findIndex(a=>a.id===r.id);
+      if(r.prev){if(i>=0)storedAreas[i]=cl(r.prev);else storedAreas.push(cl(r.prev));queue({k:'area',v:r.prev})}
+      else{if(i>=0)storedAreas.splice(i,1);queue({k:'adel',id:r.id})}}
+    else{const i=tasks.findIndex(t=>t.id===r.id);
+      if(r.prev){if(i>=0)tasks[i]=cl(r.prev);else tasks.push(cl(r.prev));queue({k:'put',id:r.id,v:r.prev})}
+      else{if(i>=0)tasks.splice(i,1);queue({k:'del',id:r.id})}}
+  }
+  replaying=false;
+  if(!areaOf(tab)&&tab!=='all')tab='all';
+  render();updUndo();
+}
+function queue(op){record(op);pending.push(JSON.parse(JSON.stringify(op)));ls.set('pending',pending);ls.set('cache',{tasks,areas:storedAreas});
+  clearTimeout(flushT);flushT=setTimeout(flush,700);return Promise.resolve()}
+async function flush(){
+  if(flushing||!pending.length||!token)return;flushing=true;
+  try{
+    for(let tries=0;tries<4;tries++){
+      if(!remote)await pull();
+      const sent=pending.slice();
+      const d=JSON.parse(JSON.stringify(remote));for(const op of sent)applyOp(d,JSON.parse(JSON.stringify(op)));
+      const r=await gh('PUT',{message:'update tasks',content:b64e(JSON.stringify(d,null,1)),...(sha?{sha}:{})});
+      if(r.ok){const j=await r.json();sha=j.content.sha;remote=d;pending=pending.slice(sent.length);ls.set('pending',pending);
+        if(!pending.length)break;continue}
+      if(r.status===409||r.status===422){await pull();adopt(remote);render();continue}
+      if(r.status===401||r.status===403){flash('החיבור ל־GitHub לא תקין. צריך להדביק טוקן חדש');break}
+      throw new Error('PUT '+r.status);
+    }
+  }catch(e){console.error(e);flash('לא נשמר כרגע, אנסה שוב')}
+  finally{flushing=false;if(pending.length){clearTimeout(flushT);flushT=setTimeout(flush,5000)}}
+}
+async function refresh(){
+  if(editing)return;
+  if(!token||flushing||document.hidden)return;
+  try{const old=sha;await pull();if(sha!==old||mode!=='db'){adopt(remote);mode='db';render()}if(pending.length)flush()}
+  catch(e){console.error(e);if(e.auth&&mode!=='db'){mode='auth';render()}}
+}
+/* groups stay until deleted by hand: any group a task uses is kept in its area's list */
+function syncGroups(aid){
+  const A=(storedAreas||[]).find(x=>x.id===aid);if(!A)return;
+  const used=[...new Set(tasks.filter(t=>t.a===aid&&t.g&&!t.arch).sort((a,b)=>a.order-b.order).map(t=>t.g))];
+  const cur=A.groups||[];if(used.every(g=>cur.includes(g)))return;
+  const shown=groupNames(aid);A.groups=[...shown,...used.filter(g=>!shown.includes(g))];queue({k:'area',v:A});
+}
+function afterTask(id){const t=get(id);if(!t||!t.g)return;
+  if(storedAreas&&storedAreas.length)syncGroups(t.a);else safe(ensureAreasStored().then(()=>syncGroups(t.a)))}
+const store={
+  putTask:t=>{const r=queue({k:'put',id:t.id,v:t});afterTask(t.id);return r},
+  patchTask:(id,p)=>{const r=queue({k:'patch',id,v:p});if('g' in p||'a' in p)afterTask(id);return r},
+  delTask:id=>queue({k:'del',id}),
+  putArea:a=>queue({k:'area',v:a})
+};
+function safe(p){Promise.resolve(p).catch(e=>{console.error(e);flash('השמירה נכשלה, נסי שוב')})}
+let flashT;function flash(m){const n=$('flash');if(n){n.textContent=m;n.hidden=false;clearTimeout(flashT);flashT=setTimeout(()=>n.hidden=true,4000)}}
+async function ensureAreasStored(){
+  if(storedAreas&&storedAreas.length)return;
+  storedAreas=DEFAULT_AREAS.map(a=>({...a}));
+  for(const a of storedAreas)await store.putArea(a);
+}
+
+/* ---------- render ---------- */
+function groupNames(aid,{withEmpty=true}={}){
+  const fromTasks=[...new Set(tasks.filter(t=>t.a===aid&&!t.arch&&t.g).sort((a,b)=>a.order-b.order).map(t=>t.g))];
+  const A=areaOf(aid), ex=(A&&A.groups)||[];
+  return [...ex.filter(g=>withEmpty||fromTasks.includes(g)),...fromTasks.filter(g=>!ex.includes(g))];
+}
+/* the label of the no-group block, as the list shows it ('' when the area has no groups) */
+function looseLabel(aid){return ''}
+function groupsOf(list,aid,arch){
+  const inList=[...new Set(list.filter(t=>t.g).map(t=>t.g))];
+  const named=arch?inList:[...groupNames(aid),...inList.filter(g=>!groupNames(aid).includes(g))];
+  const loose=list.filter(t=>!t.g);
+  const out=named.map(g=>({g,items:list.filter(t=>t.g===g)}));
+  const A0=areaOf(aid),at=!arch&&A0&&A0.looseAt>0?Math.min(A0.looseAt,out.length):0;
+  if(loose.length)out.splice(at,0,{g:null,loose:true,items:loose});   // tasks outside any category: on top with no title, or where they were dragged to
+  return out;
+}
+/* tasks that came to the board with their area or group stay under its title (nowB = area id, or "area|group") */
+function nowRows(nw0){
+  const seen=new Set(),nw=[];for(const t of nw0){if(!t[BK_B])nw.push(t);else if(!seen.has(t[BK_B])){seen.add(t[BK_B]);nw.push(...nw0.filter(x=>x[BK_B]===t[BK_B]))}}   // a block is always one run, one title
+  return nw.map((t,i)=>{let h='';const b=t[BK_B];
+    if(b&&(i===0||nw[i-1][BK_B]!==b)){const [aid,g]=b.split('|'),A=areaOf(aid);
+      h=`<li class="grp nh${nclosed[tab+'#'+b]?' bc':''}" data-b="${esc(b)}">${g!=null?`<span>${esc(g)}</span><small>${A&&tab==='all'?nameHTML(A.name):''}</small>`:`<span>${A?nameHTML(A.name):''}</span>`}<button class="gch" data-act="bfold" data-b="${esc(b)}" aria-label="קיפול"><span class="gn">${nw.filter(x=>x[BK_B]===b&&x.s!=='done').length}</span>${CHEV}</button><button class="dm" data-act="dmenu" aria-label="אפשרויות">⋯</button></li>`}
+    const last=b&&(i===nw.length-1||nw[i+1][BK_B]!==b);return h+taskLI(t,true,b).replace('<li class="task','<li class="task'+(b?' inb'+(last?' inb-last':'')+(nclosed[tab+'#'+b]?' bhid':''):''))}).join('');
+}
+function taskLI(t,inNow,blk){
+  const st=STATUS.find(s=>s[0]===t.s)||STATUS[0];
+  if(inNow){const A=areaOf(t.a);return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
+    <button class="chkb" data-act="cycle" aria-label="סטטוס: ${st[1]}">${CHK}</button>
+    <div class="txw"><div class="tx">${esc(t.t)}</div>${noteLine(t,true)}${blk?(blk.includes('|')||!t.g?'':`<div class="from">${esc(t.g)}</div>`):(tab!=='all'?(t.g?`<div class="from">${esc(t.g)}</div>`:''):`<div class="from">${A?nameHTML(A.name):''}${t.g?' · '+esc(t.g):looseLabel(t.a)?' · '+esc(looseLabel(t.a)):''}</div>`)}</div>
+    <button class="dm" data-act="dmenu" aria-label="אפשרויות">⋯</button></li>`}
+  return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
+    <button class="chkb" data-act="cycle" aria-label="סטטוס: ${st[1]}">${CHK}</button>
+    ${t.n?`<div class="txw"><div class="tx">${esc(t.t)}${nowMark(t)}</div>${noteLine(t)}</div>`:`<div class="tx">${esc(t.t)}${nowMark(t)}</div>`}
+    <button class="dm" data-act="dmenu" aria-label="אפשרויות">⋯</button>
+  </li>`;
+}
+const LOOSE='#loose#';
+/* the archive: back on in every version 20.12.2026 */
+const ARCHIVE=true;
+function listFor(aid,arch){
+  const ts=tasks.filter(t=>t.a===aid&&!!t.arch===arch).sort((a,b)=>a.order-b.order);
+  return groupsOf(ts,aid,arch).map((G,gi)=>`<div class="gblk${G.loose?' loose':''}${G.g&&gclosed[(arch?'@':'')+aid+'|'+G.g]?' gc':''}" data-gk="${G.loose?LOOSE:esc(G.g)}">`+(G.loose&&gi>0?`<div class="grp lh"><span>${esc((areaOf(aid)||{}).looseName||'ללא קטגוריה')}</span></div>`:'')+(G.g?`<div class="grp"${arch?` data-ra="${esc(aid)}" data-rg="${esc(G.g)}"`:` data-ga="${esc(aid)}" data-gg="${esc(G.g)}"`}><span>${esc(G.g)}</span>${arch?`<button class="gch" data-act="gfold" data-a="@${esc(aid)}" data-g="${esc(G.g)}" aria-label="קיפול הקטגוריה"><span class="gn">${G.items.length}</span>${CHEV}</button>`:`<button class="gch" data-act="gfold" data-a="${esc(aid)}" data-g="${esc(G.g)}" aria-label="קיפול הקטגוריה"><span class="gn">${G.items.filter(t=>t.s!=='done').length}</span>${CHEV}</button><button class="dm" data-act="dmenu" data-a="${esc(aid)}" data-g="${esc(G.g)}" aria-label="אפשרויות">⋯</button>`}</div>`+(arch?'':noteHTML(aid,G.g)):'')+
+    `<ul class="sortable" data-a="${esc(aid)}" data-g="${G.loose?'':esc(G.g)}">${G.items.map(t=>taskLI(t)).join('')}</ul>`+
+    (!G.items.length&&!arch?`<button class="add" data-act="addIn" data-a="${esc(aid)}" data-g="${esc(G.g)}" aria-label="משימה חדשה"><b>+</b></button>`:'')+`</div>`).join('');
+}
+function tabsHTML(){
+  const all=[{id:'all',name:'הכל',icon:'all'},...areas()];
+  return `<nav class="tabs">${all.map(a=>`<button class="tab ${tab===a.id?'on':''}" data-tab="${esc(a.id)}">${icon(a.icon)}<span>${a.id==='all'?'הכל':nameHTML(a.name)}</span></button>`).join('')}</nav>`;
+}
+function render(){
+  if(editing){renderLater=true;return}
+  const root=$('root');
+  $('fab').hidden=page==='arch'||page==='ov'||mode==='loading'||mode==='error'||mode==='auth';updUndo();
+  if(mode==='loading'){root.innerHTML=`<header><div class="logo">Tasks</div></header><div class="note">טוען…</div>`;return}
+  if(mode==='auth'){root.innerHTML=`<header><div class="logo">Tasks</div></header><div class="hand">to do</div>
+    <section class="sec connect"><div class="cn-h">חיבור ראשוני</div>
+    <div class="cn-t">פעם אחת בכל מכשיר: הדביקי את הטוקן מ־GitHub</div>
+    <input id="tok" type="password" autocomplete="off" placeholder="github_pat_…" dir="ltr">
+    <button class="go" data-act="connect">חיבור</button>
+    <a class="cn-l" href="https://github.com/settings/personal-access-tokens/new?name=Tasks&target_name=ayeleta164-bit&expires_in=none&contents=write" target="_blank" rel="noopener">ליצירת טוקן ב־GitHub</a>
+    ${token?'<div class="cn-e">הטוקן לא עבד, נסי שוב</div>':''}</section>`;return}
+  if(mode==='error'){root.innerHTML=`<header><div class="logo">Tasks</div></header><div class="note">לא הצלחתי לטעון את המשימות. כדאי לרענן את הדף.</div><button class="go" style="display:block;margin:0 auto" data-act="reconnect">חיבור מחדש</button>`;return}
+  if(!areaOf(tab)&&tab!=='all')tab='all';
+  const banner='';
+  const flashEl=`<div class="note" id="flash" hidden></div>`;
+  if(page==='ov'){root.innerHTML=overviewHTML();return}
+  if(page==='arch'){
+    let h=`<button class="back" data-act="home">→ למשימות</button><header><div style="width:66px;margin:0 auto">${ICONS.box}</div><div class="logo">Archive</div></header>${flashEl}`;
+    let any=false;
+    {const L=allAreas().filter(A=>tasks.some(t=>t.a===A.id&&t.arch));if(L.length)h+=`<div class="fold-row"><button class="fold" data-act="afoldAll">${L.every(A=>closed['@'+A.id])?'פתיחת הכל':'סגירת הכל'}</button></div>`}
+    for(const A of allAreas()){
+      const n=tasks.filter(t=>t.a===A.id&&t.arch).length;if(!n)continue;any=true;
+      h+=`<section class="sec${closed['@'+A.id]?' closed':''}"><div class="sec-h" data-act="atoggle" data-k="@${esc(A.id)}" data-ra="${esc(A.id)}">${icon(A.icon).replace('<svg','<svg class="ic"')}<span class="nm">${nameHTML(A.name)}</span><span class="ct">${n}</span>${CHEV}</div><div class="list">${listFor(A.id,true)}</div></section>`;
+    }
+    if(!any)h+=`<div class="empty">הארכיון ריק</div>`;
+    root.innerHTML=h;return;
+  }
+  const allClosed=areas().every(A=>closed[A.id]);
+  const fold=tab==='all'?`<div class="fold-row"><button class="fold" data-act="foldAll">${allClosed?'פתיחת הכל':'סגירת הכל'}</button></div>`:'';
+  const na=tasks.filter(t=>t.arch&&(tab==='all'||t.a===tab)).length;
+  if(q!==null){root.innerHTML=`<header class="hd"><div class="logo">Tasks</div></header>${searchHTML()}`;const qi=$('q');if(qi&&document.activeElement!==qi){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}return}
+  let h=`<header class="hd"><div class="logo">Tasks</div><button class="ib" data-act="tour" aria-label="סיור">i</button><button class="srch-b" data-act="search" aria-label="חיפוש משימה">${SRCH_IC}</button><button class="ov-b" data-act="overview" aria-label="מבט על">${OV_IC}</button></header>${tabsHTML()}<div class="hand">to do</div>${banner}${flashEl}`;
+  {const nw=tasks.filter(t=>t[BK_ON]&&!t.arch&&(tab==='all'||t.a===tab)).sort((a,b)=>(a[BK_O]||0)-(b[BK_O]||0));
+    h+=`<section class="sec nowb${bfold.now?' col':''}" id="nowb">${bfBtn('now')}<div class="now-h">now${bfold.now?`<span class="bcnt">${(c=>c?bfN(c,'משימה אחת','משימות'):'ריק')(nw.filter(x=>x.s!=='done').length)}</span>`:''}</div><ul class="sortable nowlist">${nowRows(nw)}</ul>${nw.length?'':'<div class="now-empty" data-act="addNow">גררי לכאן משימות לעכשיו</div>'}</section>`}
+  h+=fold;
+  const shown=tab==='all'?areas():[areaOf(tab)];
+  for(const A of shown){
+    const open=tasks.filter(t=>t.a===A.id&&!t.arch&&t.s!=='done').length;
+    const isClosed=tab==='all'&&closed[A.id];
+    const head=tab==='all'?`<div class="sec-h" data-act="toggle" data-a="${esc(A.id)}">${icon(A.icon).replace('<svg','<svg class="ic"')}<span class="nm">${nameHTML(A.name)}</span><span class="ct">${open}</span>${CHEV}<button class="dm" data-act="dmenu" data-a="${esc(A.id)}" aria-label="אפשרויות">⋯</button></div>`:'';
+    h+=`<section class="sec ${isClosed?'closed':''}" data-area="${esc(A.id)}">${head}${isClosed?'':noteHTML(A.id)}<div class="list">${listFor(A.id,false)}${tasks.some(t=>t.a===A.id&&!t.arch)||groupNames(A.id).length?'':`<button class="add" data-act="add" data-a="${esc(A.id)}" aria-label="משימה חדשה"><b>+</b></button>`}</div></section>`;
+  }
+  if(ARCHIVE)h+=`<div class="arch-row bt"><button class="arch-mini" data-act="archive">${ICONS.box}<span>archive (${na})</span></button></div>`;   // under the list, 20.12.2026
+  root.innerHTML=h;maybeTour();
+}
+
+/* ---------- tour: opens by itself the first time, and again from the i button ---------- */
+const ICHK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const MR=(t,q='',x='')=>`<div class="mr"><span class="mq ${q}">${q==='d'?ICHK:''}</span><span>${t}</span>${x}</div>`;
+const OVILL=()=>`<div class="ovmini">${[['עבודה',['לשלוח מייל','להכין מצגת']],['בית',['כביסה','לקנות חלב']]].map(([a,ts])=>`<div class="ovc"><div class="ova"><span>${a}</span></div><ul>${ts.map(t=>`<li class="ovt" style="--sc:var(--s-todo)">${CHK}<span>${t}</span></li>`).join('')}</ul></div>`).join('')}</div>`;
+const ARILL=()=>'';   // archive (20.12.2026): text and the highlighted button only
+const ILL=[
+ ()=>`<div class="mt">${[['all','הכל',1],['bag','עבודה'],['home','בית']].map(([i,n,on])=>`<div class="${on?'on':''}">${icon(i)}${n}</div>`).join('')}</div>`,
+ ()=>`<div class="row">${[['','לביצוע'],['d','בוצע'],['p','בתהליך']].map(([q,c],k)=>(k?'<span class="ar">←</span>':'')+`<div><div class="mq ${q}" style="width:26px;height:26px;margin:auto">${q==='d'?ICHK:''}</div><div class="cap">${c}</div></div>`).join('')}</div>`,
+ ()=>MR('לקנות חלב<span class="caret"></span>')+'<div class="row"><span class="key">אנטר ↵</span><span class="ar">↓</span></div>'+MR('<span class="caret"></span>'),
+ ()=>`<div class="mr lift">${'<span class="mq"></span><span>לתאם שיעור</span>'}<span class="tp" style="left:40px;top:6px"></span></div>`+MR('להזמין מזרנים'),
+ ()=>`<div class="sw">${MR('מזרנים','','<span class="tp" style="left:14px;top:6px"></span>')}<span class="rb">⋯</span><span class="rb">${TRASH}</span></div><div class="ar">→</div>`,
+ ()=>`<div class="nb"><b>now</b>${MR('לתאם שיעור')}</div><div class="ar">↑</div>`+MR('להזמין מזרנים','','<span class="tp" style="left:40px;top:6px"></span>'),
+ OVILL,
+ ARILL,
+ ()=>`<div class="row" style="gap:22px"><div><div class="cb u">${$('undo').innerHTML}</div><div class="cap">ביטול</div></div><div><div class="cb f">+</div><div class="cap">הוספה</div></div></div>`
+];
+const TOUR=[
+ {sel:'.tabs',title:'התחומים שלך',text:'כל לשונית היא תחום. ב״הכל״ רואים הכל.'},
+ {sel:'#root section.sec:not(.nowb) li.task .chkb',title:'סטטוס',text:'לחיצה על הריבוע משנה סטטוס.'},
+ {sel:'#root section.sec:not(.nowb) li.task .tx',title:'עריכה מהירה',text:'לחיצה על משימה לעריכה. אנטר מוסיף משימה.'},
+ {sel:'#root section.sec:not(.nowb)',title:'סידור בגרירה',text:'לחיצה ארוכה וגרירה משנות סדר.'},
+ {sel:'#root section.sec:not(.nowb) li.task',title:'מחיקה ועוד',text:'החלקה ימינה על משימה: פח ו־⋯.'},
+ {sel:'#nowb',title:'לוח <span class="lat">now</span>',text:'גררי לכאן את מה שלעכשיו. החלקה הצידה מורידה.'},
+ {sel:'.ov-b',title:'מבט על',text:'⊞ מציג את כל התחומים זה לצד זה. לחיצה ארוכה וגרירה מזיזות משימה, גם לקטגוריה אחרת.'},
+ {sel:'.arch-mini',title:'ארכיון',text:'⋯ ← ״העברה לארכיון״ מוריד משימה מהרשימה ושומר אותה.'},
+ {sel:'#fab',sel2:'#undo',title:'הוספה וחזרה',text:'+ להוספה, ↶ לביטול.'}
+];
+const vis=sel=>sel&&[...document.querySelectorAll(sel)].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.height});
+function startTour(T=TOUR,I=ILL){
+  if(tab!=='all'||page!=='main'){tab='all';page='main';ls.set('tab',tab);render()}
+  let i=0;const z=document.createElement('div');z.className='tz';document.body.append(z);
+  const end=()=>{z.remove();csTour=false;ls.set('tourDone',true);newsMark()};
+  const show=()=>{const s=T[i],n=T.length,el=vis(s.sel);
+    if(el)el.scrollIntoView({block:'center'});
+    const Z=parseFloat(getComputedStyle(document.documentElement).zoom)||1,H=innerHeight/Z;
+    let r=null;
+    if(el){r=el.getBoundingClientRect();const e2=vis(s.sel2);if(e2){const q=e2.getBoundingClientRect();r={left:Math.min(r.left,q.left),top:Math.min(r.top,q.top),right:Math.max(r.right,q.right),bottom:Math.max(r.bottom,q.bottom)}}
+      r={left:r.left/Z,top:r.top/Z,right:r.right/Z,bottom:r.bottom/Z}}
+    const pad=6,pos=!r?`top:50%;transform:translateY(-50%)`:r.top>H/2?`bottom:${Math.max(12,H-r.top+20)}px`:`top:${Math.min(H-220,r.bottom+20)}px`;
+    z.classList.toggle('nohole',!r);
+    z.innerHTML=(r?`<div class="hole" style="left:${r.left-pad}px;top:${r.top-pad}px;width:${r.right-r.left+pad*2}px;height:${r.bottom-r.top+pad*2}px"></div>`:'')+
+      `<div class="tc" style="${pos}"><h3>${s.title}</h3><p>${s.text}</p><div class="ill">${I[i]()}</div><div class="ft"><div class="dots">${T.length>1?T.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join(''):''}</div>
+      ${csTour?`<button class="cs-l" data-csopen="1">📊 נתוני שימוש: ${ls.get('consent',null)===true?'מאושר':'לא מאושר'} · שינוי</button>`:''}<div>${i<n-1?'<button class="sk">דילוג</button>':''}<button class="nx">${i<n-1?'הבא':n>1?'יאללה, מתחילות':'הבנתי'}</button></div></div></div>`;
+    {const tc=z.querySelector('.tc'),b=tc.getBoundingClientRect();   // keep the taller card on screen
+     if(b.bottom>innerHeight-8){tc.style.top='';tc.style.transform='';tc.style.bottom='12px'}
+     else if(b.top<8){tc.style.bottom='';tc.style.transform='';tc.style.top='12px'}}
+    z.querySelector('.nx').onclick=()=>{if(++i<n)show();else end()};
+    const sk=z.querySelector('.sk');if(sk)sk.onclick=end};
+  show();
+}
+let tourAuto=false;
+/* "חדש!" once per feature for whoever already knows the app; a new user gets them in the tour (19.12.2026) */
+const NEWS=[{id:'ov',sel:'.ov-b',title:"<span class=\"lat\">What's new</span> · מבט על",text:'כפתור ⊞ חדש למעלה: כל התחומים זה לצד זה, בכתב קטן עם ריבוע סטטוס. לחיצה על משימה קופצת אליה, ולחיצה ארוכה וגרירה מזיזות אותה.',ill:OVILL},{id:'arch',sel:'.arch-mini',title:'ארכיון',text:'⋯ ← ״העברה לארכיון״ מוריד משימה מהרשימה ושומר אותה.',ill:ARILL},{id:'nc',sel:'#root section.sec .sec-h .dm',title:'צבע לכל תחום ב־now',text:'⋯ ליד תחום ← ״צבע ב־now״. המשימות של התחום יופיעו ב־now בצבע שבחרת. כך ניתן להבדיל בין תחומים ב־now.',ill:ARILL}];
+const newsSeen=()=>{const a=ls.get('news',[]);if(ls.get('wnOv',false)&&!a.includes('ov'))a.push('ov');return a};
+const newsMark=()=>ls.set('news',NEWS.map(n=>n.id));
+function maybeNews(){const S=newsSeen(),u=NEWS.filter(n=>!S.includes(n.id));if(!u.length)return false;tourAuto=true;setTimeout(()=>startTour(u.map(n=>({sel:n.sel,sel2:n.sel2,title:'<span class="nw">חדש!</span> '+n.title,text:n.text})),u.map(n=>n.ill)),500);return true}
+
+function maybeTour(){if(tourAuto||mode!=='db'||editing||page!=='main'||q!==null)return;
+  if(!ls.get('tourDone',false)){tourAuto=true;setTimeout(startTour,500)}else maybeNews()}
+
+
+/* ---------- actions ---------- */
+const noteLine=(t,lab)=>t.n?`<div class="tnt">${lab?'<b class="tnl">הערה:</b> ':''}${esc(t.n)}</div>`:'';   // on now: before where it is from, with 'הערה:' (16.12.2026)
+const nowMark=t=>t[BK_ON]&&t.s!=='done'&&!t.arch?'<span class="nm">(now)</span>':'';   // on the board: (now) after its name in the list, until done (16.12.2026)
+const NEXT={todo:'done',done:'prog',prog:'todo'};
+function cycle(id){const t=get(id);if(!t)return;t.s=NEXT[t.s]||'done';render();safe(store.patchTask(id,{s:t.s}))}
+function setArch(id,v){const t=get(id);if(!t)return;t.arch=v;
+  if(!v){const S=(storedAreas||[]).find(x=>x.id===t.a);if(S&&S.arch){delete S.arch;store.putArea(S)}}   // restoring brings its area back
+  render();safe(store.patchTask(id,{arch:v}));if(!v&&t.g)syncGroups(t.a)}
+/* archiving an area or a group moves all its tasks to the archive; the area or group leaves the page */
+function archiveArea(aid){
+  safe((async()=>{await ensureAreasStored();
+    for(const t of tasks.filter(t=>t.a===aid&&!t.arch)){t.arch=true;store.patchTask(t.id,{arch:true})}
+    const S=storedAreas.find(x=>x.id===aid);if(S){S.arch=true;store.putArea(S)}
+    if(tab===aid){tab='all';ls.set('tab',tab)}render();flash('התחום עבר לארכיון')})());
+}
+function archiveGroup(aid,g){
+  safe((async()=>{await ensureAreasStored();
+    for(const t of tasks.filter(t=>t.a===aid&&t.g===g&&!t.arch)){t.arch=true;store.patchTask(t.id,{arch:true})}
+    const S=storedAreas.find(x=>x.id===aid);if(S){S.groups=groupNames(aid).filter(x=>x!==g);store.putArea(S)}
+    render();flash('הקטגוריה עברה לארכיון')})());
+}
+function toNow(t,on){t[BK_ON]=on;const p={[BK_ON]:on};if(!on&&t[BK_B]){t[BK_B]=null;p[BK_B]=null}if(on){t[BK_O]=tasks.reduce((m,x)=>Math.max(m,x[BK_ON]&&x[BK_O]||0),0)+1;p[BK_O]=t[BK_O]}render();safe(store.patchTask(t.id,p))}
+/* a block's title on the board drags the whole block; dropped outside the board, it leaves now */
+document.addEventListener('pointerdown',e=>{
+  const nh=e.target.closest('.nowlist li.nh');if(!nh||page==='arch'||e.target.closest('.dm,.gch'))return;let bm=false;
+  const b=nh.dataset.b,board=$('nowb'),sx=e.clientX,sy=e.clientY,y0=scrollY;let active=false,out=false,swiping=false,sdx=0,els=[];
+  const blockEls=()=>{const a=[nh];let x=nh.nextElementSibling;
+    while(x&&x.matches('li.task')&&(get(x.dataset.id)||{})[BK_B]===b){a.push(x);x=x.nextElementSibling}return a};
+  const ul=nh.parentNode;let shift=0;
+  const units=()=>{const u=[];for(const x of ul.children){if(els.includes(x))continue;
+    if(x.matches('li.nh'))u.push([x]);else if(x.matches('li.task')){const B=(get(x.dataset.id)||{})[BK_B],l=u[u.length-1];
+      if(B&&l&&l[0].matches('li.nh')&&l[0].dataset.b===B)l.push(x);else u.push([x])}}return u};
+  const reflow=y=>{const tgt=units().find(u=>{const a=u[0].getBoundingClientRect(),z=u[u.length-1].getBoundingClientRect();return y<(a.top+z.bottom)/2});
+    const ref=tgt?tgt[0]:null;if(ref===els[els.length-1].nextElementSibling)return;
+    const t0=nh.getBoundingClientRect().top;els.forEach(el=>ul.insertBefore(el,ref));shift+=nh.getBoundingClientRect().top-t0};
+  const saveOrder=()=>{const sib=(el,d)=>{let x=el[d];while(x&&!x.matches('li.task'))x=x[d];return x};
+    const ts=els.filter(x=>x.matches('li.task')).map(x=>get(x.dataset.id)).filter(Boolean);if(!ts.length)return;
+    const p=sib(nh,'previousElementSibling'),n=sib(els[els.length-1],'nextElementSibling');
+    const po=p?get(p.dataset.id)[BK_O]||0:null,no=n?get(n.dataset.id)[BK_O]||0:null;
+    const lo=po==null?(no==null?0:no-ts.length-1):po,hi=no==null?lo+ts.length+1:no;
+    ts.forEach((t,i)=>{const o=lo+(hi-lo)*(i+1)/(ts.length+1);if(o!==t[BK_O]){t[BK_O]=o;safe(store.patchTask(t.id,{[BK_O]:o}))}})};
+  const sendBack=()=>{for(const t of tasks.filter(t=>t[BK_ON]&&t[BK_B]===b)){t[BK_ON]=false;t[BK_B]=null;store.patchTask(t.id,{[BK_ON]:false,[BK_B]:null})}render()};
+  const go=()=>{active=true;els=blockEls();
+    els.forEach(el=>{el.classList.add('blift');el.style.transition='none'});try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},timer=setTimeout(go,380);
+  const move=ev=>{
+    if(swiping){ev.preventDefault();sdx=ev.clientX-sx;els.forEach(el=>{el.style.transform=`translateX(${sdx}px)`;el.style.opacity=Math.max(.2,1-Math.abs(sdx)/260)});return}
+    if(!active){const dx=ev.clientX-sx,dy=ev.clientY-sy;
+      if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){clearTimeout(timer);swiping=true;els=blockEls();els.forEach(el=>el.style.transition='none');return}
+      if(MV(ev,sx,sy)){if(e.pointerType==='mouse'){clearTimeout(timer);go()}else done()}return}   // a mouse drags at once, a finger after a long press
+    ev.preventDefault();if(!bm&&MV(ev,sx,sy))bm=true;if(ev.clientY>innerHeight-70)scrollBy(0,12);else if(ev.clientY<70)scrollBy(0,-12);
+    const r=board.getBoundingClientRect();out=ev.clientY>r.bottom+10||ev.clientY<r.top-10;if(!out)reflow(ev.clientY);
+    const dy=ev.clientY+scrollY-sy-y0-shift;els.forEach(el=>el.style.transform=`translateY(${dy}px) scale(1.02)`);els.forEach(el=>el.style.opacity=out?.55:'')};
+  const done=()=>{clearTimeout(timer);if(touchDrag&&touchDrag.id===nh)touchDrag=null;document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',pc)};
+  const up=()=>{done();
+    if(swiping){dragEnd=Date.now();els.forEach(el=>el.style.transition='transform .2s ease,opacity .2s ease');
+      if(Math.abs(sdx)>90){els.forEach(el=>{el.style.transform=`translateX(${sdx>0?'110%':'-110%'})`;el.style.opacity='0'});setTimeout(sendBack,200)}
+      else els.forEach(el=>{el.style.transform='';el.style.opacity=''});return}
+    if(!active)return;dragEnd=Date.now();
+    if(!bm){els.forEach(el=>{el.style.transform='';el.style.opacity='';el.classList.remove('blift')});openBlockChoice(b);return}   // a long press without moving: the block's popup
+    if(out){sendBack();return}
+    if(shift)saveOrder();
+    els.forEach(el=>{el.style.transition='transform .18s ease,opacity .18s';el.style.transform='';el.style.opacity=''});setTimeout(()=>els.forEach(el=>el.classList.remove('blift')),190)};
+  const pc=()=>{if(!active)done()};
+  touchDrag={move,end:()=>up(),on:()=>active||swiping,id:nh};
+  document.addEventListener('pointermove',move,{passive:false});document.addEventListener('pointerup',up);document.addEventListener('pointercancel',pc);
+});
+/* a whole area or group dropped on the board: its open tasks join now, in list order */
+function blockToNow(aid,g){
+  const ts=tasks.filter(t=>t.a===aid&&!t.arch&&!t[BK_ON]&&t.s!=='done'&&(g==null||t.g===g)).sort((a,b)=>a.order-b.order);
+  let n=tasks.reduce((m,x)=>Math.max(m,x[BK_ON]&&x[BK_O]||0),0);
+  const b=g==null?aid:aid+'|'+g;
+  const ex=tasks.filter(t=>t[BK_ON]&&!t.arch&&t[BK_B]===b).sort((x,y)=>x[BK_O]-y[BK_O]).pop();let step=1;   // the block is already on the board: join it there
+  if(ex){const nx=tasks.filter(x=>x[BK_ON]&&!x.arch&&x[BK_O]>ex[BK_O]).sort((x,y)=>x[BK_O]-y[BK_O])[0];n=ex[BK_O];if(nx)step=(nx[BK_O]-n)/(ts.length+1)}
+  for(const t of ts){t[BK_ON]=true;t[BK_O]=n+=step;t[BK_B]=b;store.patchTask(t.id,{[BK_ON]:true,[BK_O]:t[BK_O],[BK_B]:b})}
+  render();
+}
+function askPop(title,body,btns){const z=document.createElement('div');z.className='qp';
+  z.innerHTML=`<div class="qp-c"><h3>${title}</h3><p>${body}</p>${btns.map((b,i)=>`<button type="button" data-i="${i}" class="${i===0?'on':i===btns.length-1?'qx':''}">${b}</button>`).join('')}</div>`;
+  document.body.append(z);return new Promise(r=>{z.onclick=e=>{const b=e.target.closest('button');if(b||e.target===z){z.remove();r(b?+b.dataset.i:-1)}}})}
+/* a task dropped into another area or category: make sure it was meant (20.12.2026) */
+const placeName=(a,g)=>{const A=areaOf(a);return `<b>${esc(A?A.name:'')}${g?' · '+esc(g):''}</b>`};
+function confirmMove(t,a,g){return askPop('להעביר?',`«${esc(t.t)}»<br>מ${placeName(t.a,t.g)} ל${placeName(a,g)}`,['כן, להעביר','ביטול']).then(i=>i===0)}
+function nextOrder(){return tasks.reduce((m,t)=>Math.max(m,t.order||0),0)+1}
+
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act],[data-tab]');if(!el)return;
+  if(el.dataset.tab){if(Date.now()-dragEnd<300)return;tab=el.dataset.tab;ls.set('tab',tab);render();window.scrollTo(0,0);return}
+  const li=el.closest('li.task');const id=li&&li.dataset.id;
+  switch(el.dataset.act){
+    case 'bfold':{const k=el.dataset.k;bfold[k]=!bfold[k];ls.set('bfold',bfold);render();break}
+    case 'cycle':{if(Date.now()-dragEnd<300)return;const onB=!!el.closest('.nowlist');clearTimeout(doneT);cycle(id);const t=get(id);if(onB&&t&&t.s==='done')doneT=setTimeout(()=>{const x=get(id);if(x&&x.s==='done'&&x[BK_ON]&&!x.arch&&!$('sheet').classList.contains('open'))openDoneChoice(x)},1500);break}   // done on a board: ask what next, after a pause (another tap meanwhile goes on to 'in progress', quietly)
+    case 'menu':closeRA();openTask(id);break;
+    case 'dmenu':closeRA();if(el.closest('li.nh'))openBlockChoice(el.closest('li.nh').dataset.b);else if(li){const t=get(id);if(!t)break;if(li.closest('.nowlist')&&t.a)openNowChoice(t);else openTask(id)}else if(el.dataset.g!=null)openGroupMenu(el.dataset.a,el.dataset.g);else openAreaMenu(el.dataset.a);break;   // ⋯ on a computer
+    case 'delTask':{closeRA();tasks=tasks.filter(x=>x.id!==id);render();safe(store.delTask(id));flash('נמחק');break}
+    case 'restore':setArch(id,false);break;
+    case 'restoreBlk':closeRA();restoreBlock(el.dataset.a,el.dataset.g);break;
+    case 'bfold':case 'nfold':{if(Date.now()-dragEnd<300)return;const k=el.dataset.act==='nfold'?tab:tab+'#'+el.dataset.b;if(nclosed[k])delete nclosed[k];else nclosed[k]=true;ls.set('nclosed',nclosed);render();break}
+    case 'gfold':{if(Date.now()-dragEnd<300)return;const k=el.dataset.a+'|'+el.dataset.g;if(gclosed[k])delete gclosed[k];else gclosed[k]=true;ls.set('gclosed',gclosed);el.closest('.gblk').classList.toggle('gc',!!gclosed[k]);break}
+    case 'search':q='';render();window.scrollTo(0,0);break;
+    case 'qclose':q=null;render();break;
+    case 'qgo':qGo(el.dataset.id);break;
+    case 'foldAll':{const c=!areas().every(A=>closed[A.id]);areas().forEach(A=>closed[A.id]=c);ls.set('closed',closed);render();break}
+    case 'toggle':if(Date.now()-dragEnd<300)return;closed[el.dataset.a]=!closed[el.dataset.a];ls.set('closed',closed);render();break;
+    case 'add':openAdd(el.dataset.a);break;
+    case 'unnow':{const t=get(id);if(t)toNow(t,false);break}
+    case 'areaMenu':closeRA();openAreaMenu(el.dataset.a);break;
+    case 'delArea':{e.stopPropagation();if(!el.classList.contains('armed')){el.classList.add('armed');el.textContent='למחוק?';break}closeRA();deleteArea(el.dataset.a);break}
+    case 'groupMenu':closeRA();openGroupMenu(el.dataset.a,el.dataset.g);break;
+    case 'delGroup':{if(!el.classList.contains('armed')){el.classList.add('armed');el.textContent='למחוק?';break}closeRA();deleteGroup(el.dataset.a,el.dataset.g);break}
+    case 'looseMenu':openLooseMenu(el.dataset.a);break;
+    case 'addNow':{const n={id:uid(),t:'',fresh:true,a:tab==='all'?'':tab,s:'todo',arch:false,order:nextOrder(),[BK_ON]:true,[BK_O]:tasks.reduce((m,x)=>Math.max(m,x[BK_ON]&&x[BK_O]||0),0)+1,created:Date.now()};
+      tasks.push(n);render();const li=document.querySelector(`.nowlist li.task[data-id="${n.id}"]`);if(li)startEdit(li);break}
+    case 'addIn':{const n={id:uid(),t:'',fresh:true,a:el.dataset.a,g:el.dataset.g,s:'todo',arch:false,order:nextOrder(),created:Date.now()};
+      tasks.push(n);render();const li=document.querySelector(`li.task[data-id="${n.id}"]`);if(li)startEdit(li);break}
+    case 'archive':page='arch';render();window.scrollTo(0,0);break;
+    case 'tour':csTour=true;startTour();break;
+    case 'home':page='main';render();break;
+    case 'atoggle':{if(Date.now()-dragEnd<300)return;const k=el.dataset.k;closed[k]=!closed[k];ls.set('closed',closed);render();break}
+    case 'afoldAll':{const L=allAreas().filter(A=>tasks.some(t=>t.a===A.id&&t.arch)),c=!L.every(A=>closed['@'+A.id]);L.forEach(A=>closed['@'+A.id]=c);ls.set('closed',closed);render();break}
+    case 'overview':page='ov';render();window.scrollTo(0,0);break;
+    case 'ovc':{if(Date.now()-dragEnd<300)break;const t=get(el.dataset.id);if(!t)break;t.s=NEXT[t.s]||'done';render();safe(store.patchTask(t.id,{s:t.s}));break}
+    case 'ovgo':if(Date.now()-dragEnd<300)break;page='main';qGo(el.dataset.id);break;
+    case 'newArea':openAddArea();break;
+    case 'connect':{const v=($('tok').value||'').trim();if(!v)return;$('tok').blur();token=v;ls.set('ghToken',v);mode='loading';render();boot();break}
+    case 'reconnect':mode='auth';render();break;
+  }
+});
+$('fab').onclick=()=>openAdd(tab==='all'?null:tab);
+$('undo').onclick=undo;$('redo').onclick=redo;
+$('xout').onclick=closeSheet;
+let sheetAt=0;   // the lift of a long press must not close the popup it just opened
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'&&Date.now()-sheetAt>450)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(q!==null&&e.target.id==='q'){q=null;render();return}closeSheet()}if(e.key==='Enter'&&e.target.id==='tok')document.querySelector('[data-act=connect]').click()});
+(()=>{const P=$('panel'),W=$('pwrap');let y0=null,dy=0,on=false;
+  P.addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest('input,textarea'))return;y0=e.touches[0].clientY;dy=0;on=false},{passive:true});
+  P.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;
+    if(!on){if(dy>6&&P.scrollTop<=0){on=true;W.classList.add('drag')}else if(Math.abs(dy)>6){y0=null;return}}
+    if(on){e.preventDefault();W.style.transform=`translateY(${Math.max(0,dy)}px)`}},{passive:false});
+  P.addEventListener('touchend',()=>{if(y0==null)return;y0=null;if(!on)return;W.classList.remove('drag');
+    if(dy>90){W.style.transform='translateY(110%)';setTimeout(()=>{closeSheet();W.style.transform=''},180)}else W.style.transform=''});
+})();
+function openSheet(){sheetAt=Date.now();if(!$('panel').querySelector('.nc-q'))$('sheet').classList.remove('center');$('sheet').classList.add('open')}
+function closeSheet(){if(onClose){const f=onClose;onClose=null;f()}$('sheet').classList.remove('open')}
+let onClose=null;
+
+/* add task */
+let draft={};
+function openAdd(aid){
+  $('panel').innerHTML='';draft={a:aid||areas()[0].id,g:null,newG:false,text:''};
+  drawAdd();openSheet();setTimeout(()=>$('newTx')&&$('newTx').focus(),60);
+}
+function drawAdd(){
+  if($('newTx'))draft.text=$('newTx').value;
+  if($('newA'))draft.aName=$('newA').value;
+  const gs=draft.newA?[]:groupNames(draft.a);
+  $('panel').innerHTML=`<div class="tape"></div><h3>משימה חדשה</h3>
+    <form id="addForm"><input type="text" id="newTx" placeholder="מה צריך לעשות?" value="${esc(draft.text)}" autocomplete="off">
+    <div class="lbl">תחום</div><div class="opts">${areas().map(A=>`<button type="button" class="opt ${A.id===draft.a&&!draft.newA?'on':''}" data-da="${esc(A.id)}">${nameHTML(A.name)}</button>`).join('')}<button type="button" class="opt ${draft.newA?'on':''}" data-danew="1">+ תחום חדש</button></div>
+    ${draft.newA?`<input type="text" id="newA" placeholder="שם התחום, למשל לימודים" value="${esc(draft.aName||'')}" style="margin-top:12px" autocomplete="off">
+      <div class="opts" style="margin-top:8px">${PICK.map(k=>`<button type="button" class="opt ${draft.aIcon===k?'on':''}" data-ic="${k}" style="padding:4px 8px" aria-label="${k}">${ICONS[k]}</button>`).join('')}</div>`:''}
+    <div class="lbl">קטגוריה בתוך התחום</div><div class="opts">
+      <button type="button" class="opt ${!draft.g&&!draft.newG?'on':''}" data-dg="">בלי</button>
+      ${gs.map(g=>`<button type="button" class="opt ${draft.g===g?'on':''}" data-dg="${esc(g)}">${esc(g)}</button>`).join('')}
+      <button type="button" class="opt ${draft.newG?'on':''}" data-dnew="1">+ קטגוריה חדשה</button></div>
+    ${draft.newG?`<input type="text" id="newG" placeholder="שם הקטגוריה, למשל שם חברה" style="margin-top:12px" autocomplete="off">`:''}
+    <div class="act"><button class="btn main" type="submit">הוספה</button></div></form>`;
+  $('panel').querySelectorAll('[data-da]').forEach(b=>b.onclick=()=>{draft.a=b.dataset.da;draft.newA=false;draft.g=null;draft.newG=false;drawAdd()});
+  $('panel').querySelector('[data-danew]').onclick=()=>{draft.newA=true;draft.aIcon=draft.aIcon||'star';draft.g=null;draft.newG=false;drawAdd();setTimeout(()=>$('newA').focus(),30)};
+  $('panel').querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{draft.aIcon=b.dataset.ic;drawAdd()});
+  $('panel').querySelectorAll('[data-dg]').forEach(b=>b.onclick=()=>{draft.g=b.dataset.dg||null;draft.newG=false;drawAdd()});
+  const nb=$('panel').querySelector('[data-dnew]');nb.onclick=()=>{draft.newG=true;draft.g=null;drawAdd();setTimeout(()=>$('newG').focus(),30)};
+  $('addForm').onsubmit=ev=>{ev.preventDefault();saveNew()};
+}
+async function saveNew(){
+  const text=$('newTx').value.trim();
+  let g=draft.g;if(draft.newG)g=($('newG').value||'').trim()||null;
+  if(!text&&!draft.newA&&!(draft.newG&&g)){$('newTx').focus();return}
+  let newArea=null;
+  if(draft.newA){const n=($('newA').value||'').trim();if(!n){$('newA').focus();return}
+    newArea={id:uid(),name:n,icon:draft.aIcon||'star',order:areas().reduce((m,x)=>Math.max(m,x.order),0)+1};draft.a=newArea.id}
+  const t=text?{id:uid(),t:text,a:draft.a,s:'todo',arch:false,order:nextOrder(),created:Date.now()}:null;
+  if(t&&g)t.g=g;
+  safe((async()=>{await ensureAreasStored();
+    if(newArea){if(g&&!t)newArea.groups=[g];storedAreas.push(newArea);await store.putArea(newArea);if(tab!=='all'){tab=newArea.id;ls.set('tab',tab)}}
+    else if(g&&!t){const A=storedAreas.find(x=>x.id===draft.a);if(A&&!groupNames(A.id).includes(g)){A.groups=[...groupNames(A.id),g];await store.putArea(A)}}
+    if(t)tasks.push(t);
+    if(!t&&tab!=='all'&&tab!==draft.a){tab=draft.a;ls.set('tab',tab)}
+    if(!t&&closed[draft.a]){closed[draft.a]=false;ls.set('closed',closed)}
+    closeSheet();render();if(t)await store.putTask(t)})());
+}
+
+/* task menu */
+let delArm=false,newGE=false;
+function openTask(id){
+  const t=get(id);if(!t)return;delArm=false;newGE=false;$('panel').innerHTML='';
+  const draw=()=>{
+    const cur=$('edTx')?$('edTx').value:t.t, curN=$('edNote')?$('edNote').value:(t.n||'');
+    const gs=groupNames(t.a);
+    $('panel').innerHTML=`<div class="tape"></div><input type="text" id="edTx" value="${esc(cur)}" autocomplete="off">
+      <div class="lbl">סטטוס</div><div class="opts">${STATUS.map(([k,n,c])=>`<button type="button" class="opt ${t.s===k?'on':''}" data-st="${k}"><span class="dot" style="background:${c}"></span>${n}</button>`).join('')}</div>
+      <div class="lbl">תחום</div><div class="opts">${areas().map(A=>`<button type="button" class="opt ${t.a===A.id?'on':''}" data-ar="${esc(A.id)}">${nameHTML(A.name)}</button>`).join('')}</div>
+      <div class="lbl">קטגוריה</div><div class="opts"><button type="button" class="opt ${!t.g?'on':''}" data-gr="">בלי</button>${gs.map(g=>`<button type="button" class="opt ${t.g===g?'on':''}" data-gr="${esc(g)}">${esc(g)}</button>`).join('')}</div>
+      <div class="lbl">הערה</div><textarea id="edNote" rows="2" placeholder="הערה קצרה למשימה">${esc(curN)}</textarea>
+      ${t.a?`<div class="act"><button class="btn" data-x="now">${t[BK_ON]?'הסרה מ־now':'הוספה ל־now'}</button></div>`:''}<div class="act" style="margin-top:10px">${t.a&&ARCHIVE?`<button class="btn" data-x="arch">`:'<button class="btn" data-x="arch" hidden>'}${t.arch?'החזרה מהארכיון':'העברה לארכיון'}</button><button class="btn del" data-x="del" style="flex:1">מחיקה</button></div>`;
+    const P=$('panel');
+    P.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{t.s=b.dataset.st;render();safe(store.patchTask(id,{s:t.s}));draw()});
+    P.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{if(t.a===b.dataset.ar)return;t.a=b.dataset.ar;delete t.g;render();safe(store.putTask(t));draw()});
+    P.querySelectorAll('[data-gr]').forEach(b=>b.onclick=()=>{const g=b.dataset.gr||null;if((t.g||null)===g)return;if(g)t.g=g;else delete t.g;render();safe(store.putTask(t));draw()});
+    P.querySelector('[data-x=arch]').onclick=()=>{onClose=null;commitText();setArch(id,!t.arch);$('sheet').classList.remove('open')};
+    const nb=P.querySelector('[data-x=now]');if(nb)nb.onclick=()=>{toNow(t,!t[BK_ON]);draw()};
+    P.querySelector('[data-x=del]').onclick=()=>{
+      onClose=null;commitText();tasks=tasks.filter(x=>x.id!==id);$('sheet').classList.remove('open');render();safe(store.delTask(id));flash('נמחק');
+    };
+  };
+  const commitText=()=>{const v=$('edTx')&&$('edTx').value.trim();if(v&&v!==t.t){t.t=v;render();safe(store.patchTask(id,{t:v}))}
+    const nn=$('edNote')?$('edNote').value.trim():(t.n||'');if(nn!==(t.n||'')){if(nn)t.n=nn;else delete t.n;render();safe(store.patchTask(id,{n:nn||null}))}};   // the task's note (16.12.2026)
+  onClose=commitText;
+  draw();openSheet();
+}
+
+/* after swiping a task off the now board */
+function openNowChoice(t){
+  if(!t.a)return openNowOnlyChoice(t);
+  $('panel').innerHTML=`<div class="tape"></div><div class="nc-q">להוריד את המשימה מהלוח?</div><div class="nc-t">${esc(t.t)}</div>
+    <div class="act"><button class="btn main" data-x="keep">להוריד לרשימה</button></div>
+    <div class="act" style="margin-top:10px"><button class="btn" data-x="edit" style="flex:1">עריכה ופרטים</button></div>
+    <div class="act" style="margin-top:10px"><button class="btn del" data-x="del" style="flex:1">למחוק לגמרי</button></div>`;
+  const P=$('panel');
+  onClose=()=>render();   // closed without choosing: the task stays on the board
+  $('sheet').classList.add('center');
+  P.querySelector('[data-x=keep]').onclick=()=>{onClose=null;$('sheet').classList.remove('open');toNow(t,false)};
+  P.querySelector('[data-x=edit]').onclick=()=>{onClose=null;$('sheet').classList.remove('center');openTask(t.id)};   // the full menu, with the note
+  P.querySelector('[data-x=del]').onclick=()=>{onClose=null;$('sheet').classList.remove('open');tasks=tasks.filter(x=>x.id!==t.id);render();safe(store.delTask(t.id));flash('נמחק')};
+  openSheet();
+}
+
+/* notes: a quiet line under an area's title or a category's title (15.12.2026) */
+function noteOf(aid,g){const A=areaOf(aid);if(!A)return '';return (g==null?A.note:(A.gnotes||{})[g])||''}
+const noteHTML=(aid,g)=>{const n=noteOf(aid,g);return n?`<div class="nt" data-na="${esc(aid)}"${g!=null?` data-ng="${esc(g)}"`:''}>${esc(n)}</div>`:''};
+function setNote(aid,g,v){v=(v||'').trim();if(v===noteOf(aid,g))return;
+  safe((async()=>{await ensureAreasStored();const S=storedAreas.find(x=>x.id===aid);if(!S)return;
+    if(g==null){if(v)S.note=v;else delete S.note}else{const m={...(S.gnotes||{})};if(v)m[g]=v;else delete m[g];S.gnotes=m}
+    render();await store.putArea(S)})())}
+function renameGroup(aid,g,v){if(!v||v===g)return;if(gclosed[aid+'|'+g]){delete gclosed[aid+'|'+g];gclosed[aid+'|'+v]=true;ls.set('gclosed',gclosed)}
+  safe((async()=>{await ensureAreasStored();const S=storedAreas.find(x=>x.id===aid);
+    const order=groupNames(aid).map(x=>x===g?v:x);
+    if(S){S.groups=[...new Set(order)];if(S.gnotes&&S.gnotes[g]!=null){const m={...S.gnotes};m[v]=m[g];delete m[g];S.gnotes=m}store.putArea(S)}
+    for(const t of tasks.filter(t=>t.a===aid&&t.g===g)){t.g=v;queue({k:'patch',id:t.id,v:{g:v}})}
+    render()})())}
+/* Enter on a category's or an area's name: a new task at the top of it */
+function newAtTop(aid,g,atEnd,looseFirst){const ts=tasks.filter(t=>t.a===aid&&!t.arch&&(g==null?!t.g:t.g===g));
+  const n={id:uid(),t:'',fresh:true,a:aid,s:'todo',arch:false,order:!ts.length?nextOrder():atEnd?Math.max(...ts.map(t=>t.order))+1:Math.min(...ts.map(t=>t.order))-1,created:Date.now()};if(g!=null)n.g=g;
+  if(looseFirst&&!ts.length){const S=(storedAreas||[]).find(x=>x.id===aid);if(S&&S.looseAt!=null){delete S.looseAt;safe(store.putArea(S))}}   // tasks with no category, above the first one
+  if(g!=null&&gclosed[aid+'|'+g]){delete gclosed[aid+'|'+g];ls.set('gclosed',gclosed)}if(closed[aid]){closed[aid]=false;ls.set('closed',closed)}
+  tasks.push(n);renderLater=false;render();const li=document.querySelector(`section[data-area] li.task[data-id="${n.id}"]`);if(li)startEdit(li)}
+function renameArea(aid,v){const A=areaOf(aid);if(!A||!v||v===A.name)return;
+  safe((async()=>{await ensureAreasStored();const S=storedAreas.find(x=>x.id===aid);if(!S)return;S.name=v;render();await store.putArea(S)})())}
+/* a double tap (or double click) on a title or a note edits it in place */
+let lastTap={el:null,t:0};
+document.addEventListener('click',e=>{
+  const el=e.target.closest('.sec-h .nm,.grp[data-gg]>span,.nt');if(!el||page==='arch'||editing){lastTap.el=null;return}
+  const key=el.matches('.nt')?'n|'+el.dataset.na+'|'+(el.dataset.ng??''):el.closest('.sec-h')?'a|'+el.closest('.sec-h').dataset.a:'g|'+el.parentNode.dataset.ga+'|'+el.parentNode.dataset.gg;
+  if(key[0]!=='a'){if(Date.now()-dragEnd>300){lastTap.el=null;inlineEdit(key)}return}   // at once, inside the tap: iPhone opens the keyboard only then   // a category's name and a note open on one tap; an area's name (whose tap folds it) on two
+  const now=Date.now();if(lastTap.el===key&&now-lastTap.t<400){lastTap.el=null;e.stopPropagation();const a=key.slice(2);closed[a]=!closed[a];ls.set('closed',closed);render();inlineEdit(key);return}   // the first tap folded the area: undo that, then edit   // the second tap still toggles an area back, then the title opens for editing
+  lastTap={el:key,t:now};
+},true);
+function inlineEdit(key){
+  const [k,a,...rest]=key.split('|'),g=rest.join('|');
+  const el=k==='n'?document.querySelector(`.nt[data-na="${CSS.escape(a)}"]${g?`[data-ng="${CSS.escape(g)}"]`:':not([data-ng])'}`)
+    :k==='a'?document.querySelector(`.sec-h[data-a="${CSS.escape(a)}"] .nm`):document.querySelector(`.grp[data-ga="${CSS.escape(a)}"][data-gg="${CSS.escape(g)}"]>span`);
+  if(!el)return;
+  const old=k==='n'?noteOf(a,g||null):k==='a'?areaOf(a).name:g;
+  editing='#title';el.textContent=old;el.classList.add('ied');
+  el.setAttribute('contenteditable','plaintext-only');if(el.contentEditable!=='plaintext-only')el.setAttribute('contenteditable','true');
+  el.focus();caretEnd(el);
+  let done=false;
+  const fin=save=>{if(done)return;done=true;const v=el.innerText.trim();el.removeAttribute('contenteditable');editing=null;renderLater=false;
+    if(save&&v!==old){if(k==='n')setNote(a,g||null,v);else if(k==='a'){if(v)renameArea(a,v);else render()}else{if(v)renameGroup(a,g,v);else render()}}else render()};
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&!(k==='n'&&e.shiftKey)){e.preventDefault();
+    if(k==='n'){fin(true);return}
+    const sl=getSelection(),r0=sl.rangeCount?sl.getRangeAt(0):null;let up=false;   // the caret at the very start of a category's name: the new task goes above the category
+    if(k==='g'&&r0&&r0.collapsed&&el.contains(r0.startContainer)){const r=document.createRange();r.selectNodeContents(el);r.setEnd(r0.startContainer,r0.startOffset);up=!r.toString().length}
+    const pv=up?el.closest('.gblk').previousElementSibling:null,v=el.innerText.trim();
+    fin(true);   // then at once, still inside the key press, so the iPhone keyboard stays open
+    if(!up)newAtTop(a,k==='g'?(v||g):null);else if(pv&&pv.dataset.gk)newAtTop(a,pv.dataset.gk===LOOSE?null:pv.dataset.gk,true);else newAtTop(a,null,false,true)}else if(e.key==='Escape'){e.preventDefault();fin(false)}e.stopPropagation()});
+  el.addEventListener('blur',()=>fin(true));
+  el.addEventListener('pointerdown',e=>e.stopPropagation());el.addEventListener('click',e=>e.stopPropagation());
+}
+
+/* search: the magnifier at the top opens a field; results jump to the task (15.12.2026) */
+let q=null;
+const SRCH_IC='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>';
+function searchHTML(){return `<div class="qbar"><input id="q" type="search" placeholder="חיפוש משימה" autocomplete="off" value="${esc(q)}"><button class="qx" data-act="qclose">ביטול</button></div><div class="qres" id="qres">${qResults()}</div>`}
+function qResults(){const s=(q||'').trim().toLowerCase();if(!s)return '<div class="qnone">מה לחפש?</div>';
+  const hits=tasks.filter(t=>!t.arch&&t.t&&t.t.toLowerCase().includes(s)).sort((a,b)=>(a.s==='done')-(b.s==='done')||((areaOf(a.a)||{}).order||99)-((areaOf(b.a)||{}).order||99)||a.order-b.order);
+  if(!hits.length)return '<div class="qnone">לא נמצאו משימות</div>';
+  return hits.map(t=>{const A=areaOf(t.a),i=t.t.toLowerCase().indexOf(s);
+    const tx=esc(t.t.slice(0,i))+'<mark>'+esc(t.t.slice(i,i+s.length))+'</mark>'+esc(t.t.slice(i+s.length));
+    return `<button class="qr${t.s==='done'?' dn':''}" data-act="qgo" data-id="${esc(t.id)}"><div class="qt">${tx}</div><small>${A?nameHTML(A.name):'now'}${t.g?' · '+esc(t.g):''}${t.now&&A?' · now':''}</small></button>`}).join('')}
+document.addEventListener('input',e=>{if(e.target.id!=='q')return;q=e.target.value;$('qres').innerHTML=qResults()});
+/* overview: every area side by side, small, like a page in a notebook (my version only) */
+const OV_IC='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>';
+function overviewHTML(){
+  const row=t=>{const st=STATUS.find(x=>x[0]===t.s)||STATUS[0];return `<li class="ovt s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}"><button class="chkb" data-act="ovc" data-id="${esc(t.id)}" aria-label="סטטוס: ${st[1]}">${CHK}</button><span data-act="ovgo" data-id="${esc(t.id)}">${esc(t.t)}</span></li>`};
+  let h=`<button class="back" data-act="home">→ למשימות</button><header><div class="logo">Overview</div></header><div class="ovg">`;
+  for(const A of areas()){const ts=tasks.filter(t=>t.a===A.id&&!t.arch&&t.t);
+    h+=`<div class="ovc"><div class="ova"><span>${nameHTML(A.name)}</span></div>`+(ts.length?groupsOf(ts,A.id,false).filter(G=>G.items.length).map(G=>(G.g?`<div class="ovh"><span>${esc(G.g)}</span></div>`:'')+`<ul class="ovl" data-a="${esc(A.id)}" data-g="${esc(G.g||'')}">${G.items.sort((x,y)=>(x.order||0)-(y.order||0)).map(row).join('')}</ul>`).join(''):'<div class="ove">אין משימות</div>')+`</div>`}
+  return h+`</div>`}
+function qGo(id){const t=get(id);q=null;if(!t){render();return}
+  if(t.a&&areaOf(t.a)){tab=t.a;closed[t.a]=false;ls.set('closed',closed)}else tab='all';ls.set('tab',tab);render();
+  const li=[...document.querySelectorAll(`li.task[data-id="${CSS.escape(id)}"]`)].pop();
+  if(li){li.scrollIntoView({block:'center'});li.classList.add('hl');setTimeout(()=>li.classList.remove('hl'),1700)}else window.scrollTo(0,0)}
+
+/* area and group menus: rename, note, delete */
+function openAreaMenu(aid){
+  const A=areaOf(aid);if(!A)return;$('panel').innerHTML='';let ic=A.icon,nc=A.nc||'',armed=false;
+  const n=tasks.filter(t=>t.a===aid).length;
+  const draw=()=>{const cur=$('mName')?$('mName').value:A.name;
+    $('panel').innerHTML=`<div class="tape"></div><input type="text" id="mName" value="${esc(cur)}" autocomplete="off">
+      <div class="lbl">אייקון</div><div class="opts">${PICK.map(k=>`<button type="button" class="opt ${ic===k?'on':''}" data-ic="${k}" style="padding:4px 8px" aria-label="${k}">${ICONS[k]}</button>`).join('')}</div>
+      <div class="lbl">צבע ב־now</div><div class="opts ncs">${NC.map(c=>`<button type="button" class="nc-o${nc===c?' on':''}" data-nc="${c}" style="background:${c}" aria-label="צבע"></button>`).join('')}<button type="button" class="opt${nc==='none'||(!nc&&!NC_AUTO)?' on':''}" data-nc="none">בלי</button></div>
+      <div class="lbl2">הערה</div><textarea id="mNote" rows="2">${esc($('mNote')?$('mNote').value:noteOf(aid))}</textarea>
+      <div class="act"><button class="btn" data-x="arch"${ARCHIVE?'':' hidden'}>העברה לארכיון</button><button class="btn del" data-x="del" style="flex:1">${armed?'למחוק את התחום'+(n?` ואת ${n} המשימות שבו`:'')+'?':'מחיקת התחום'}</button></div>`;
+    $('panel').querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{ic=b.dataset.ic;draw()});
+    $('panel').querySelectorAll('[data-nc]').forEach(b=>b.onclick=()=>{nc=b.dataset.nc;draw()});
+    $('panel').querySelector('[data-x=arch]').onclick=()=>{const f=onClose;onClose=null;f&&f();$('sheet').classList.remove('open');archiveArea(aid)};
+    $('panel').querySelector('[data-x=del]').onclick=()=>{if(!armed){armed=true;draw();return}
+      onClose=null;$('sheet').classList.remove('open');
+      deleteArea(aid)};
+  };
+  onClose=()=>{const v=($('mName').value||'').trim();setNote(aid,null,$('mNote').value);if((v&&v!==A.name)||ic!==A.icon||nc!==(A.nc||''))safe((async()=>{await ensureAreasStored();
+    const S=storedAreas.find(x=>x.id===aid);if(!S)return;if(v)S.name=v;S.icon=ic;if(nc)S.nc=nc;else delete S.nc;render();await store.putArea(S)})())};
+  draw();openSheet();
+}
+function openGroupMenu(aid,g){
+  $('panel').innerHTML='';let armed=false;const n=tasks.filter(t=>t.a===aid&&t.g===g).length;
+  const draw=()=>{const cur=$('mName')?$('mName').value:g;
+    $('panel').innerHTML=`<div class="tape"></div><input type="text" id="mName" value="${esc(cur)}" autocomplete="off">
+      <div class="lbl2">הערה</div><textarea id="mNote" rows="2">${esc($('mNote')?$('mNote').value:noteOf(aid,g))}</textarea>
+      <div class="act"><button class="btn" data-x="arch"${ARCHIVE?'':' hidden'}>העברה לארכיון</button><button class="btn del" data-x="del" style="flex:1">${armed?'למחוק את הקטגוריה'+(n?` ואת ${n} המשימות שבה`:'')+'?':'מחיקת הקטגוריה'}</button></div>`;
+    $('panel').querySelector('[data-x=arch]').onclick=()=>{onClose=null;$('sheet').classList.remove('open');archiveGroup(aid,g)};
+    $('panel').querySelector('[data-x=del]').onclick=()=>{if(!armed){armed=true;draw();return}
+      onClose=null;$('sheet').classList.remove('open');
+      deleteGroup(aid,g)};
+  };
+  onClose=()=>{const v=($('mName').value||'').trim(),nv=$('mNote').value;if(v&&v!==g){renameGroup(aid,g,v);if(nv.trim()!==noteOf(aid,g))setTimeout(()=>setNote(aid,v,nv),0)}else setNote(aid,g,nv)};
+  draw();openSheet();
+}
+
+/* the label of tasks with no group ("כללי") can be renamed; it stays a label, not a group */
+function openLooseMenu(aid){
+  const cur=(document.querySelector(`.gblk.loose ul[data-a="${CSS.escape(aid)}"]`)?.closest('.gblk').querySelector('.grp span')||{}).textContent||'כללי';
+  $('panel').innerHTML=`<div class="tape"></div><input type="text" id="mName" value="${esc(cur)}" autocomplete="off">`;
+  onClose=()=>{const v=($('mName').value||'').trim();if(!v||v===cur)return;
+    safe((async()=>{await ensureAreasStored();const S=storedAreas.find(x=>x.id===aid);if(S){S.looseName=v;await store.putArea(S)}render()})())};
+  openSheet();
+}
+
+/* a task marked done on a board: keep it there, delete it, or leave it in the list only */
+let doneT=null;
+function openDoneChoice(t){
+  $('panel').innerHTML=`<div class="tape"></div><div class="nc-q">בוצע! מה עכשיו?</div><div class="nc-t">${esc(t.t)}</div>
+    <div class="act"><button class="btn main" data-x="stay">להשאיר ב־now</button></div>
+    ${t.a?`<div class="act" style="margin-top:10px"><button class="btn" data-x="list" style="flex:1">להוריד לרשימה</button></div>`:''}
+    <div class="act" style="margin-top:10px"><button class="btn del" data-x="del" style="flex:1">למחוק</button></div>`;
+  const P=$('panel');onClose=null;$('sheet').classList.add('center');
+  const shut=()=>{onClose=null;$('sheet').classList.remove('open')};
+  P.querySelector('[data-x=stay]').onclick=shut;
+  const L=P.querySelector('[data-x=list]');if(L)L.onclick=()=>{shut();toNow(t,false)};
+  P.querySelector('[data-x=del]').onclick=()=>{shut();tasks=tasks.filter(x=>x.id!==t.id);render();safe(store.delTask(t.id));flash('נמחק')};
+  openSheet();
+}
+
+/* a long press (or ⋯) on a block's title on a board: back to the list */
+function openBlockChoice(b){
+  const [aid,g]=b.split('|'),A=areaOf(aid),name=g!=null?g:(A?A.name:'');
+  const ts=tasks.filter(t=>t[BK_ON]&&!t.arch&&t[BK_B]===b).sort((x,y)=>x[BK_O]-y[BK_O]);if(!ts.length)return;
+  $('panel').innerHTML=`<div class="tape"></div><div class="nc-q">${esc(name)}</div><div class="nc-t">${ts.length} משימות בלוח</div>
+    <div class="act"><button class="btn main" data-x="back">להחזיר לרשימה</button></div>`;
+  const P=$('panel');onClose=()=>render();$('sheet').classList.add('center');
+  P.querySelector('[data-x=back]').onclick=()=>{onClose=null;$('sheet').classList.remove('open');
+    for(const t of ts){t[BK_ON]=false;t[BK_B]=null;store.patchTask(t.id,{[BK_ON]:false,[BK_B]:null})}render()};
+  openSheet();
+}
+
+/* a task that lives only on the board: swiping it off asks to put it in a list or delete it */
+function openNowOnlyChoice(t){
+  const P=$('panel');let pick=false;
+  const draw=()=>{
+    P.innerHTML=pick?`<div class="tape"></div><div class="nc-q">לאיזה תחום?</div><div class="nc-t">${esc(t.t)}</div>
+      <div class="opts nc-opts">${areas().map(A=>`<button type="button" class="opt" data-ar="${esc(A.id)}">${nameHTML(A.name)}</button>`).join('')}</div>`
+    :`<div class="tape"></div><div class="nc-q">להוריד את המשימה מהלוח?</div><div class="nc-t">${esc(t.t)}</div>
+      <div class="act"><button class="btn main" data-x="list">להוסיף לרשימה</button></div>
+      <div class="act" style="margin-top:10px"><button class="btn del" data-x="del" style="flex:1">למחוק</button></div>`;
+    if(pick)P.querySelectorAll('[data-ar]').forEach(b=>b.onclick=()=>{onClose=null;$('sheet').classList.remove('open');
+      t.a=b.dataset.ar;t[BK_ON]=false;t.order=nextOrder();render();safe(store.putTask(t));flash('נוסף לרשימה')});
+    else{P.querySelector('[data-x=list]').onclick=()=>{pick=true;draw()};
+      P.querySelector('[data-x=del]').onclick=()=>{onClose=null;$('sheet').classList.remove('open');tasks=tasks.filter(x=>x.id!==t.id);render();safe(store.delTask(t.id));flash('נמחק')}}
+  };
+  onClose=()=>render();
+  $('sheet').classList.add('center');draw();openSheet();
+}
+
+/* new area */
+let na={};
+function openAddArea(){
+  $('panel').innerHTML='';na={icon:'star',name:''};drawArea();openSheet();setTimeout(()=>$('arName').focus(),60);
+}
+function drawArea(){
+  if($('arName'))na.name=$('arName').value;
+  $('panel').innerHTML=`<div class="tape"></div><h3>תחום חדש</h3><form id="arForm">
+    <input type="text" id="arName" placeholder="שם התחום, למשל לימודים" value="${esc(na.name)}" autocomplete="off">
+    <div class="lbl">אייקון</div><div class="opts">${PICK.map(k=>`<button type="button" class="opt ${na.icon===k?'on':''}" data-ic="${k}" style="padding:4px 8px" aria-label="${k}">${ICONS[k]}</button>`).join('')}</div>
+    <div class="act"><button class="btn main" type="submit">יצירה</button></div></form>`;
+  $('panel').querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{na.icon=b.dataset.ic;drawArea()});
+  $('arForm').onsubmit=ev=>{ev.preventDefault();saveArea()};
+}
+function saveArea(){
+  const n=$('arName').value.trim();if(!n){$('arName').focus();return}
+  const a={id:uid(),name:n,icon:na.icon,order:areas().reduce((m,x)=>Math.max(m,x.order),0)+1};
+  closeSheet();
+  safe((async()=>{await ensureAreasStored();storedAreas.push(a);tab=a.id;ls.set('tab',tab);render();
+    const on=document.querySelector('.tab.on');on&&on.scrollIntoView({inline:'center',block:'nearest'});await store.putArea(a)})());
+}
+
+/* ---------- inline edit: tap the text; Enter adds a new task right below ---------- */
+let editing=null, renderLater=false;
+function caretEnd(el){const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}
+function startEdit(li){
+  const tx=li.querySelector('.tx');if(!tx)return;tx.querySelectorAll('.nm').forEach(x=>x.remove());   // the (now) mark is not part of the name
+  editing=li.dataset.id;tx.setAttribute('contenteditable','plaintext-only');
+  if(tx.contentEditable!=='plaintext-only')tx.setAttribute('contenteditable','true');
+  tx.focus();caretEnd(tx);
+}
+function endEdit(tx,{keep}={}){
+  const id=editing;editing=null;tx.removeAttribute('contenteditable');
+  const t=get(id);if(!t)return;
+  const v=tx.innerText.replace(/\s+/g,' ').trim();
+  if(t.fresh){delete t.fresh;
+    if(v){t.t=v;safe(store.putTask(t))}else tasks=tasks.filter(x=>x.id!==id)}
+  else if(!v){tasks=tasks.filter(x=>x.id!==id);safe(store.delTask(id))}
+  else if(v!==t.t){t.t=v;safe(store.patchTask(id,{t:v}))}
+  if(!keep){renderLater=false;render()}
+}
+document.addEventListener('click',e=>{
+  const tx=e.target.closest('li.task .tx');
+  if(!tx||tx.isContentEditable||page==='arch'||Date.now()-dragEnd<300)return;
+  startEdit(tx.closest('li.task'));
+});
+document.addEventListener('focusout',e=>{
+  const tx=e.target.closest&&e.target.closest('li.task .tx');
+  if(tx&&tx.isContentEditable&&editing)endEdit(tx);
+});
+document.addEventListener('keydown',e=>{
+  const tx=e.target.closest&&e.target.closest('li.task .tx');
+  if(!tx||!tx.isContentEditable)return;
+  if(e.key==='Escape'){e.preventDefault();tx.innerText=get(editing).t;tx.blur();return}
+  if(e.key!=='Enter'||e.isComposing)return;
+  e.preventDefault();
+  const cur=get(editing);
+  if(!tx.innerText.trim()){tx.blur();return}            // Enter on an empty line ends the list
+  const sl=getSelection(),r0=sl.rangeCount?sl.getRangeAt(0):null;let up=false;   // the caret at the very start: the new task goes above
+  if(r0&&r0.collapsed&&tx.contains(r0.startContainer)){const r=document.createRange();r.selectNodeContents(tx);r.setEnd(r0.startContainer,r0.startOffset);up=!r.toString().length}
+  endEdit(tx,{keep:true});
+  const sib=tasks.filter(x=>x.a===cur.a&&!x.arch&&(x.g||'')===(cur.g||'')&&(up?x.order<cur.order:x.order>cur.order)).sort((a,b)=>up?b.order-a.order:a.order-b.order)[0];
+  const onBoard=!!tx.closest('.nowlist');
+  const n={id:uid(),t:'',fresh:true,a:onBoard&&tab==='all'?'':cur.a,s:'todo',arch:false,order:sib?(cur.order+sib.order)/2:cur.order+(up?-0.5:0.5),created:Date.now()};
+  if(cur.g&&!onBoard)n.g=cur.g;
+  if(onBoard){const co=cur[BK_O]||0,nx=tasks.filter(x=>x[BK_ON]&&!x.arch&&(up?(x[BK_O]||0)<co:(x[BK_O]||0)>co)).sort((a,b)=>up?b[BK_O]-a[BK_O]:a[BK_O]-b[BK_O])[0];
+    n[BK_ON]=true;n[BK_O]=nx?(co+nx[BK_O])/2:co+(up?-1:1);
+    if(cur[BK_B]){const [ba,bg]=cur[BK_B].split('|');n[BK_B]=cur[BK_B];n.a=ba;if(bg!=null)n.g=bg}}   // a new line inside a block stays in it
+  tasks.push(n);renderLater=false;render();
+  const li=document.querySelector(`li.task[data-id="${n.id}"]`);
+  if(li)startEdit(li);
+  // Enter on the board adds a task that lives only on the board
+  // a new task is stored only once it has text (on Enter or when leaving it)
+});
+
+/* while a task is dragged, an area whose tasks are all in groups shows an empty no-group block to drop into */
+function looseSlots(){
+  document.querySelectorAll('#root section.sec[data-area]:not(.closed) .list').forEach(L=>{
+    if(L.querySelector('.gblk.loose')||!L.querySelector('.gblk[data-gk]'))return;
+    const aid=L.closest('section').dataset.area,A=areaOf(aid),blks=[...L.querySelectorAll(':scope>.gblk')];
+    const d=document.createElement('div');d.className='gblk loose tmp';d.dataset.gk=LOOSE;
+    d.innerHTML=`<ul class="sortable" data-a="${esc(aid)}" data-g=""></ul>`;
+    L.insertBefore(d,blks[0]||null)});
+}
+
+/* swiping a task to the right opens delete (at the edge) and ⋯ (inside) on its left */
+const RA_W=112, TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10.3 11v5.5M13.7 11v5.5"/></svg>';
+function raOf(el){let a=el.querySelector(':scope>.ra');if(!a){a=document.createElement('div');a.className='ra';
+  const aid=el.dataset.a;   // an area header carries its area; a task row does not
+  a.innerHTML=page==='arch'&&el.matches('li.task')?`<button class="ra-b ra-r" data-act="restore">החזרה</button>`
+    :el.dataset.ra!=null?`<button class="ra-b ra-r" data-act="restoreBlk" data-a="${esc(el.dataset.ra)}"${el.dataset.rg!=null?` data-g="${esc(el.dataset.rg)}"`:''}>החזרה</button>`
+    :el.dataset.gg!=null?`<button class="ra-b" data-act="delGroup" data-a="${esc(el.dataset.ga)}" data-g="${esc(el.dataset.gg)}" aria-label="מחיקת הקטגוריה">${TRASH}</button><button class="ra-b ra-m" data-act="groupMenu" data-a="${esc(el.dataset.ga)}" data-g="${esc(el.dataset.gg)}" aria-label="אפשרויות קטגוריה">⋯</button>`
+    :aid?`<button class="ra-b" data-act="delArea" data-a="${esc(aid)}" aria-label="מחיקת התחום">${TRASH}</button><button class="ra-b ra-m" data-act="areaMenu" data-a="${esc(aid)}" aria-label="אפשרויות תחום">⋯</button>`
+    :`<button class="ra-b" data-act="delTask" aria-label="מחיקה">${TRASH}</button><button class="ra-b ra-m" data-act="menu" aria-label="אפשרויות">⋯</button>`;
+  el.append(a)}return a}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.ra'))closeRA(e.target.closest('li.task,.sec-h,.grp'))},true);
+function deleteGroup(aid,g){
+  safe((async()=>{await ensureAreasStored();
+    const keep=groupNames(aid).filter(x=>x!==g);
+    for(const t of tasks.filter(t=>t.a===aid&&t.g===g))store.delTask(t.id);
+    tasks=tasks.filter(t=>!(t.a===aid&&t.g===g));
+    const S=storedAreas.find(x=>x.id===aid);if(S){S.groups=keep;if(S.gnotes&&S.gnotes[g]!=null){const m={...S.gnotes};delete m[g];S.gnotes=m}store.putArea(S)}
+    render();flash('הקטגוריה נמחקה')})());
+}
+function deleteArea(aid){
+  safe((async()=>{await ensureAreasStored();
+    for(const t of tasks.filter(t=>t.a===aid))store.delTask(t.id);
+    tasks=tasks.filter(t=>t.a!==aid);storedAreas=storedAreas.filter(x=>x.id!==aid);queue({k:'adel',id:aid});
+    if(tab===aid){tab='all';ls.set('tab',tab)}render();flash('התחום נמחק')})());
+}
+/* in the archive, swiping an area header or a group title brings all of it back */
+function restoreBlock(aid,g){
+  const S=(storedAreas||[]).find(x=>x.id===aid);if(S&&S.arch){delete S.arch;store.putArea(S)}
+  for(const t of tasks.filter(t=>t.a===aid&&t.arch&&(g==null||t.g===g))){t.arch=false;store.patchTask(t.id,{arch:false})}
+  syncGroups(aid);render();flash(g==null?'התחום הוחזר':'הקטגוריה הוחזרה');
+}
+document.addEventListener('pointerdown',e=>{
+  if(page!=='arch'||e.target.closest('.ra'))return;
+  if(e.target.closest('.restore,.chkb'))return;
+  const el=e.target.closest('[data-ra],li.task');if(!el)return;
+  const sx=e.clientX,sy=e.clientY;let reveal=null,raW0=0;
+  const lp=setTimeout(()=>{done();dragEnd=Date.now();openRA(el);try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},380);
+  const move=ev=>{
+    if(reveal){ev.preventDefault();reveal.style.width=Math.max(0,Math.min(RA_W+30,raW0+ev.clientX-sx))+'px';return}
+    const dx=ev.clientX-sx,dy=ev.clientY-sy;
+    if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){clearTimeout(lp);reveal=raOf(el);raW0=reveal.offsetWidth;reveal.style.transition='none';return}
+    if(Math.abs(dy)>8)done()};
+  const done=()=>{clearTimeout(lp);if(touchDrag&&touchDrag.id===el)touchDrag=null;document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',pc)};
+  const up=()=>{done();if(!reveal)return;const w=reveal.offsetWidth;dragEnd=Date.now();reveal.style.transition='';reveal.style.width=w>RA_W/2?RA_W+'px':'0px';if(w<=RA_W/2)setTimeout(()=>closeRA(),200);reveal=null};
+  const pc=()=>{if(!reveal)done()};
+  touchDrag={move,end:()=>up(),on:()=>!!reveal,id:el};
+  document.addEventListener('pointermove',move,{passive:false});document.addEventListener('pointerup',up);document.addEventListener('pointercancel',pc);
+});
+/* a long press without moving opens the same buttons a swipe does */
+function openRA(el){closeRA(el);const a=raOf(el);a.style.transition='none';a.style.width='0px';a.offsetWidth;a.style.transition='';a.style.width=RA_W+'px'}
+const MV=(ev,sx,sy)=>Math.abs(ev.clientX-sx)>8||Math.abs(ev.clientY-sy)>8;
+function closeRA(keep){document.querySelectorAll('.ra').forEach(a=>{if(keep&&keep.contains(a))return;a.style.width='0px';setTimeout(()=>{if(a.offsetWidth<2)a.remove()},200)})}
+document.addEventListener('scroll',()=>closeRA(),{passive:true});
+
+/* pinch zoom is allowed; only while typing is the page held at its size, so iPhone does not zoom into a field */
+{const vp=document.getElementById('vp'),free='width=device-width, initial-scale=1',held=free+', maximum-scale=1';
+  const ed='input,textarea,[contenteditable],.tx,.sec-h .nm,.grp[data-gg]>span,.nt,.go,.add';
+  document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest(ed))vp.content=held},true);
+  const rel=()=>{const a=document.activeElement;if(!a||!a.matches('input,textarea,[contenteditable="true"]'))vp.content=free};
+  document.addEventListener('pointerup',()=>setTimeout(rel,900),true);document.addEventListener('focusout',()=>setTimeout(rel,350))}
+/* ---------- fold now / this week, on this device (18.12.2026) ---------- */
+let bfold=ls.get('bfold',{});
+const BF_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
+const bfBtn=k=>`<button class="bf" data-act="bfold" data-k="${k}" aria-label="${bfold[k]?'פתיחה':'צמצום'}">${BF_IC}</button>`;
+const bfN=(n,one,many)=>n===1?one:n+' '+many;
+/* ---------- long-press drag to reorder ---------- */
+/* On iPhone the browser takes over a moving finger to scroll and cancels the pointer.
+   Once a long-press has started a drag, touch events stop the scroll and carry the drag. */
+let touchDrag=null;
+document.addEventListener('touchmove',e=>{
+  if(!touchDrag||!touchDrag.on())return;
+  e.preventDefault();const t=e.touches[0];touchDrag.move({clientX:t.clientX,clientY:t.clientY,preventDefault(){}});
+},{passive:false});
+document.addEventListener('touchend',()=>{if(touchDrag&&touchDrag.on())touchDrag.end()});
+document.addEventListener('touchcancel',()=>{if(touchDrag&&touchDrag.on())touchDrag.end()});
+let dragEnd=0;
+/* the lifted item follows the finger; the others slide out of its way */
+function lift(el){el.style.transition='none';const r=el.getBoundingClientRect();el._p0={x:r.left+scrollX,y:r.top+scrollY}}
+function follow(el,ev,horiz){
+  if(!horiz){if(ev.clientY<70)scrollBy(0,-12);else if(ev.clientY>innerHeight-70)scrollBy(0,12)}
+  el.style.transform='none';const r=el.getBoundingClientRect();
+  const ox=r.left+scrollX-el._p0.x, oy=r.top+scrollY-el._p0.y;
+  const dx=ev.clientX+scrollX-el._sx, dy=ev.clientY+scrollY-el._sy;
+  el.style.transform=(horiz?`translateX(${dx-ox}px)`:`translateY(${dy-oy}px)`)+' scale(1.03)';
+}
+function flipInsert(box,el,ref){
+  const others=[...box.children].filter(x=>x!==el), b=new Map(others.map(x=>[x,x.getBoundingClientRect()]));
+  box.insertBefore(el,ref);
+  for(const x of others){const a=x.getBoundingClientRect(),o=b.get(x),dx=o.left-a.left,dy=o.top-a.top;
+    if(dx||dy){x.style.transition='none';x.style.transform=`translate(${dx}px,${dy}px)`;x.offsetWidth;x.style.transition='transform .18s ease';x.style.transform=''}}
+}
+function settle(el,then){el.style.transition='transform .18s ease';el.style.transform='';setTimeout(()=>{el.style.transition='';then&&then()},190)}
+document.addEventListener('pointerdown',e=>{
+  const li=e.target.closest('li.task');
+  if(!li||page==='arch'||e.target.closest('.chkb,.more,.restore,.dm,[contenteditable]'))return;
+  const ul=li.parentNode;let active=false,reveal=null,raW0=0;const sx=e.clientX,sy=e.clientY;
+  if(!e.target.closest('.ra'))closeRA(li);
+  const inNow=ul.classList.contains('nowlist'), board=$('nowb');let over=false,origNext=null,swiping=false,sdx=0,mv=false,out=false;
+  const go=()=>{active=true;origNext=li.nextElementSibling;if(!inNow)looseSlots();li.classList.add('dragging');li.style.touchAction='none';lift(li);li._sx=sx+scrollX;li._sy=sy+scrollY;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},timer=setTimeout(go,380);
+  const move=ev=>{
+    if(reveal){ev.preventDefault();reveal.style.width=Math.max(0,Math.min(RA_W+30,raW0+ev.clientX-sx))+'px';return}
+    if(swiping){ev.preventDefault();sdx=ev.clientX-sx;li.style.transform=`translateX(${sdx}px)`;li.style.opacity=Math.max(.2,1-Math.abs(sdx)/260);return}
+    if(!active){const dx=ev.clientX-sx,dy=ev.clientY-sy;
+      if(inNow&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){swiping=true;clearTimeout(timer);li.style.transition='none';return}
+      if(!inNow&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){clearTimeout(timer);reveal=raOf(li);raW0=reveal.offsetWidth;reveal.style.transition='none';return}
+      if(Math.abs(dx)>8||Math.abs(dy)>8){if(e.pointerType==='mouse'){clearTimeout(timer);go()}else cancel()}return}
+    ev.preventDefault();if(!mv&&MV(ev,sx,sy))mv=true;
+    if(board&&!inNow){const r=board.getBoundingClientRect();over=ev.clientY<r.bottom-8;board.classList.toggle('drop',over)}
+    if(inNow&&board){const r=board.getBoundingClientRect();out=ev.clientY>r.bottom+10||ev.clientY<r.top-10;li.style.opacity=out?.55:''}
+      if(!inNow){const ch=[...document.querySelectorAll('#root section.sec.closed[data-area]')].find(S=>{const r=S.getBoundingClientRect();return r.height&&ev.clientY>=r.top&&ev.clientY<r.bottom});   // over a folded area: drop into it (21.12.2026)
+        document.querySelectorAll('#root section.sec.cdrop').forEach(S=>{if(S!==ch)S.classList.remove('cdrop')});li._cd=ch?ch.dataset.area:null;if(ch){ch.classList.add('cdrop');follow(li,ev,false);return}}
+    if(!over&&!out){
+      let tgt=li.parentNode;
+      if(!inNow){const hit=[...document.querySelectorAll('ul.sortable:not(.nowlist)')].find(u=>{const r=(u.closest('.gblk')||u).getBoundingClientRect();return r.height&&ev.clientY>=r.top&&ev.clientY<r.bottom});if(hit)tgt=hit}
+      const sibs=[...tgt.children].filter(x=>x!==li&&x.matches('li.task'));
+      const after=sibs.find(s=>{const r=s.getBoundingClientRect();return ev.clientY<r.top+r.height/2});
+      if(tgt!==li.parentNode||(after||null)!==li.nextElementSibling)flipInsert(tgt,li,after||null);
+    }
+    follow(li,ev,false);
+  };
+  const pc=()=>{if(!active&&!swiping)cancel()};
+  const cancel=()=>{clearTimeout(timer);if(touchDrag&&touchDrag.id===timer)touchDrag=null;document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',pc)};
+  touchDrag={move,end:()=>up(),on:()=>active||swiping||!!reveal,id:timer};
+  const up=()=>{
+    if(reveal){const w=reveal.offsetWidth;cancel();dragEnd=Date.now();reveal.style.transition='';reveal.style.width=w>RA_W/2?RA_W+'px':'0px';if(w<=RA_W/2)setTimeout(()=>closeRA(),200);reveal=null;return}
+    if(swiping){swiping=false;cancel();dragEnd=Date.now();const t=get(li.dataset.id);li.style.transition='transform .2s ease,opacity .2s ease';
+      if(Math.abs(sdx)>90&&t){li.style.transform=`translateX(${sdx>0?'110%':'-110%'})`;li.style.opacity='0';
+        setTimeout(()=>t.a?toNow(t,false):openNowChoice(t),200)}
+      else{li.style.transform='';li.style.opacity=''}
+      return}
+    cancel();if(!active)return;active=false;
+    li.classList.remove('dragging');li.style.touchAction='';dragEnd=Date.now();
+    if(!mv){document.querySelectorAll('.gblk.tmp').forEach(x=>x.remove());settle(li);const t0=get(li.dataset.id);
+      if(inNow){if(t0)t0.a?openNowChoice(t0):openTask(t0.id)}else if(t0){closeRA();openTask(t0.id)}return}   // a long press opens what ⋯ opens (a task with no area on now: the task menu, to file it); a swipe shows ⋯ and the bin (16.12.2026)
+    if(inNow&&out){li.style.opacity='';const t1=get(li.dataset.id);settle(li,()=>{if(!t1)return;if(t1.a)toNow(t1,false);else{render();openNowChoice(t1)}});return}   // dragged off the board: back to the list
+    if(li._cd&&mv&&!inNow){const a=li._cd,t=get(li.dataset.id);li._cd=null;document.querySelectorAll('#root section.sec.cdrop').forEach(S=>S.classList.remove('cdrop'));document.querySelectorAll('.gblk.tmp').forEach(x=>{if(!x.contains(li))x.remove()});
+      if(li.nextElementSibling!==origNext)flipInsert(ul,li,origNext);
+      settle(li,()=>{if(!t||t.a===a)return render();confirmMove(t,a,null).then(y=>{if(y){t.order=nextOrder();t.a=a;delete t.g;render();safe(store.putTask(t))}else render()})});return}   // dropped on a folded area (21.12.2026)
+    const t=get(li.dataset.id);
+    const dropTmp=()=>document.querySelectorAll('.gblk.tmp').forEach(x=>{if(!x.contains(li))x.remove()});
+    if(over){board.classList.remove('drop');dropTmp();if(li.nextElementSibling!==origNext)flipInsert(ul,li,origNext);
+      settle(li,()=>{if(!t[BK_ON])toNow(t,true)});return}
+    const nu=li.parentNode, moved=nu!==ul;
+    if(!moved)dropTmp();
+    settle(li,moved||inNow?render:null);
+    const sib=(el,d)=>{let x=el[d];while(x&&!x.matches('li.task'))x=x[d];return x};
+    const K=inNow?BK_O:'order', prev=sib(li,'previousElementSibling'),next=sib(li,'nextElementSibling');
+    if(inNow&&t){const pb=prev&&get(prev.dataset.id)[BK_B],nb=next&&get(next.dataset.id)[BK_B];   // join the block it lands in, or leave it
+      const pe=li.previousElementSibling,b0=pe&&pe.matches('li.nh')?pe.dataset.b:pb||null,b=b0&&(!t.a||t.a===b0.split('|')[0])?b0:null;   // dropped under a block's title or one of its tasks: it joins that block, if it is of the block's area (or of none); a task of another area stays itself, after the block
+      if((t[BK_B]||null)!==b){t[BK_B]=b;
+        if(b){const [ba,bg]=b.split('|');if(t.a!==ba||(bg!=null&&t.g!==bg)){if(t.a!==ba)delete t.g;t.a=ba;if(bg!=null)t.g=bg;safe(store.putTask(t))}else safe(store.patchTask(t.id,{[BK_B]:b}))}
+        else safe(store.patchTask(t.id,{[BK_B]:null}))}}
+    const po=prev?get(prev.dataset.id)[K]||0:null,no=next?get(next.dataset.id)[K]||0:null;
+    let o=po==null&&no==null?t[K]:po==null?no-1:no==null?po+1:(po+no)/2;
+    if(moved){const g=nu.dataset.g||null,a=nu.dataset.a,go=()=>{t[K]=o;t.a=a;if(g)t.g=g;else delete t.g;render();safe(store.putTask(t))};
+      if(t.a!==a||(t.g||null)!==g)confirmMove(t,a,g).then(y=>y?go():render());else go();return}
+    if(o!==t[K]){t[K]=o;safe(store.patchTask(t.id,{[K]:o}))}
+  };
+  document.addEventListener('pointermove',move,{passive:false});
+  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',pc);
+});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('li.task,li.ovt,.sec-h,.tab'))e.preventDefault()});
+
+/* overview: long press (or a mouse drag) moves a task, also into another category or area */
+document.addEventListener('pointerdown',e=>{
+  const li=page==='ov'&&e.target.closest('li.ovt');if(!li||e.target.closest('.chkb'))return;
+  const sx=e.clientX,sy=e.clientY;let active=false,mv=false;
+  const go=()=>{active=true;li.classList.add('dragging');li.style.touchAction='none';lift(li);li._sx=sx+scrollX;li._sy=sy+scrollY;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},timer=setTimeout(go,380);
+  const fol=ev=>{if(ev.clientY<70)scrollBy(0,-12);else if(ev.clientY>innerHeight-70)scrollBy(0,12);
+    li.style.transform='none';const r=li.getBoundingClientRect();
+    li.style.transform=`translate(${ev.clientX+scrollX-li._sx-(r.left+scrollX-li._p0.x)}px,${ev.clientY+scrollY-li._sy-(r.top+scrollY-li._p0.y)}px) scale(1.03)`};
+  const move=ev=>{
+    if(!active){if(MV(ev,sx,sy)){if(e.pointerType==='mouse'){clearTimeout(timer);go()}else cancel()}return}
+    ev.preventDefault();if(!mv&&MV(ev,sx,sy))mv=true;
+    const hit=[...document.querySelectorAll('ul.ovl')].find(u=>{const r=u.getBoundingClientRect();return ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top-8&&ev.clientY<r.bottom+8})||li.parentNode;
+    const after=[...hit.children].filter(x=>x!==li).find(x=>{const r=x.getBoundingClientRect();return ev.clientY<r.top+r.height/2})||null;
+    if(hit!==li.parentNode||after!==li.nextElementSibling)flipInsert(hit,li,after);
+    fol(ev)};
+  const pc=()=>{if(!active)cancel()};
+  const cancel=()=>{clearTimeout(timer);if(touchDrag&&touchDrag.id===timer)touchDrag=null;document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',pc)};
+  touchDrag={move,end:()=>up(),on:()=>active,id:timer};
+  const up=()=>{cancel();if(!active)return;active=false;li.classList.remove('dragging');li.style.touchAction='';dragEnd=Date.now();
+    const t=get(li.dataset.id);if(!mv||!t){settle(li);return}
+    const ul=li.parentNode,a=ul.dataset.a,g=ul.dataset.g||null,prev=li.previousElementSibling,next=li.nextElementSibling;
+    const po=prev?(get(prev.dataset.id)||{}).order||0:null,no=next?(get(next.dataset.id)||{}).order||0:null;
+    const o=po==null&&no==null?t.order:po==null?no-1:no==null?po+1:(po+no)/2;
+    settle(li,render);
+    if(t.a!==a||(t.g||null)!==g)confirmMove(t,a,g).then(y=>{if(y){t.order=o;t.a=a;if(g)t.g=g;else delete t.g;safe(store.putTask(t))}render()})
+    else if(o!==t.order){t.order=o;safe(store.patchTask(t.id,{order:o}))}};
+  document.addEventListener('pointermove',move,{passive:false});
+  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',pc);
+});
+/* ---------- long-press drag to reorder areas: area cards in "all", and the tabs ---------- */
+document.addEventListener('pointerdown',e=>{
+  if(page==='arch')return;
+  if(e.target.closest('.ra,.dm'))return;
+  const head=e.target.closest('.sec-h'), tb=e.target.closest('.tab'), gh=e.target.closest('.grp');
+  const grpBlk=gh&&gh.closest('.gblk[data-gk]');
+  const item=grpBlk||(head?head.closest('section.sec'):tb&&tb.dataset.tab&&tb.dataset.tab!=='all'?tb:null);
+  if(!item)return;
+  const horiz=!!tb&&!grpBlk, box=item.parentNode, key=x=>grpBlk?x.dataset.gk:horiz?x.dataset.tab:x.dataset.area;
+  const peers=()=>[...box.children].filter(x=>x!==item&&key(x)&&key(x)!=='all'&&!(x.classList.contains('tmp')));
+  let active=false,mv=false,over=false,ovT=0,origNext=null;const sx=e.clientX,sy=e.clientY,board=!horiz&&$('nowb');
+  const sw0=grpBlk?(gh.dataset.gg!==undefined?gh:null):head&&!tb?head:null;
+  const go=()=>{active=true;origNext=item.nextElementSibling;item.classList.add('dragging');item.style.touchAction='none';box.style.touchAction='none';lift(item);item._sx=sx+scrollX;item._sy=sy+scrollY;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},timer=setTimeout(go,380);
+  let reveal=null,raW0=0;
+  const move=ev=>{
+    if(reveal){ev.preventDefault();reveal.style.width=Math.max(0,Math.min(RA_W+30,raW0+ev.clientX-sx))+'px';return}
+    if(!active){const dx=ev.clientX-sx,dy=ev.clientY-sy;
+      const sw=grpBlk?(gh.dataset.gg!==undefined?gh:null):head&&!tb?head:null;
+      if(sw&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){clearTimeout(timer);reveal=raOf(sw);raW0=reveal.offsetWidth;reveal.style.transition='none';return}
+      if(Math.abs(dx)>8||Math.abs(dy)>8){if(e.pointerType==='mouse'){clearTimeout(timer);go()}else cancel()}return}
+    ev.preventDefault();if(!mv&&MV(ev,sx,sy))mv=true;
+    if(board){const r=board.getBoundingClientRect(),inB=ev.clientY>=r.top&&ev.clientY<r.bottom-24;   // a whole area or category goes to now only after resting inside the board, not when passing by it
+      if(!inB){clearTimeout(ovT);ovT=0;over=false;board.classList.remove('drop')}else if(!over&&!ovT)ovT=setTimeout(()=>{if(active){over=true;board.classList.add('drop')}},550);
+      if(inB){follow(item,ev,horiz);return}}
+    const after=peers().find(x=>{const r=x.getBoundingClientRect();
+      return horiz?(document.dir==='rtl'||getComputedStyle(box).direction==='rtl'?ev.clientX>r.left+r.width/2:ev.clientX<r.left+r.width/2):ev.clientY<r.top+r.height/2});
+    const ref=after||(horiz?null:grpBlk?box.querySelector(':scope>.add'):box.querySelector('.arch-link'));
+    if(ref!==item.nextElementSibling&&ref!==item)flipInsert(box,item,ref);
+    follow(item,ev,horiz);
+  };
+  const pc=()=>{if(!active)cancel()};
+  const cancel=()=>{clearTimeout(timer);if(touchDrag&&touchDrag.id===timer)touchDrag=null;document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',pc)};
+  touchDrag={move,end:()=>up(),on:()=>active||!!reveal,id:timer};
+  const up=()=>{
+    if(reveal){const w=reveal.offsetWidth;cancel();dragEnd=Date.now();reveal.style.transition='';reveal.style.width=w>RA_W/2?RA_W+'px':'0px';if(w<=RA_W/2)setTimeout(()=>closeRA(),200);reveal=null;return}
+    cancel();clearTimeout(ovT);if(!active)return;active=false;if(board&&!over)board.classList.remove('drop');
+    item.classList.remove('dragging');item.style.touchAction='';box.style.touchAction='';dragEnd=Date.now();
+    if(!mv){settle(item);if(sw0){const d=sw0.dataset;if(d.gg!=null)openGroupMenu(d.ga,d.gg);else if(d.a)openAreaMenu(d.a);else openRA(sw0)}return}   // a long press without moving opens the menu
+    if(over){board.classList.remove('drop');if(item.nextElementSibling!==origNext)flipInsert(box,item,origNext);
+      settle(item,()=>grpBlk?blockToNow(item.querySelector('ul').dataset.a,item.dataset.gk):blockToNow(item.dataset.area));return}
+    settle(item,finish);
+    function finish(){
+    if(grpBlk){
+      const aid=item.querySelector('ul').dataset.a, keys=[...box.children].map(key).filter(Boolean);
+      const gs=keys.filter(k=>k!==LOOSE), li0=keys.indexOf(LOOSE), la=li0<=0?undefined:li0;
+      const ts=tasks.filter(t=>t.a===aid&&!t.arch).sort((a,b)=>a.order-b.order);
+      const slots=ts.map(t=>t.order), seq=[...keys.flatMap(g=>ts.filter(t=>g===LOOSE?!t.g:t.g===g))];
+      ts.forEach(t=>{if(!seq.includes(t))seq.push(t)});
+      seq.forEach((t,i)=>{if(t.order!==slots[i]){t.order=slots[i];safe(store.patchTask(t.id,{order:t.order}))}});
+      safe((async()=>{await ensureAreasStored();const A=storedAreas.find(x=>x.id===aid);
+        if(A&&(JSON.stringify(A.groups||[])!==JSON.stringify(gs)||A.looseAt!==la)){A.groups=gs;if(la===undefined)delete A.looseAt;else A.looseAt=la;await store.putArea(A)}render()})());
+      return;
+    }
+    const ids=[...box.children].map(key).filter(k=>k&&k!=='all');
+    safe((async()=>{await ensureAreasStored();
+      ids.forEach((id,i)=>{const a=storedAreas.find(x=>x.id===id);if(a&&a.order!==i+1){a.order=i+1;store.putArea(a)}});
+      render()})());
+    }
+  };
+  document.addEventListener('pointermove',move,{passive:false});
+  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',pc);
+});
+
+/* an area's own now (anow…, 15.12.2026) folds back into the one shared board */
+function mergeAnow(){let o=tasks.reduce((m,x)=>Math.max(m,x.now&&x.nowOrder||0),0);
+  for(const t of tasks.filter(t=>t.anow||t.anowB||t.anowOrder).sort((x,y)=>(x.anowOrder||0)-(y.anowOrder||0))){const p={anow:null,anowOrder:null,anowB:null};
+    if(t.anow&&!t.now&&!t.arch){p.now=true;p.nowOrder=++o;p.nowB=t.anowB||null}Object.assign(t,p);store.patchTask(t.id,p)}}
+/* ---------- boot ---------- */
+pending=ls.get('pending',[]);
+const cached=ls.get('cache',null);
+if(token&&cached){tasks=cached.tasks||[];storedAreas=cached.areas||null;mode='db';resetShadow()}
+else if(!token)mode='auth';
+render();
+async function boot(){
+  try{await pull();adopt(remote);mode='db';
+    if(storedAreas&&storedAreas.length){replaying=true;areas().forEach(A=>syncGroups(A.id));replaying=false}
+    replaying=true;mergeAnow();replaying=false;
+    render();if(pending.length)flush()}
+  catch(e){console.error(e);if(e.auth){mode='auth'}else if(mode!=='db'){mode='error'}else flash('אין חיבור כרגע, מציג את השמירה האחרונה');render()}
+}
+if(token)boot();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+window.addEventListener('focus',refresh);
+setInterval(refresh,60000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* swiping left on the archive page or the overview goes back home: the page follows the finger (20.12.2026) */
+(()=>{let sx=null,sy=0,op=false,dir=0,dx=0;const R=()=>document.getElementById('root');
+const reset=()=>{const r=R();r.style.transition='';r.style.transform='';r.style.opacity=''};
+document.addEventListener('touchstart',e=>{sx=null;if(page!=='arch'&&page!=='ov'||e.touches.length>1)return;const p=e.touches[0];sx=p.clientX;sy=p.clientY;dir=0;dx=0;op=[...document.querySelectorAll('.ra')].some(a=>a.offsetWidth>2)},{passive:true});
+document.addEventListener('touchmove',e=>{if(sx==null||op)return;const p=e.touches[0],x=p.clientX-sx,y=p.clientY-sy;
+  if(!dir){if(Math.abs(x)<10&&Math.abs(y)<10)return;dir=Math.abs(x)>Math.abs(y)*1.5&&x<0&&!document.querySelector('.qp,#sheet.open,body.dragging')&&!(typeof dragEnd!=='undefined'&&Date.now()-dragEnd<400)?1:-1}
+  if(dir!==1)return;dx=Math.min(0,x);const r=R();r.style.transition='none';r.style.transform=`translateX(${dx}px)`;r.style.opacity=String(1-Math.min(.5,-dx/innerWidth*.6))},{passive:true});
+const end=()=>{if(sx==null)return;sx=null;if(dir!==1)return;const r=R();r.style.transition='transform .18s ease-out,opacity .18s ease-out';
+  if(dx<-innerWidth*.25){r.style.transform=`translateX(${-innerWidth}px)`;r.style.opacity='0';setTimeout(()=>{page='main';render();window.scrollTo(0,0);r.style.transition='none';reset()},180)}
+  else{r.style.transform='';r.style.opacity='';setTimeout(reset,200)}};
+document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',end,{passive:true});})();
+
+/* filter (21.12.2026): the funnel above the areas shows only now / in progress / to do / done; the now board is not filtered */
+(()=>{let flt=ls.get('flt','all'),fOpen=false;
+const FIC='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6.2 7.4V18l-3.6 2v-7.6z"/></svg>';
+const FL=()=>[['all','הכל'],['now','now'],['prog',STATUS[1][1]],['todo',STATUS[0][1]],['done','בוצעו']];
+const fOk=(t,k)=>k==='all'||(k==='now'?!!t[BK_ON]:(STATUS.find(x=>x[0]===t.s)?t.s:'todo')===k);
+function applyFlt(){if(page!=='main')return;const root=$('root');let row=root.querySelector('.fold-row');
+  const secs=[...root.querySelectorAll('section.sec[data-area]')];if(!secs.length)return;
+  if(!row){row=document.createElement('div');row.className='fold-row';secs[0].before(row)}
+  row.classList.add('has-flt');row.querySelectorAll('.flt-b,.flt-m').forEach(x=>x.remove());
+  const lab=(FL().find(x=>x[0]===flt)||[])[1];if(!lab)flt='all';
+  const b=document.createElement('button');b.className='flt-b'+(flt!=='all'?' on':'');b.type='button';
+  b.innerHTML=FIC+(flt!=='all'?`<span>${lab}</span><span class="fx" data-fx="1">✕</span>`:'<span>סינון</span>');row.prepend(b);
+  if(fOpen){const ids=new Set(secs.map(s=>s.dataset.area)),pool=tasks.filter(t=>!t.arch&&ids.has(t.a));
+    const m=document.createElement('div');m.className='flt-m';m.innerHTML=FL().map(([k,n])=>`<div data-f="${k}" class="${k===flt?'on':''}"><span>${n}</span><i>${pool.filter(t=>fOk(t,k)).length}</i></div>`).join('');row.append(m)}
+  for(const S of secs){S.querySelectorAll('li.task').forEach(li=>{const t=get(li.dataset.id);li.classList.toggle('flt-h',!!t&&!t.fresh&&li.dataset.id!==editing&&!fOk(t,flt))});
+    S.querySelectorAll('.gblk').forEach(G=>G.classList.toggle('flt-h',flt!=='all'&&!!G.querySelector('li.task')&&!G.querySelector('li.task:not(.flt-h)')));
+    S.classList.toggle('flt-e',flt!=='all'&&!S.querySelector('li.task:not(.flt-h)'))}}
+const r0=render;render=function(...a){const x=r0.apply(this,a);try{applyFlt()}catch(e){}return x};
+document.addEventListener('click',e=>{const m=e.target.closest('.flt-m [data-f]');
+  if(m){flt=m.dataset.f;ls.set('flt',flt);fOpen=false;applyFlt();return}
+  if(e.target.closest('.flt-b')){if(e.target.closest('[data-fx]')){flt='all';ls.set('flt',flt);fOpen=false}else fOpen=!fOpen;applyFlt();return}
+  if(fOpen&&!e.target.closest('.flt-m')){fOpen=false;applyFlt()}},true);
+})();
+
+/* a colour per area on the now board (21.12.2026): chosen in the area's ⋯ menu */
+const NC=["#7f86a8", "#b7b0c9", "#6a6783", "#bdbdc4", "#c2457a", "#9b8fd0", "#5e5a8c", "#a3a0b5", "#8c5a60", "#c49ca1", "#6e4a4f", "#b98b8f", "#a8777c", "#d8b9bc", "#8f7f80", "#c7b8b4", "#cc8396", "#dcaab5", "#b06a7f", "#e3bfc8", "#9e7a86", "#c9a3ae", "#a8909a", "#d7c3c9", "#2f4b7c", "#7d8fb0", "#4f6a99", "#a9b6cc", "#3d4f6e", "#8fa1c0", "#6f7c93", "#b8c2d4", "#5f7f5a", "#8fab86", "#3f5f45", "#b5c9ad", "#6e8f73", "#a3b899", "#4d6b5c", "#c8d6c0", "#a8423f", "#c96b66", "#7e2f30", "#d9938d", "#b55450", "#e3b2ad", "#8f4a48", "#c47f7a", "#d07a3a", "#e0a06a", "#b5612a", "#ecc199", "#c98b5a", "#f0b37a", "#9e5a2e", "#e6cfb5"],NC_AUTO=false;
+function ncOf(aid){const A=areaOf(aid);if(!A||A.nc==='none')return null;if(A.nc)return A.nc;if(!NC_AUTO)return null;const i=areas().findIndex(x=>x.id===aid);return i<0?null:NC[i%4]}
+function applyNC(){document.querySelectorAll('#nowb li.task').forEach(li=>{const t=get(li.dataset.id),c=t&&t.a?ncOf(t.a):null;if(!c)return;li.style.setProperty('--sc',c);const tx=li.querySelector('.tx');if(tx)tx.style.color=c})}
+{const r1=render;render=function(...a){const x=r1.apply(this,a);try{applyNC()}catch(e){}return x}}
+
+/* ---------- usage numbers, only with consent (22.12.2026): which buttons and on which days; never any text; usage.json in this user's repo ---------- */
+let csTour=false;
+const UGF=`https://api.github.com/repos/${GH.repo}/contents/usage.json`;
+let ug=ls.get('ug',{c:{},d:{}}),ugT=null,ugBusy=false;
+const ugDay=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function ugAdd(k){if(ls.get('consent',null)!==true)return;ug.c[k]=(ug.c[k]||0)+1;const d=ugDay();ug.d[d]=(ug.d[d]||0)+1;ls.set('ug',ug);clearTimeout(ugT);ugT=setTimeout(ugSend,60000)}
+async function ugSend(force){
+  const c=ls.get('consent',null);if(!token||c===null||ugBusy)return;if(c===true&&!Object.keys(ug.c).length&&!force)return;ugBusy=true;
+  try{const H={Authorization:'Bearer '+token,Accept:'application/vnd.github+json'};
+    const g=await fetch(UGF+'?t='+Date.now(),{cache:'no-store',headers:H});let cur={users:{}},sh=null;
+    if(g.ok){const j=await g.json();sh=j.sha;try{cur=JSON.parse(b64d(j.content))}catch(e){}}
+    cur.users=cur.users||{};const who=ls.get('who','')||'me',u=cur.users[who]||{c:{},d:{}},sent=JSON.parse(JSON.stringify(ug));
+    u.consent=c;u.at=Date.now();u.c=u.c||{};u.d=u.d||{};
+    if(c===true){for(const k in sent.c)u.c[k]=(u.c[k]||0)+sent.c[k];for(const k in sent.d)u.d[k]=(u.d[k]||0)+sent.d[k]}else{u.c={};u.d={}}
+    cur.users[who]=u;
+    const r=await fetch(UGF,{method:'PUT',headers:H,body:JSON.stringify({message:'usage',content:b64e(JSON.stringify(cur,null,1)),...(sh?{sha:sh}:{})})});
+    if(r.ok){for(const k in sent.c){ug.c[k]-=sent.c[k];if(ug.c[k]<=0)delete ug.c[k]}for(const k in sent.d){ug.d[k]-=sent.d[k];if(ug.d[k]<=0)delete ug.d[k]}ls.set('ug',ug)}}
+  catch(e){}finally{ugBusy=false}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&Object.keys(ug.c).length)ugSend()});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act],[data-x],.tc .sk,.tc .nx');if(!el)return;
+  ugAdd(el.dataset.act?'a:'+el.dataset.act:el.dataset.x?'x:'+el.dataset.x:el.classList.contains('sk')?'tour:skip':'tour:next')},true);
+{const f0=flash;flash=function(m){if(/לא נשמר|נכשלה|לא תקין/.test(m||''))ugAdd('err');return f0.apply(this,arguments)}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-csopen]'))consentAsk(true)});
+function consentAsk(force){
+  if(!force&&(ls.get('consent',null)!==null||document.querySelector('.tz,.qp,#rn,.pa-bg,.cs-bg,#sheet.open')))return false;
+  const m=false,c=ls.get('consent',null);
+  const z=document.createElement('div');z.className='cs-bg';
+  z.innerHTML=`<div class="cs-c"><div class="bl">📊</div><h3>${m?'עוזר':'עוזרת'} לנו להשתפר?</h3><p>כדי לשפר את האפליקציה, נרצה לאסוף <b>נתוני שימוש כלליים</b>: באילו פיצ׳רים משתמשים ומתי, מה עובד טוב ומה פחות.<br><br>🔒 <b>לא נראה את המשימות, השמות או כל תוכן אישי.</b><br><br><span style="font-size:13px">אפשר לשנות את הבחירה בכל זמן: כפתור i, בתחתית הסיור.</span></p><div class="cs-b"><button class="y" data-cs="y">${m?'מאשר':'מאשרת'}</button><button class="n" data-cs="n">לא, תודה</button></div></div>`;
+  document.body.append(z);
+  z.onclick=e=>{const b=e.target.closest('[data-cs]');if(!b){if(force&&e.target===z)z.remove();return}z.remove();
+    const v=b.dataset.cs==='y';ls.set('consent',v);if(v)ugAdd('open');ugSend(true);
+    const r=document.querySelector('.cs-l');if(r)r.textContent=`📊 נתוני שימוש: ${v?'מאושר':'לא מאושר'} · שינוי`;
+    if(force)flash(v?'תודה! נתוני השימוש מאושרים':'נתוני השימוש לא נאספים')};
+  return true}
+{let asked=false,opened=false;const r4=render;render=function(...a){const x=r4.apply(this,a);
+  if(mode==='db'&&!opened){opened=true;ugAdd('open')}
+  if(!asked&&mode==='db'&&ls.get('tourDone',false)){asked=true;setTimeout(()=>{if(ls.get('consent',null)===null&&!consentAsk())asked=false},2600)}return x}}
+}
+</script>
+</body>
+</html>
