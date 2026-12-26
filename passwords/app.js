@@ -1,6 +1,7 @@
 'use strict';
-/* Everything is encrypted on the device (AES-GCM, key from the family code via PBKDF2).
-   GitHub holds only the encrypted file; the code itself is never stored or sent. */
+/* Everything is encrypted on the device (AES-GCM). The key is made from the token (PBKDF2), so there is one thing to enter.
+   GitHub holds only the encrypted file. Files with v:1 were made with a family code (until 26.12.2026); a phone that
+   can still open one saves it again with the token's key. ls 'kt' = this phone's key is the token's key. */
 const DEMO=false;
 const REPO='ayeleta164-bit/passwords-data';
 const API='https://api.github.com/repos/'+REPO, FILE=API+'/contents/data.json';
@@ -22,7 +23,7 @@ async function derive(code,salt){
   return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:unb(salt),iterations:ITER},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
 }
 async function seal(o){const iv=crypto.getRandomValues(new Uint8Array(12));
-  return {v:1,salt,iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(o))))}}
+  return {v:ls.get('kt')?2:1,salt,iv:b64(iv),ct:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(o))))}}
 async function unseal(env,k){try{return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb(env.iv)},k,unb(env.ct))))}
   catch(e){const x=new Error('code');x.code=true;throw x}}
 
@@ -32,7 +33,6 @@ function idb(mode,fn){return new Promise((res,rej)=>{const o=indexedDB.open('pw'
   o.onsuccess=()=>{const t=o.result.transaction('k',mode),r=fn(t.objectStore('k'));t.oncomplete=()=>{o.result.close();res(r.result)};t.onerror=()=>rej(t.error)}})}
 const keyGet=()=>idb('readonly',s=>s.get('key')).catch(()=>null);
 const keyPut=v=>idb('readwrite',s=>s.put(v,'key')).catch(()=>{});
-const keyDel=()=>idb('readwrite',s=>s.delete('key')).catch(()=>{});
 
 /* ---------- state and sync ---------- */
 let token=ls.get('token')||'', key=null, salt=null, sha=null, remote={items:[]}, pending=[], items=[];
@@ -66,13 +66,26 @@ async function fetchFile(){
 }
 async function pull(){
   const f=await fetchFile();if(!f){const e=new Error('missing');throw e}
-  remote=await unseal(f.env,key);salt=f.env.salt;sha=f.sha;ls.set('blob',f.env);
+  try{remote=await unseal(f.env,key)}
+  catch(e){if(!e.code)throw e;   // the other phone may have saved it with a new key: try the one from our token
+    const k=await derive(token,f.env.salt);try{remote=await unseal(f.env,k)}catch(x){x.v=f.env.v;throw x}
+    key=k;await keyPut(k);ls.set('kt',true);salt=f.env.salt;await savePending()}
+  salt=f.env.salt;sha=f.sha;ls.set('blob',f.env);
 }
 async function putFile(data){
   const env=await seal(data);
   const r=await gh('PUT',FILE,{message:'update',content:b64(new TextEncoder().encode(JSON.stringify(env))),...(sha?{sha}:{})});
   if(r.ok){sha=(await r.json()).content.sha;ls.set('blob',env)}
   return r;
+}
+/* save the file again with the key made from the current token */
+async function rekey(){
+  const k0=key,s0=salt;flushing=true;
+  try{const s=b64(crypto.getRandomValues(new Uint8Array(16))),k=await derive(token,s);key=k;salt=s;ls.set('kt',true);
+    const r=await putFile(remote);if(!r.ok)throw new Error('PUT '+r.status);
+    await keyPut(k);await savePending()}
+  catch(e){key=k0;salt=s0;ls.del('kt');sha=null;throw e}
+  finally{flushing=false}
 }
 async function flush(){
   if(DEMO||flushing||!pending.length||!key)return;flushing=true;
@@ -87,37 +100,45 @@ async function flush(){
       throw new Error('PUT '+r.status);
     }
     rebuild();render();
-  }catch(e){console.error(e);if(e.code)return needCode();
+  }catch(e){console.error(e);if(e.code)return stuck(e.v);
     if(e.auth){badAuth=true;render()}
     toast(e.auth?'השינוי שמור בטלפון, אבל החיבור נותק':'אין חיבור כרגע. זה שמור בטלפון ויעלה לבד')}
   finally{flushing=false;if(pending.length&&key){clearTimeout(flushT);flushT=setTimeout(flush,15000)}}
 }
 async function refresh(){
   if(DEMO||!key||flushing||document.hidden||screen!=='list')return;
-  try{const old=sha;await pull();if(sha!==old||badAuth){badAuth=false;rebuild();render()}if(pending.length)flush()}
-  catch(e){console.error(e);if(e.code)needCode();else if(e.auth&&!badAuth){badAuth=true;render()}}
+  try{const old=sha;await pull();if(sha!==old||badAuth){badAuth=false;rebuild();render()}if(!ls.get('kt'))await rekey();if(pending.length)flush()}
+  catch(e){console.error(e);if(e.code)stuck(e.v);else if(e.auth&&!badAuth){badAuth=true;render()}}
 }
-async function needCode(){key=null;await keyDel();closeSheet();screen='code';render()}
+/* the file does not open here. The key and unsent changes stay on the phone, in case the right token comes */
+let canReset=false;
+function stuck(v){closeSheet();screen='token';canReset=true;render(v===1?'קודם פותחים פעם אחת את האפליקציה בטלפון שבו היא כבר עובדת, ואז מנסים כאן שוב':'הטוקן הזה לא פותח את הסיסמאות. צריך את אותו טוקן כמו בטלפון השני')}
 
 /* open with a key: cached copy first, so it works with no internet */
 async function enter(){
   const blob=ls.get('blob'),pend=ls.get('pending');
   if(blob){remote=await unseal(blob,key);salt=blob.salt}
-  if(pend)try{pending=await unseal(pend,key)}catch(e){pending=[]}
+  if(pend&&!pending.length)try{pending=await unseal(pend,key)}catch(e){pending=[]}
   rebuild();screen='list';render();refresh();
 }
 async function boot(){
   if(DEMO){remote={items:DEMO_ITEMS};rebuild();screen='list';render();return}
   if(!token){screen='token';render();return}
-  key=await keyGet();
-  if(key&&ls.get('blob'))try{return await enter()}catch(e){key=null;await keyDel()}
-  if(ls.get('blob')){screen='code';render();return}
+  key=await keyGet();const blob=ls.get('blob');
+  if(!key&&blob&&blob.v===2){key=await derive(token,blob.salt);await keyPut(key);ls.set('kt',true)}
+  if(key&&blob)try{return await enter()}catch(e){console.error(e);key=null}
   await afterToken();
 }
-async function afterToken(){
+async function afterToken(fresh){
   screen='load';render();
-  try{const f=await fetchFile();if(f){ls.set('blob',f.env);screen='code'}else screen='new';render()}
-  catch(e){console.error(e);screen='token';render(e.auth?'הטוקן לא עובד, או שאין לו גישה למאגר passwords-data':'אין חיבור לאינטרנט, נסי שוב')}
+  try{const f=await fetchFile();
+    if(f&&!fresh){const k=await derive(token,f.env.salt);
+      try{await unseal(f.env,k)}catch(e){return stuck(f.env.v)}
+      key=k;salt=f.env.salt;ls.set('kt',true);ls.set('blob',f.env)}
+    else{salt=b64(crypto.getRandomValues(new Uint8Array(16)));key=await derive(token,salt);ls.set('kt',true);sha=f?f.sha:null;remote={items:[]};
+      const r=await putFile(remote);if(!r.ok){key=null;const e=new Error('PUT '+r.status);e.auth=e.write=r.status===403||r.status===404;throw e}}
+    await keyPut(key);ls.set('token',token);canReset=false;badAuth=false;sha=null;if(pending.length)await savePending();await enter()}
+  catch(e){console.error(e);screen='token';render(e.auth?(e.write?'לטוקן אין הרשאת כתיבה (Contents: Read and write)':'הטוקן לא עובד, או שאין לו גישה למאגר passwords-data'):'אין חיבור לאינטרנט, נסי שוב')}
 }
 
 /* ---------- screens ---------- */
@@ -135,14 +156,7 @@ function render(err=''){
   if(screen==='load')r.innerHTML=H+'<div class="msg">רק רגע…</div>';
   if(screen==='token')r.innerHTML=H+`<form class="sec setup" data-form="token"><h2>חיבור ראשוני</h2><p>פעם אחת בכל טלפון. מדביקים כאן את הטוקן מ-GitHub.</p>
     <label>טוקן<input class="in ltr" name="t" type="password" autocomplete="off" placeholder="github_pat_…"></label>
-    <div class="err">${esc(err)}</div><button class="btn">המשך</button></form>`;
-  if(screen==='new')r.innerHTML=H+`<form class="sec setup" data-form="new"><h2>בחירת קוד משפחתי</h2><p>הקוד נועל את כל הסיסמאות, ובכל טלפון מקלידים אותו פעם אחת. כדאי משפט קצר שקל לזכור. אם הקוד יאבד, אי אפשר לשחזר אותו, אז כדאי לרשום אותו על דף בבית.</p>
-    <label>קוד (לפחות 8 תווים)<input class="in" name="c" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-    <label>שוב אותו קוד<input class="in" name="c2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-    <div class="err">${esc(err)}</div><button class="btn">שמירה</button></form>`;
-  if(screen==='code')r.innerHTML=H+`<form class="sec setup" data-form="code"><h2>מה הקוד?</h2>
-    <label>הקוד המשפחתי<input class="in" name="c" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-    <div class="err">${esc(err)}</div><button class="btn">כניסה</button></form>`;
+    <div class="err">${esc(err)}</div><button class="btn">המשך</button>${canReset?'<button type="button" class="lnk red" data-act="askreset">להתחיל רשימה חדשה וריקה</button>':''}</form>`;
   if(screen==='list'){
     if(!$('list'))r.innerHTML=H+`<div class="sbox"><input class="search" id="q" type="search" placeholder="חיפוש" aria-label="חיפוש" autocomplete="off"><button class="sx" id="qx" data-act="qclear" aria-label="ניקוי החיפוש" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="fold"><button data-act="foldAll" id="fold">סגירת הכל</button></div><div id="list"></div><div class="foot" id="foot"></div>`;
     $('foot').innerHTML=badAuth?'<button class="lnk" data-act="newtok">החיבור נותק. לחידוש עם טוקן חדש</button>':'';
@@ -248,6 +262,8 @@ document.addEventListener('click',async e=>{
       sheet(`<h2>למחוק את "${esc(x.n)}"?</h2><button class="btn red" data-act="del" data-id="${esc(id)}">כן, למחוק</button><button class="btn sec2" data-act="close">לא, להשאיר</button>`);break}
     case 'del':closeSheet();open.delete(d.id);push({k:'del',id:d.id});toast('נמחק');break;
     case 'ren':sheet(`<form data-form="ren" data-g="${esc(d.g)}"><h2>שינוי שם התחום</h2><input class="in" name="g" value="${esc(d.g)}" aria-label="שם התחום" autocomplete="off"><button class="btn">שמירה</button><button type="button" class="btn sec2" data-act="close">ביטול</button></form>`);break;
+    case 'askreset':sheet('<h2>להתחיל מרשימה ריקה?</h2><p>כל הסיסמאות ששמורות עכשיו יימחקו, בשני הטלפונים.</p><button class="btn red" data-act="reset">כן, למחוק ולהתחיל מחדש</button><button class="btn sec2" data-act="close">ביטול</button>');break;
+    case 'reset':closeSheet();pending=[];ls.del('pending');await afterToken(true);break;
     case 'newtok':if(DEMO)return toast('זו תצוגה לדוגמה');sheet(`<form data-form="newtok"><h2>טוקן חדש</h2><input class="in ltr" name="t" type="password" autocomplete="off" aria-label="טוקן" placeholder="github_pat_…"><button class="btn">שמירה</button><button type="button" class="btn sec2" data-act="close">ביטול</button></form>`);break;
   }
 });
@@ -258,21 +274,8 @@ document.addEventListener('input',e=>{
 document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,v=n=>f.elements[n].value.trim(),btn=f.querySelector('.btn');
   switch(f.dataset.form){
-    case 'token':if(!v('t'))return;token=v('t');btn.disabled=true;await afterToken();if(screen!=='token')ls.set('token',token);break;
-    case 'newtok':if(!v('t'))return;token=v('t');ls.set('token',token);closeSheet();refresh();break;
-    case 'new':{const c=v('c'),er=f.querySelector('.err');
-      if(c.length<8)return er.textContent='הקוד קצר מדי, צריך לפחות 8 תווים';
-      if(c!==v('c2'))return er.textContent='שני הקודים לא זהים';
-      btn.disabled=true;er.textContent='';
-      try{salt=b64(crypto.getRandomValues(new Uint8Array(16)));key=await derive(c,salt);sha=null;remote={items:[]};
-        const r=await putFile(remote);if(!r.ok)throw Object.assign(new Error('PUT '+r.status),{status:r.status});
-        await keyPut(key);await enter()}
-      catch(x){console.error(x);key=null;btn.disabled=false;er.textContent=x.status===403||x.status===404?'לטוקן אין הרשאת כתיבה (Contents: Read and write)':'השמירה לא הצליחה, נסי שוב'}
-      break}
-    case 'code':{const c=v('c');if(!c)return;btn.disabled=true;
-      try{const blob=ls.get('blob');key=await derive(c,blob.salt);await unseal(blob,key);await keyPut(key);await enter()}
-      catch(x){console.error(x);key=null;const val=c;render('הקוד לא נכון, נסי שוב');document.querySelector('[name=c]').value=val}
-      break}
+    case 'token':if(!v('t'))return;token=v('t');btn.disabled=true;await afterToken();break;
+    case 'newtok':if(!v('t'))return;token=v('t');ls.set('token',token);ls.del('kt');closeSheet();refresh();break;
     case 'ren':{const g=v('g'),from=f.dataset.g;if(!g)return;closeSheet();if(g!==from){if(open.delete('g:'+from))open.add('g:'+g);push({k:'ren',from,to:g})}break}
     case 'item':{const er=$('ferr');
       if(!v('n'))return er.textContent='חסר שם: למה הסיסמה?';
