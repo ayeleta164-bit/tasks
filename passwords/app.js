@@ -119,13 +119,12 @@ async function afterToken(){
 }
 
 /* ---------- screens ---------- */
-const S='stroke="#35282a" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"',F='fill="#f0d8d3"';
-const IC_KEY=`<svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="16" cy="24" r="9" ${F}/><path d="M25 24h17v7M35 24v5" ${S}/><circle cx="16" cy="24" r="9" ${S}/><circle cx="16" cy="24" r="3" ${S}/></svg>`;
-const IC_DIR=`<svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 14a3 3 0 0 1 3-3h9l4 5h15a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z" ${F}/><path d="M7 14a3 3 0 0 1 3-3h9l4 5h15a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3zM7 21h34" ${S}/></svg>`;
+const S='stroke="#2c2c3a" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"',F='fill="#e4e2f8"';
+const IC=`<svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M13 21h22a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3V24a3 3 0 0 1 3-3z" ${F}/><path d="M13 21h22a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3V24a3 3 0 0 1 3-3zM16 21v-6a8 8 0 0 1 16 0v6M24 29v4" ${S}/></svg>`;   // one symbol for every row
 const IC_COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.500 8.500V6A2.500 2.500 0 0 0 13 3.500H6A2.500 2.500 0 0 0 3.500 6v7A2.500 2.500 0 0 0 6 15.500h2.500"/></svg>';
 const IC_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg>';
 const CHEV='<svg class="chev" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 6l6 6 6-6"/></svg>';
-const H='<header><div class="logo">Passwords</div><h1>הסיסמאות שלי</h1></header>';
+const H='<header><h1>Passwords</h1></header>';
 const by=f=>(a,b)=>f(a).localeCompare(f(b),'he',{numeric:true,sensitivity:'base'});
 const groups=()=>[...new Set(items.map(x=>x.g).filter(Boolean))].sort(by(x=>x));
 
@@ -149,8 +148,8 @@ function render(err=''){
 }
 const fld=(x,f,label)=>x[f]?`<div class="fld"><div><small>${label}</small><div class="val${f==='p'?' pw':''}">${esc(x[f])}</div></div><button class="copy" data-act="copy" data-id="${esc(x.id)}" data-f="${f}" aria-label="העתקת ${label}">${IC_COPY}</button></div>`:'';
 function itemHTML(x,sub){const on=open.has(x.id);
-  return `<${sub?'div class="sub"':'section class="sec"'}><button class="head" data-act="tog" data-k="${esc(x.id)}" aria-expanded="${on}">${sub?'':IC_KEY}<span class="nm">${esc(x.n)}</span>${CHEV}</button>
-  ${on?`<div class="body">${fld(x,'u','שם משתמש')}${fld(x,'p','סיסמה')}${x.t?`<div class="nt">${esc(x.t)}</div>`:''}<div><button class="lnk" data-act="edit" data-id="${esc(x.id)}">עריכה</button></div></div>`:''}</${sub?'div':'section'}>`}
+  return `<${sub?'div class="sub"':'section class="sec"'}><button class="head" data-act="tog" data-k="${esc(x.id)}" aria-expanded="${on}">${sub?'':IC}<span class="nm">${esc(x.n)}</span>${CHEV}</button>
+  ${on?`<div class="body"><div class="fs">${fld(x,'u','שם משתמש')}${fld(x,'p','סיסמה')}</div>${x.t?`<div class="nt">${esc(x.t)}</div>`:''}<div><button class="lnk" data-act="edit" data-id="${esc(x.id)}">עריכה</button></div></div>`:''}</${sub?'div':'section'}>`}
 function drawList(){
   const s=q.trim().toLowerCase(),L=$('list');
   if(!items.length){L.innerHTML='<div class="msg">עוד אין כאן סיסמאות.<br>לוחצים על כפתור הפלוס למטה.</div>';return}
@@ -159,7 +158,7 @@ function drawList(){
   const top=[...items.filter(x=>!x.g).map(x=>({n:x.n,x})),...groups().map(g=>({n:g,g}))].sort(by(t=>t.n));
   L.innerHTML=top.map(t=>{if(t.x)return itemHTML(t.x);
     const k='g:'+t.g,on=open.has(k),sub=items.filter(x=>x.g===t.g).sort(by(x=>x.n));
-    return `<section class="sec"><button class="head" data-act="tog" data-k="${esc(k)}" aria-expanded="${on}">${IC_DIR}<span class="nm">${esc(t.g)}</span><span class="ct">${sub.length}</span>${CHEV}</button>
+    return `<section class="sec"><button class="head" data-act="tog" data-k="${esc(k)}" aria-expanded="${on}">${IC}<span class="nm">${esc(t.g)}</span><span class="ct">${sub.length}</span>${CHEV}</button>
     ${on?`<div class="subs">${sub.map(x=>itemHTML(x,true)).join('')}<div class="row"><button class="lnk" data-act="add" data-g="${esc(t.g)}">+ הוספה כאן</button><button class="lnk" data-act="ren" data-g="${esc(t.g)}">שינוי שם</button></div></div>`:''}</section>`}).join('');
 }
 
