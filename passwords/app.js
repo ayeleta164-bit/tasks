@@ -4,7 +4,7 @@
 const DEMO=false;
 const REPO='ayeleta164-bit/passwords-data';
 const API='https://api.github.com/repos/'+REPO, FILE=API+'/contents/data.json';
-const ITER=600000, LOCK_AFTER=5*60*1000;
+const ITER=600000;
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -38,6 +38,7 @@ const keyDel=()=>idb('readwrite',s=>s.delete('key')).catch(()=>{});
 let token=ls.get('token')||'', key=null, salt=null, sha=null, remote={items:[]}, pending=[], items=[];
 let screen='load', q='', flushing=false, flushT=null, saveChain=Promise.resolve();
 const open=new Set();
+let badAuth=false;   // the token stopped working: a renew button shows under the list
 
 function apply(list,op){
   if(op.k==='set'){const i=list.findIndex(x=>x.id===op.it.id);if(i<0)list.push(cl(op.it));else list[i]=cl(op.it)}
@@ -87,13 +88,14 @@ async function flush(){
     }
     rebuild();render();
   }catch(e){console.error(e);if(e.code)return needCode();
-    toast(e.auth?'השמירה לא עברה: צריך טוקן חדש בהגדרות':'אין חיבור כרגע. זה שמור בטלפון ויעלה לבד')}
+    if(e.auth){badAuth=true;render()}
+    toast(e.auth?'השינוי שמור בטלפון, אבל החיבור נותק':'אין חיבור כרגע. זה שמור בטלפון ויעלה לבד')}
   finally{flushing=false;if(pending.length&&key){clearTimeout(flushT);flushT=setTimeout(flush,15000)}}
 }
 async function refresh(){
   if(DEMO||!key||flushing||document.hidden||screen!=='list')return;
-  try{const old=sha;await pull();if(sha!==old){rebuild();render()}if(pending.length)flush()}
-  catch(e){console.error(e);if(e.code)needCode();else if(e.auth)toast('החיבור נותק: צריך טוקן חדש בהגדרות')}
+  try{const old=sha;await pull();if(sha!==old||badAuth){badAuth=false;rebuild();render()}if(pending.length)flush()}
+  catch(e){console.error(e);if(e.code)needCode();else if(e.auth&&!badAuth){badAuth=true;render()}}
 }
 async function needCode(){key=null;await keyDel();closeSheet();screen='code';render()}
 
@@ -142,7 +144,8 @@ function render(err=''){
     <label>הקוד המשפחתי<input class="in" name="c" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <div class="err">${esc(err)}</div><button class="btn">כניסה</button></form>`;
   if(screen==='list'){
-    if(!$('list'))r.innerHTML=H+`<input class="search" id="q" type="search" placeholder="חיפוש" aria-label="חיפוש" autocomplete="off"><div id="list"></div><div class="foot"><button class="lnk" data-act="settings">הגדרות</button></div>`;
+    if(!$('list'))r.innerHTML=H+`<input class="search" id="q" type="search" placeholder="חיפוש" aria-label="חיפוש" autocomplete="off"><div id="list"></div><div class="foot" id="foot"></div>`;
+    $('foot').innerHTML=badAuth?'<button class="lnk" data-act="newtok">החיבור נותק. לחידוש עם טוקן חדש</button>':'';
     drawList();
   }
 }
@@ -227,18 +230,13 @@ document.addEventListener('click',async e=>{
       sheet(`<h2>למחוק את "${esc(x.n)}"?</h2><button class="btn red" data-act="del" data-id="${esc(id)}">כן, למחוק</button><button class="btn sec2" data-act="close">לא, להשאיר</button>`);break}
     case 'del':closeSheet();push({k:'del',id:d.id});toast('נמחק');break;
     case 'ren':sheet(`<form data-form="ren" data-g="${esc(d.g)}"><h2>שינוי שם התחום</h2><input class="in" name="g" value="${esc(d.g)}" aria-label="שם התחום" autocomplete="off"><button class="btn">שמירה</button><button type="button" class="btn sec2" data-act="close">ביטול</button></form>`);break;
-    case 'settings':sheet(`<h2>הגדרות</h2><label class="tog"><input type="checkbox" id="ask" ${ls.get('ask')?'checked':''}>לבקש את הקוד בכל כניסה</label>
-      <button class="btn sec2" data-act="close">סגירה</button><button class="lnk" data-act="newtok">החלפת טוקן</button><button class="lnk red" data-act="askout">ניתוק הטלפון הזה</button>`);break;
     case 'newtok':if(DEMO)return toast('זו תצוגה לדוגמה');sheet(`<form data-form="newtok"><h2>טוקן חדש</h2><input class="in ltr" name="t" type="password" autocomplete="off" aria-label="טוקן" placeholder="github_pat_…"><button class="btn">שמירה</button><button type="button" class="btn sec2" data-act="close">ביטול</button></form>`);break;
-    case 'askout':sheet(`<h2>לנתק את הטלפון הזה?</h2><p>${pending.length?'יש שינויים שעוד לא עלו, והם יאבדו.':'הסיסמאות יישארו שמורות, וכדי לחזור יצטרכו טוקן וקוד.'}</p><button class="btn red" data-act="out">כן, לנתק</button><button class="btn sec2" data-act="close">ביטול</button>`);break;
-    case 'out':if(DEMO)return closeSheet();for(const k of ['token','blob','pending','ask'])ls.del(k);await keyDel();location.reload();break;
   }
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='q'){q=e.target.value;drawList()}
   if(e.target.id==='paste'){const m=parseMsg(e.target.value),f=e.target.form;for(const k of ['n','u','p'])f.elements[k].value=m[k]||'';if(m.g)setGroup(m.g)}
 });
-document.addEventListener('change',async e=>{if(e.target.id==='ask'){ls.set('ask',e.target.checked);if(!DEMO&&key)e.target.checked?await keyDel():await keyPut(key)}});
 document.addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,v=n=>f.elements[n].value.trim(),btn=f.querySelector('.btn');
   switch(f.dataset.form){
@@ -250,11 +248,11 @@ document.addEventListener('submit',async e=>{
       btn.disabled=true;er.textContent='';
       try{salt=b64(crypto.getRandomValues(new Uint8Array(16)));key=await derive(c,salt);sha=null;remote={items:[]};
         const r=await putFile(remote);if(!r.ok)throw Object.assign(new Error('PUT '+r.status),{status:r.status});
-        if(!ls.get('ask'))await keyPut(key);await enter()}
+        await keyPut(key);await enter()}
       catch(x){console.error(x);key=null;btn.disabled=false;er.textContent=x.status===403||x.status===404?'לטוקן אין הרשאת כתיבה (Contents: Read and write)':'השמירה לא הצליחה, נסי שוב'}
       break}
     case 'code':{const c=v('c');if(!c)return;btn.disabled=true;
-      try{const blob=ls.get('blob');key=await derive(c,blob.salt);await unseal(blob,key);if(!ls.get('ask'))await keyPut(key);await enter()}
+      try{const blob=ls.get('blob');key=await derive(c,blob.salt);await unseal(blob,key);await keyPut(key);await enter()}
       catch(x){console.error(x);key=null;const val=c;render('הקוד לא נכון, נסי שוב');document.querySelector('[name=c]').value=val}
       break}
     case 'ren':{const g=v('g'),from=f.dataset.g;if(!g)return;closeSheet();if(g!==from){if(open.delete('g:'+from))open.add('g:'+g);push({k:'ren',from,to:g})}break}
@@ -266,9 +264,7 @@ document.addEventListener('submit',async e=>{
       open.add(it.id);if(it.g)open.add('g:'+it.g);q='';if($('q'))$('q').value='';closeSheet();push({k:'set',it});toast('נשמר');break}
   }
 });
-let hidAt=0;
-document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}
-  if(!DEMO&&ls.get('ask')&&key&&Date.now()-hidAt>LOCK_AFTER)return location.reload();refresh()});
+document.addEventListener('visibilitychange',refresh);
 setInterval(refresh,60000);
 addEventListener('online',()=>{refresh();flush()});
 const DEMO_ITEMS=DEMO?[
