@@ -144,7 +144,7 @@ function render(err=''){
     <label>הקוד המשפחתי<input class="in" name="c" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <div class="err">${esc(err)}</div><button class="btn">כניסה</button></form>`;
   if(screen==='list'){
-    if(!$('list'))r.innerHTML=H+`<input class="search" id="q" type="search" placeholder="חיפוש" aria-label="חיפוש" autocomplete="off"><div id="list"></div><div class="foot" id="foot"></div>`;
+    if(!$('list'))r.innerHTML=H+`<input class="search" id="q" type="search" placeholder="חיפוש" aria-label="חיפוש" autocomplete="off"><div class="fold"><button data-act="foldAll" id="fold">סגירת הכל</button></div><div id="list"></div><div class="foot" id="foot"></div>`;
     $('foot').innerHTML=badAuth?'<button class="lnk" data-act="newtok">החיבור נותק. לחידוש עם טוקן חדש</button>':'';
     drawList();
   }
@@ -152,9 +152,9 @@ function render(err=''){
 const fld=(x,f,label)=>x[f]?`<div class="fld"><div><small>${label}</small><div class="val${f==='p'?' pw':''}">${esc(x[f])}</div></div><button class="copy" data-act="copy" data-id="${esc(x.id)}" data-f="${f}" aria-label="העתקת ${label}">${IC_COPY}</button></div>`:'';
 function itemHTML(x,sub){const on=open.has(x.id);
   return `<${sub?'div class="sub"':'section class="sec"'}><button class="head" data-act="tog" data-k="${esc(x.id)}" aria-expanded="${on}">${sub?'':IC}<span class="nm">${esc(x.n)}</span>${CHEV}</button>
-  ${on?`<div class="body"><div class="fs">${fld(x,'u','שם משתמש')}${fld(x,'p','סיסמה')}</div>${x.t?`<div class="nt">${esc(x.t)}</div>`:''}<div><button class="lnk" data-act="edit" data-id="${esc(x.id)}">עריכה</button></div></div>`:''}</${sub?'div':'section'}>`}
+  ${on?`<div class="body"><div class="fs">${fld(x,'u','שם משתמש')}${fld(x,'p','סיסמה')}</div>${x.t?`<div class="nt">${esc(x.t)}</div>`:''}</div>`:''}</${sub?'div':'section'}>`}
 function drawList(){
-  const s=q.trim().toLowerCase(),L=$('list');
+  const s=q.trim().toLowerCase(),L=$('list');$('fold').hidden=!open.size;
   if(!items.length){L.innerHTML='<div class="msg">עוד אין כאן סיסמאות.<br>לוחצים על כפתור הפלוס למטה.</div>';return}
   if(s){const m=items.filter(x=>(x.n+' '+(x.g||'')+' '+(x.t||'')).toLowerCase().includes(s)).sort(by(x=>x.n));
     L.innerHTML=m.length?m.map(x=>itemHTML({...x,n:x.g?x.g+' · '+x.n:x.n})).join(''):'<div class="msg">לא נמצא</div>';return}
@@ -162,7 +162,7 @@ function drawList(){
   L.innerHTML=top.map(t=>{if(t.x)return itemHTML(t.x);
     const k='g:'+t.g,on=open.has(k),sub=items.filter(x=>x.g===t.g).sort(by(x=>x.n));
     return `<section class="sec"><button class="head" data-act="tog" data-k="${esc(k)}" aria-expanded="${on}">${IC}<span class="nm">${esc(t.g)}</span><span class="ct">${sub.length}</span>${CHEV}</button>
-    ${on?`<div class="subs">${sub.map(x=>itemHTML(x,true)).join('')}<div class="row"><button class="lnk" data-act="add" data-g="${esc(t.g)}">+ הוספה כאן</button><button class="lnk" data-act="ren" data-g="${esc(t.g)}">שינוי שם</button></div></div>`:''}</section>`}).join('');
+    ${on?`<div class="subs">${sub.map(x=>itemHTML(x,true)).join('')}<div class="row"><button class="lnk" data-act="add" data-g="${esc(t.g)}">+ הוספה כאן</button></div></div>`:''}</section>`}).join('');
 }
 
 /* ---------- sheets ---------- */
@@ -186,6 +186,22 @@ function openForm(x,g){
     ${x?`<button type="button" class="lnk red" data-act="askdel">מחיקה</button>`:''}</form>`);
 }
 function setGroup(g){const has=groups().includes(g)||!g;form.g=has?g:'';form.fresh=!has;$('fresh').hidden=has;$('fresh').value=has?'':g;$('chips').innerHTML=chips()}
+
+/* long press on a name (or right click on a computer) opens its menu */
+function openMenu(k){
+  const g=k.startsWith('g:')?k.slice(2):null,x=g===null&&items.find(i=>i.id===k);if(g===null&&!x)return;
+  const b=(l,a,c='')=>`<button class="mi ${c}" data-act="${a}" data-id="${esc(x?x.id:'')}" data-g="${esc(g||'')}">${l}</button>`;
+  form=null;sheet(`<h2>${esc(x?x.n:g)}</h2>`+(x?b('עריכה','edit')+b('מחיקה','askdel','red'):b('שינוי שם','ren')+b('הוספת סיסמה כאן','add'))+b('ביטול','close','dim'));
+}
+let lpT=null,lpDone=false,lpX=0,lpY=0;
+const lpStop=()=>{clearTimeout(lpT);lpT=null};
+document.addEventListener('pointerdown',e=>{lpStop();lpDone=false;const b=e.target.closest('.head');if(!b||e.button)return;
+  lpX=e.clientX;lpY=e.clientY;lpT=setTimeout(()=>{lpT=null;lpDone=true;openMenu(b.dataset.k)},480)});
+document.addEventListener('pointermove',e=>{if(lpT&&Math.hypot(e.clientX-lpX,e.clientY-lpY)>10)lpStop()});
+for(const n of ['pointerup','pointercancel'])document.addEventListener(n,lpStop);
+addEventListener('scroll',lpStop,{passive:true});
+document.addEventListener('click',e=>{if(lpDone){lpDone=false;e.preventDefault();e.stopImmediatePropagation()}},true);   // letting go after a long press is not a tap
+document.addEventListener('contextmenu',e=>{const b=e.target.closest('.head');if(!b)return;e.preventDefault();lpStop();if(!lpDone)openMenu(b.dataset.k)});
 
 /* a message pasted from WhatsApp -> {g,n,u,p}; labelled lines first, the rest by order: area, name, user, password */
 function parseMsg(txt){
@@ -217,6 +233,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const d=b.dataset;
   switch(d.act){
     case 'tog':open.has(d.k)?open.delete(d.k):open.add(d.k);drawList();[...document.querySelectorAll('[data-act=tog]')].find(x=>x.dataset.k===d.k)?.focus({preventScroll:true});break;
+    case 'foldAll':open.clear();drawList();scrollTo({top:0,behavior:'smooth'});break;
     case 'copy':{const x=items.find(i=>i.id===d.id);if(!x)return;const ok=await copyText(x[d.f]);
       if(!ok)return toast('ההעתקה לא הצליחה. אפשר ללחוץ לחיצה ארוכה על הטקסט');
       toast(d.f==='p'?'הסיסמה הועתקה':'שם המשתמש הועתק');b.innerHTML=IC_OK;b.classList.add('ok');setTimeout(()=>{b.innerHTML=IC_COPY;b.classList.remove('ok')},2500);break}
@@ -226,9 +243,9 @@ document.addEventListener('click',async e=>{
     case 'pick':form.g=d.g;form.fresh=false;$('fresh').hidden=true;$('fresh').value='';$('chips').innerHTML=chips();break;
     case 'fresh':form.fresh=true;$('fresh').hidden=false;$('chips').innerHTML=chips();$('fresh').focus();break;
     case 'paste':$('paste').hidden=false;$('paste').focus();break;
-    case 'askdel':{const x=items.find(i=>i.id===form.id);if(!x)return closeSheet();const id=x.id;form=null;
+    case 'askdel':{const x=items.find(i=>i.id===(d.id||form.id));if(!x)return closeSheet();const id=x.id;form=null;
       sheet(`<h2>למחוק את "${esc(x.n)}"?</h2><button class="btn red" data-act="del" data-id="${esc(id)}">כן, למחוק</button><button class="btn sec2" data-act="close">לא, להשאיר</button>`);break}
-    case 'del':closeSheet();push({k:'del',id:d.id});toast('נמחק');break;
+    case 'del':closeSheet();open.delete(d.id);push({k:'del',id:d.id});toast('נמחק');break;
     case 'ren':sheet(`<form data-form="ren" data-g="${esc(d.g)}"><h2>שינוי שם התחום</h2><input class="in" name="g" value="${esc(d.g)}" aria-label="שם התחום" autocomplete="off"><button class="btn">שמירה</button><button type="button" class="btn sec2" data-act="close">ביטול</button></form>`);break;
     case 'newtok':if(DEMO)return toast('זו תצוגה לדוגמה');sheet(`<form data-form="newtok"><h2>טוקן חדש</h2><input class="in ltr" name="t" type="password" autocomplete="off" aria-label="טוקן" placeholder="github_pat_…"><button class="btn">שמירה</button><button type="button" class="btn sec2" data-act="close">ביטול</button></form>`);break;
   }
