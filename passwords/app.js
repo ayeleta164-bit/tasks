@@ -144,7 +144,7 @@ function render(err=''){
     <label>הקוד המשפחתי<input class="in" name="c" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <div class="err">${esc(err)}</div><button class="btn">כניסה</button></form>`;
   if(screen==='list'){
-    if(!$('list'))r.innerHTML=H+`<input class="search" id="q" type="search" placeholder="חיפוש" aria-label="חיפוש" autocomplete="off"><div class="fold"><button data-act="foldAll" id="fold">סגירת הכל</button></div><div id="list"></div><div class="foot" id="foot"></div>`;
+    if(!$('list'))r.innerHTML=H+`<div class="sbox"><input class="search" id="q" type="search" placeholder="חיפוש" aria-label="חיפוש" autocomplete="off"><button class="sx" id="qx" data-act="qclear" aria-label="ניקוי החיפוש" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="fold"><button data-act="foldAll" id="fold">סגירת הכל</button></div><div id="list"></div><div class="foot" id="foot"></div>`;
     $('foot').innerHTML=badAuth?'<button class="lnk" data-act="newtok">החיבור נותק. לחידוש עם טוקן חדש</button>':'';
     drawList();
   }
@@ -154,7 +154,7 @@ function itemHTML(x,sub){const on=open.has(x.id);
   return `<${sub?'div class="sub"':'section class="sec"'}><button class="head" data-act="tog" data-k="${esc(x.id)}" aria-expanded="${on}">${sub?'':IC}<span class="nm">${esc(x.n)}</span>${CHEV}</button>
   ${on?`<div class="body"><div class="fs">${fld(x,'u','שם משתמש')}${fld(x,'p','סיסמה')}</div>${x.t?`<div class="nt">${esc(x.t)}</div>`:''}</div>`:''}</${sub?'div':'section'}>`}
 function drawList(){
-  const s=q.trim().toLowerCase(),L=$('list');$('fold').hidden=!open.size;
+  const s=q.trim().toLowerCase(),L=$('list');$('fold').hidden=!open.size;$('qx').hidden=!q;
   if(!items.length){L.innerHTML='<div class="msg">עוד אין כאן סיסמאות.<br>לוחצים על כפתור הפלוס למטה.</div>';return}
   if(s){const m=items.filter(x=>(x.n+' '+(x.g||'')+' '+(x.t||'')).toLowerCase().includes(s)).sort(by(x=>x.n));
     L.innerHTML=m.length?m.map(x=>itemHTML({...x,n:x.g?x.g+' · '+x.n:x.n})).join(''):'<div class="msg">לא נמצא</div>';return}
@@ -233,6 +233,7 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const d=b.dataset;
   switch(d.act){
     case 'tog':open.has(d.k)?open.delete(d.k):open.add(d.k);drawList();[...document.querySelectorAll('[data-act=tog]')].find(x=>x.dataset.k===d.k)?.focus({preventScroll:true});break;
+    case 'qclear':q='';$('q').value='';drawList();$('q').focus();break;
     case 'foldAll':open.clear();drawList();scrollTo({top:0,behavior:'smooth'});break;
     case 'copy':{const x=items.find(i=>i.id===d.id);if(!x)return;const ok=await copyText(x[d.f]);
       if(!ok)return toast('ההעתקה לא הצליחה. אפשר ללחוץ לחיצה ארוכה על הטקסט');
