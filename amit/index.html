@@ -101,7 +101,7 @@ li.task{position:relative}
 .ib{width:22px;height:22px;border-radius:50%;border:1.3px solid var(--muted);color:var(--muted);font:600 13px Georgia,serif;font-style:italic;display:inline-flex;align-items:center;justify-content:center;background:none;cursor:pointer}
 .hd{position:relative}.hd .ib{position:absolute;left:20px;top:50px;width:26px;height:26px;font-size:15px}
 .tz{position:fixed;inset:0;z-index:60;touch-action:none}.hole{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(40,38,70,.45);transition:all .25s ease;pointer-events:none}.tz.nohole{background:rgba(40,38,70,.45)}
-.tc h3 .nw,.pa-c h3 .nw{display:inline-block;font:700 13px Fredoka,Heebo,Arial,sans-serif;color:#fff;background:var(--acc);border-radius:9px;padding:3px 9px;vertical-align:middle;margin-left:6px;transform:rotate(-4deg);letter-spacing:.3px}.rnmini{background:var(--bg);border-radius:14px;padding:8px 10px;font-size:12.5px;direction:rtl}.rnmini .h{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:5px}.rnmini .h b{font-size:11px;color:var(--acc);border:2px solid var(--acc);border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center}.rnmini .r{display:flex;gap:8px;align-items:center;background:#fff;border-radius:9px;padding:4px 8px;margin-top:4px}.rnmini .r .d{min-width:34px;text-align:center;font-size:11px;font-weight:600;color:var(--acc)}.rnmini .r.dn span:last-child{text-decoration:line-through;color:var(--muted)}
+.tc h3 .nw{display:inline-block;font:700 13px Fredoka,Heebo,Arial,sans-serif;color:#fff;background:var(--acc);border-radius:9px;padding:3px 9px;vertical-align:middle;margin-left:6px;transform:rotate(-4deg);letter-spacing:.3px}.rnmini{background:var(--bg);border-radius:14px;padding:8px 10px;font-size:12.5px;direction:rtl}.rnmini .h{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:5px}.rnmini .h b{font-size:11px;color:var(--acc);border:2px solid var(--acc);border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center}.rnmini .r{display:flex;gap:8px;align-items:center;background:#fff;border-radius:9px;padding:4px 8px;margin-top:4px}.rnmini .r .d{min-width:34px;text-align:center;font-size:11px;font-weight:600;color:var(--acc)}.rnmini .r.dn span:last-child{text-decoration:line-through;color:var(--muted)}
 .tc{position:fixed;left:22px;right:22px;max-width:480px;margin:0 auto;background:#fff;border-radius:22px;padding:18px 20px 14px;box-shadow:0 12px 36px rgba(40,38,70,.25);direction:rtl}
 .tc h3{font:700 26px "Amatic SC",cursive;color:var(--ink)}.tc h3 .lat{font:400 22px "Gloria Hallelujah",cursive}.tc p{font-size:15.5px;line-height:1.45;color:var(--ink);margin-top:2px}
 .tc .ill{background:var(--bg);border-radius:16px;padding:14px 12px;margin:12px 0 2px;display:flex;flex-direction:column;align-items:center;gap:8px;direction:rtl}
@@ -172,71 +172,12 @@ li.task{position:relative}
 .tnt{font-size:12.5px;color:var(--muted);margin-top:1px;white-space:pre-wrap;word-break:break-word}
 .tnt .tnl{font-weight:600}
 .nowlist .from{font-size:11px}   /* on now: where it is from, smaller than the note (16.12.2026) */
-/* ---- weekly board (cousin's version, 18.12.2026) ---- */
-.wkb{margin-top:14px;position:relative}.wk-t{font:500 28px Caveat,cursive;color:var(--acc);direction:ltr;text-align:center;padding:6px 4px 0}
-.wk-sub{text-align:center;color:var(--muted);font-size:12px;margin:-2px 0 8px}
-.wk-tg{position:absolute;right:12px;top:12px;display:flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
-.wk-tg button{border:0;background:none;padding:3px 8px;font-size:14px;color:var(--muted);cursor:pointer}.wk-tg button.on{background:var(--icf);color:var(--acc)}
-.wk-pool{background:var(--icf);border-radius:14px;padding:6px 10px 4px;margin:0 2px 10px;transition:box-shadow .15s}.wk-l{font-size:12px;color:var(--acc);font-weight:600;margin:2px 2px 0}
-.wk-pe{font-size:12px;color:var(--muted);padding:4px 2px 6px}
-ul.wkl{list-style:none;margin:0;padding:0;min-height:4px}ul.wkl li.task{padding:7px 2px;align-items:flex-start;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:transparent}
-ul.wkl li.task.dragging{background:#fff;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,.15);position:relative;z-index:5}
-.rp{color:var(--acc);font-size:13px;margin-inline-start:6px}
-.wk-d{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--line);padding:6px 2px;min-height:38px;border-radius:10px;transition:background .15s}
-.wk-dh{flex:0 0 38px;text-align:center;padding-top:6px;line-height:1.1}.wk-dh b{display:block;font-size:15px}.wk-dh span{font-size:11px;color:var(--muted)}
-.wk-d ul.wkl{flex:1}.wk-e{list-style:none}.wk-d.today .wk-dh b{color:#fff;background:var(--acc);border-radius:50%;width:26px;height:26px;line-height:26px;margin:0 auto 2px}
-.wk-d.past .wk-dh,.wk-d.past li.task{opacity:.55}.wk-e{border:1.5px dashed var(--line);border-radius:10px;height:26px;margin-top:4px}
-.wk-strip{display:flex;justify-content:space-between;margin:4px 2px 10px}.wk-c{flex:1;text-align:center;padding:6px 0;border-radius:12px;cursor:pointer;transition:background .15s}
-.wk-c b{display:block;font-size:14px}.wk-c span{font-size:10px;color:var(--muted)}
-.wk-c i{display:block;height:6px;font-style:normal}.wk-c i::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc);vertical-align:top}.wk-c.no i::after{display:none}
-.wk-c.on{background:var(--icf)}.wk-c.today b{color:var(--acc)}.wk-dt{font-size:13px;color:var(--acc);margin:2px 4px 0;font-weight:600}
-.wk-d.drop,.wk-c.drop{background:var(--icf)}.wk-pool.drop{box-shadow:0 0 0 2px var(--acc)}.wkb.out{opacity:.7}
-.wk-d,.wk-c,.wk-d1{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.wk-ed{font-size:12px;color:var(--muted);padding:4px 2px 8px}
-/* paging weeks (18.12.2026) */
-.wk-ar{border:0;background:none;color:var(--acc);padding:0 10px;cursor:pointer;vertical-align:-3px}
-.wk-now{border:0;background:var(--icf);color:var(--acc);font:500 12px inherit;font-family:inherit;border-radius:10px;padding:2px 8px;margin-inline-start:4px;cursor:pointer}
-li.wk-g{list-style:none;display:flex;gap:6px;align-items:center;padding:7px 4px;color:var(--muted);font-size:15px;border-bottom:1px dashed var(--line)}li.wk-g:last-child{border-bottom:0}li.wk-g.dn span:first-child{text-decoration:line-through}
-.wk-gp{background:transparent;border:1.5px dashed var(--line)}
-#wkb .wk-top.wk-empty{display:none}body.wkdrag #wkb .wk-top.wk-empty{display:flex;position:absolute;left:10px;right:10px;top:10px;z-index:4;margin:0;min-height:52px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--s-prog),0 4px 14px rgba(0,0,0,.08)}.wk-eh{font-size:12.5px;color:var(--muted);padding:5px 2px}ul.wkl li.wk-chip .rp{margin-right:5px;font-size:11px;color:var(--acc)}
-.qp{position:fixed;inset:0;z-index:90;background:rgba(53,40,41,.28);display:flex;align-items:center;justify-content:center;padding:24px}.qp-c{background:var(--bg);border-radius:24px;padding:18px 16px 14px;width:min(300px,100%);box-shadow:0 16px 40px rgba(60,30,40,.22);text-align:center;font-family:Fredoka,Heebo,sans-serif}.qp-c h3{font:700 30px "Amatic SC",cursive;margin:0;color:var(--ink)}.qp-c p{font-size:14.5px;color:var(--ink);margin:2px 0 12px}.qp-c button{display:block;width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px;font:500 15px Fredoka,Heebo,sans-serif;color:var(--ink);margin-top:8px;cursor:pointer;line-height:1.2}.qp-c button small{display:block;font-size:11.5px;color:var(--muted);font-weight:400}.qp-c button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.qp-c button.on small{color:#fff;opacity:.85}.qp-c button.qx{border:0;background:none;color:var(--muted);font-size:13.5px;padding:6px}
-#wkb .wk-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 4px 12px;padding:8px 10px;border-radius:14px;background:var(--icf);border:0}.wk-tl{font:600 12.5px Fredoka,Heebo,sans-serif;color:var(--acc);margin-left:2px}ul.wk-chips{display:flex;flex-wrap:wrap;gap:6px;min-height:0;flex:1}ul.wkl li.wk-chip{background:var(--card);border-radius:11px;padding:5px 10px;font-size:13px;border:0;align-items:center;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.05)}ul.wkl li.wk-chip.dragging{box-shadow:0 6px 18px rgba(0,0,0,.18)}
-.cal{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px 10px}.cal .mh{display:flex;justify-content:space-between;align-items:center;font:600 14px Fredoka,Heebo,sans-serif;color:var(--acc);margin-bottom:4px}.cal .mh button{border:0;background:none;color:var(--acc);width:30px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;border-radius:50%}.cal .mh button:disabled{opacity:.25;cursor:default}
-.cal .g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.cal .g i{font-style:normal;font-size:11px;color:var(--muted)}.cal .g button{border:0;background:none;font:500 13px Fredoka,Heebo,sans-serif;padding:6px 0;border-radius:9px;color:var(--ink);cursor:pointer}.cal .g button.ps{color:var(--line);cursor:default}.cal .g button.td{box-shadow:inset 0 0 0 1.5px var(--s-prog)}.cal .g button.on{background:var(--acc);color:#fff}
-.cal-f{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted);margin:6px 4px 0;min-height:30px}.cal-f .opt{font-size:12.5px;padding:4px 10px}
-.wk-gh .chkb{pointer-events:none}ul.wkl li.wk-gh:last-child{border-bottom:0}
-.rn-b{position:absolute;right:84px;top:12px;width:30px;height:27px;border:1.5px solid var(--line);border-radius:10px;background:none;color:var(--acc);font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
-.rn-bg{position:fixed;inset:0;background:rgba(53,40,41,.22);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);z-index:80;animation:rnf .18s ease}
-.rn{position:fixed;left:50%;width:min(350px,calc(100vw - 36px));transform:translateX(-50%);top:max(24px,8vh);max-height:calc(100vh - 2*max(24px,8vh));overflow:auto;z-index:81;font-family:Fredoka,Heebo,sans-serif;color:var(--ink);background:var(--bg);border-radius:26px;padding:20px 16px 16px;box-shadow:0 18px 44px rgba(90,40,50,.2);animation:rnu .22s ease;-webkit-user-select:none;user-select:none}
-@keyframes rnf{from{opacity:0}}@keyframes rnu{from{opacity:0;transform:translate(-50%,14px)}}
-.rn-x{position:absolute;left:12px;top:12px;width:30px;height:30px;border-radius:50%;border:0;background:var(--icf);font-size:16px;color:var(--acc);display:flex;align-items:center;justify-content:center;z-index:2;cursor:pointer;padding:0}
-.rn-hd{display:flex;align-items:center;gap:14px;background:#fff;border-radius:18px;padding:12px;border:1px solid var(--line)}
-.rn-ring{width:54px;height:54px;flex:none;position:relative}.rn-ring svg{width:54px;height:54px;transform:rotate(-90deg)}.rn-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 14px Fredoka,sans-serif;color:var(--acc)}
-.rn-t{font:700 34px/1 "Amatic SC",cursive}.rn-s{font-size:12.5px;color:var(--muted);margin-top:3px}
-.rn-h{font:15px "Gloria Hallelujah",cursive;color:var(--acc);margin:14px 4px 6px;display:flex;align-items:center;gap:8px}.rn-h:after{content:"";flex:1;border-top:1.5px dotted var(--line)}
-.rn ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
-.rn li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(90,40,50,.06);font-size:15px;cursor:pointer}
-.rn li .ic{width:30px;height:30px;border-radius:10px;background:var(--icf);display:flex;align-items:center;justify-content:center;flex:none}.rn li .ic svg{width:22px;height:22px}
-.rn .tt{flex:1;min-width:0}.rn .tt b{font-weight:500;display:block;overflow-wrap:anywhere}.rn .ar{font-size:11.5px;color:var(--muted)}
-.rn .dy{flex:none;width:40px;text-align:center;line-height:1.05;border:0;background:none;padding:0;cursor:pointer;font-family:inherit}.rn .dy b{display:block;font:600 17px Fredoka,sans-serif;color:var(--acc)}.rn .dy small{font-size:10.5px;color:var(--muted)}
-.rn .pin{font-size:10px;color:var(--acc);background:var(--icf);border-radius:6px;padding:1px 5px;margin-right:4px}
-.rn li.dn{background:transparent;box-shadow:none;border:1px dashed var(--line)}.rn li.dn .tt b{text-decoration:line-through;color:var(--muted)}.rn li.dn .ic{opacity:.55}
-.rn .ok{width:20px;height:20px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
-.rn li.dn .ok{background:var(--s-done);color:#fff;font-size:13px}.rn .ok.prog{background:var(--s-prog)}.rn .ok.todo{border:1.6px solid var(--s-todo)}
-.rn .go{flex:none;font:500 12.5px Fredoka,Heebo,sans-serif;color:#fff;background:var(--acc);border:0;border-radius:10px;padding:6px 11px;cursor:pointer}
-.rn-pk{flex-basis:100%;display:flex;gap:4px;justify-content:space-between;padding-top:4px}.rn-pk button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:5px 0;font:600 13px Fredoka,Heebo,sans-serif;color:var(--acc);cursor:pointer;line-height:1.1}.rn-pk button small{display:block;font-size:9.5px;font-weight:400;color:var(--muted)}.rn-pk button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.rn-pk button.on small{color:#fff}.rn-pk button.past{opacity:.5}
-.rn-e{color:var(--muted);font-size:13px;text-align:center;padding:8px 0}
-.pa-bg{position:fixed;inset:0;background:rgba(30,40,60,.32);z-index:95;display:flex;align-items:center;justify-content:center;padding:22px;animation:rnf .18s ease}
-.pa-c{background:#fff;border-radius:22px;padding:20px 18px 16px;width:min(340px,100%);box-shadow:0 14px 40px rgba(0,0,0,.18);font-family:Fredoka,Heebo,sans-serif}
-.pa-c h3{margin:0 0 6px;font:600 19px Heebo,sans-serif;color:var(--ink)}.pa-c p{margin:0 0 14px;color:var(--muted);font-size:14.5px;line-height:1.45}
-.pa-b{display:flex;gap:8px}.pa-b button{flex:1;border:0;border-radius:12px;padding:11px 0;font:500 15px Fredoka,Heebo,sans-serif;cursor:pointer}.pa-b .y{background:var(--acc);color:#fff}.pa-b .n{background:var(--icf);color:var(--acc)}
-.rn-push{margin-top:14px;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13.5px;line-height:1.35}.rn-push span{flex:1}.rn-push button{flex:none;font:500 12.5px Fredoka,Heebo,sans-serif;color:#fff;background:var(--acc);border:0;border-radius:10px;padding:6px 11px;cursor:pointer}.rn-push.on button{background:var(--icf);color:var(--acc)}
-#wkb .wk-d1{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 12px;margin:12px 2px 0;min-height:46px}.wk-d1+.wk-pool{margin-top:16px}li.wk-g,li.wk-g *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* ---- fold now / this week (18.12.2026) ---- */
 .nowb{position:relative}.bf{position:absolute;left:12px;top:12px;z-index:3;width:26px;height:26px;border:0;background:none;padding:0;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
 .bf svg{width:12px;height:12px;transform:rotate(-90deg);transition:transform .15s}.nowb.col .bf svg{transform:none}
 .nowb.col>*:not(.bf):not(.now-h):not(.wk-t){display:none!important}.nowb.col{padding-bottom:10px}.nowb.col .nch{display:none}
 .bcnt{display:block;direction:rtl;text-align:center;font:400 13px Heebo,Arial,sans-serif;color:var(--muted);margin-top:2px}
+.qp{position:fixed;inset:0;z-index:90;background:rgba(53,40,41,.28);display:flex;align-items:center;justify-content:center;padding:24px}.qp-c{background:var(--bg);border-radius:24px;padding:18px 16px 14px;width:min(300px,100%);box-shadow:0 16px 40px rgba(60,30,40,.22);text-align:center;font-family:Fredoka,Heebo,sans-serif}.qp-c h3{font:700 30px "Amatic SC",cursive;margin:0;color:var(--ink)}.qp-c p{font-size:14.5px;color:var(--ink);margin:2px 0 12px}.qp-c button{display:block;width:100%;border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px;font:500 15px Fredoka,Heebo,sans-serif;color:var(--ink);margin-top:8px;cursor:pointer;line-height:1.2}.qp-c button small{display:block;font-size:11.5px;color:var(--muted);font-weight:400}.qp-c button.on{background:var(--acc);color:#fff;border-color:var(--acc)}.qp-c button.on small{color:#fff;opacity:.85}.qp-c button.qx{border:0;background:none;color:var(--muted);font-size:13.5px;padding:6px}
 .tc .ill:empty{display:none}#root section.sec.cdrop{box-shadow:0 0 0 2px var(--s-prog);transition:box-shadow .15s}.fold-row.has-flt{justify-content:space-between;align-items:center;position:relative}
 .flt-b{display:inline-flex;align-items:center;gap:5px;border:none;background:none;color:var(--muted);font:400 13px inherit;font-family:inherit;padding:5px 4px;border-radius:999px;cursor:pointer}
 .flt-b span{font-size:13px}.flt-b.on{background:var(--acc,var(--s-prog));color:#fff;padding:3px 10px;line-height:1.2}.flt-b .fx{opacity:.85;margin-right:4px;font-size:11px;padding:2px}
@@ -249,7 +190,7 @@ li.task.flt-h,.gblk.flt-h,section.sec.flt-e{display:none!important}
 .cs-c .bl{width:54px;height:54px;border-radius:50%;background:var(--icf);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 10px}
 .cs-c h3{margin:0 0 6px;font:600 19px Heebo,sans-serif;color:var(--ink);text-align:center}.cs-c p{margin:0 0 14px;color:var(--muted);font-size:14.5px;line-height:1.45}.cs-c p b{color:var(--ink);font-weight:600}
 .cs-b{display:flex;gap:8px}.cs-b button{flex:1;border:0;border-radius:12px;padding:11px 0;font:500 15px Fredoka,Heebo,sans-serif;cursor:pointer}.cs-b .y{background:var(--acc);color:#fff}.cs-b .n{background:var(--icf);color:var(--acc)}
-.tc .ft:has(.cs-l){flex-wrap:wrap}.cs-l{display:block;order:3;flex-basis:100%;text-align:center;border:0;background:none;color:var(--muted);font:12px Heebo,sans-serif;margin:10px 0 0;padding:0;cursor:pointer;text-decoration:underline}
+.cs-l{display:block;border:0;background:none;color:var(--muted);font:12px Heebo,sans-serif;margin:8px 0 0;padding:0;cursor:pointer;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -279,7 +220,6 @@ const ICONS={
   home:`<svg viewBox="0 0 48 48"><path d="M11 22v17h26V22" ${F}/><path d="M8 24L24 10l16 14M11 22v17h26V22" ${S}/><path d="M21 39v-9h6v9M33 13v5" ${S}/><path d="M24 22c-1-2-4-1-3 1l3 3 3-3c1-2-2-3-3-1z" fill="#c9a0cc"/></svg>`,
   star:`<svg viewBox="0 0 48 48"><path d="M24 9l4.5 9.5 10 1.3-7.3 7 1.9 10.2L24 32l-9.1 5 1.9-10.2-7.3-7 10-1.3z" ${F}/><path d="M24 9l4.5 9.5 10 1.3-7.3 7 1.9 10.2L24 32l-9.1 5 1.9-10.2-7.3-7 10-1.3z" ${S}/></svg>`,
   book:`<svg viewBox="0 0 48 48"><path d="M10 12c5-2 10-2 14 1v24c-4-3-9-3-14-1z" ${F}/><path d="M10 12c5-2 10-2 14 1v24c-4-3-9-3-14-1zM38 12c-5-2-10-2-14 1v24c4-3 9-3 14-1z" ${S}/></svg>`,
-  surf:`<svg viewBox="0 0 48 48"><path d="M13 31C16 18 25 8 35 5c2 10-4 22-15 30-4 2-8 0-7-4z" ${F}/><path d="M13 31C16 18 25 8 35 5c2 10-4 22-15 30-4 2-8 0-7-4zM16 31L33 9" ${S}/><path d="M5 40c3 0 4-2.5 7-2.5s4 2.5 7 2.5 4-2.5 7-2.5 4 2.5 7 2.5 4-2.5 7-2.5 3.5 2.5 5 2.5M10 44.5c2.5 0 3.5-2 6-2s3.5 2 6 2 3.5-2 6-2 3.5 2 6 2" ${S}/></svg>`,
   piano:`<svg viewBox="0 0 48 48"><rect x="5" y="10" width="38" height="28" rx="3.5" ${F}/><rect x="8" y="18" width="32" height="17" rx="1.5" fill="#fff"/><path d="M14.4 18v17M20.8 18v17M27.2 18v17M33.6 18v17" ${S}/><path d="M13 18h3v9h-3zM19.4 18h3v9h-3zM32.2 18h3v9h-3z" fill="#2c2c3a"/><rect x="5" y="10" width="38" height="28" rx="3.5" ${S}/><path d="M8 18h32v17H8z" ${S}/></svg>`,
   note:`<svg viewBox="0 0 48 48"><ellipse cx="19" cy="35" rx="7" ry="5.2" transform="rotate(-20 19 35)" ${F}/><ellipse cx="19" cy="35" rx="7" ry="5.2" transform="rotate(-20 19 35)" ${S}/><path d="M25.3 33V7c2 5 10 6 10 14 0 3-1.5 5-3 6" ${S}/></svg>`,
   bottle:`<svg viewBox="0 0 48 48"><g transform="rotate(32 24 25)"><path d="M20.5 13c0-4 1.6-7 3.5-7s3.5 3 3.5 7" ${F}/><path d="M20.5 13c0-4 1.6-7 3.5-7s3.5 3 3.5 7" ${S}/><rect x="17" y="13" width="14" height="5" rx="2" ${S}/><rect x="15.5" y="18" width="17" height="25" rx="5.5" ${F}/><rect x="15.5" y="18" width="17" height="25" rx="5.5" ${S}/><path d="M15.5 25h4.5M15.5 30h3M15.5 35h4.5" ${S}/><path d="M26 33.5c-1-1.8-3.6-.9-2.8.9l2.8 2.6 2.8-2.6c.8-1.8-1.8-2.7-2.8-.9z" fill="#e58fa6"/></g></svg>`,
@@ -308,7 +248,7 @@ const ICONS={
   plus:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="14" ${F}/><circle cx="24" cy="24" r="14" ${S}/><path d="M24 17v14M17 24h14" ${S}/></svg>`,
   box:`<svg viewBox="0 0 48 48"><path d="M9 18h30v18a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z" ${F}/><path d="M7 11h34v7H7zM9 18v18a3 3 0 0 0 3 3h24a3 3 0 0 0 3-3V18M20 25h8" ${S}/></svg>`
 };
-const PICK=['star','book','leaf','cup','heart','para','home','bag','game','pilates','stroller','paw','eiffel','surf','piano','note','bottle','cart','basket','shoplist','cartlove','laptop','hands','chart','hanzi','xue','lantern','bowl','nihao','wine','wine2','kids','blocks','cream','lipstick','nails'];
+const PICK=['star','book','leaf','cup','heart','para','home','bag','game','pilates','stroller','paw','eiffel','piano','note','bottle','cart','basket','shoplist','cartlove','laptop','hands','chart','hanzi','xue','lantern','bowl','nihao','wine','wine2','kids','blocks','cream','lipstick','nails'];
 const CHK='<svg class="chk" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="6"/><path d="M6.5 12.5l4 4 8-9"/></svg>';
 const CHEV='<svg class="chev" viewBox="0 0 14 14"><path d="M3 5l4 4 4-4"/></svg>';
 const STATUS=[['todo','לביצוע','var(--s-todo)'],['prog','בתהליך','var(--s-prog)'],['done','בוצע','var(--s-done)']];
@@ -366,7 +306,6 @@ function applyOp(d,op){
   else if(op.k==='del'){if(i>=0)d.tasks.splice(i,1)}
   else if(op.k==='adel'){d.areas=d.areas.filter(a=>a.id!==op.id)}
   else if(op.k==='area'){const j=d.areas.findIndex(a=>a.id===op.v.id);if(j>=0)d.areas[j]=op.v;else d.areas.push(op.v)}
-  else if(op.k==='push'){d.push=(d.push||[]).filter(x=>x.endpoint!==op.v.endpoint);if(!op.off)d.push.push({...op.v,at:Date.now()});d.push=d.push.slice(-5)}   // this device's notification address (22.12.2026)
 }
 function adopt(d){
   tasks=JSON.parse(JSON.stringify(d.tasks)).filter(t=>typeof t.t==='string');
@@ -375,8 +314,6 @@ function adopt(d){
   resetShadow();
   ls.set('cache',{tasks,areas:storedAreas});
 }
-/* names that took in the ↻ mark when edited (until 21.12.2026): clean them once they load */
-function fixRp(){for(const t of tasks)if(t.t.includes('↻')){const v=t.t.replace(/↻/g,'').replace(/\s+/g,' ').trim();if(v){t.t=v;safe(store.patchTask(t.id,{t:v}))}}}
 /* undo history: every change records what it replaced; kept per device, across visits */
 let hist=ls.get('hist',[]), fut=[], replaying=false, inAction=false, shT=new Map(), shA=new Map();
 const cl=o=>o==null?null:JSON.parse(JSON.stringify(o));
@@ -440,7 +377,7 @@ async function flush(){
 async function refresh(){
   if(editing)return;
   if(!token||flushing||document.hidden)return;
-  try{const old=sha;await pull();if(sha!==old||mode!=='db'){adopt(remote);mode='db';fixRp();render()}if(pending.length)flush()}
+  try{const old=sha;await pull();if(sha!==old||mode!=='db'){adopt(remote);mode='db';render()}if(pending.length)flush()}
   catch(e){console.error(e);if(e.auth&&mode!=='db'){mode='auth';render()}}
 }
 /* groups stay until deleted by hand: any group a task uses is kept in its area's list */
@@ -499,7 +436,7 @@ function taskLI(t,inNow,blk){
     <button class="dm" data-act="dmenu" aria-label="אפשרויות">⋯</button></li>`}
   return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}">
     <button class="chkb" data-act="cycle" aria-label="סטטוס: ${st[1]}">${CHK}</button>
-    ${t.n?`<div class="txw"><div class="tx">${esc(t.t)}${t.rep==='w'?'<span class="rp">↻</span>':''}${nowMark(t)}</div>${noteLine(t)}</div>`:`<div class="tx">${esc(t.t)}${t.rep==='w'?'<span class="rp">↻</span>':''}${nowMark(t)}</div>`}
+    ${t.n?`<div class="txw"><div class="tx">${esc(t.t)}${nowMark(t)}</div>${noteLine(t)}</div>`:`<div class="tx">${esc(t.t)}${nowMark(t)}</div>`}
     <button class="dm" data-act="dmenu" aria-label="אפשרויות">⋯</button>
   </li>`;
 }
@@ -518,7 +455,6 @@ function tabsHTML(){
 }
 function render(){
   if(editing){renderLater=true;return}
-  rollWeek();
   const root=$('root');
   $('fab').hidden=page==='arch'||page==='ov'||mode==='loading'||mode==='error'||mode==='auth';updUndo();
   if(mode==='loading'){root.innerHTML=`<header><div class="logo">Tasks</div></header><div class="note">טוען…</div>`;return}
@@ -551,7 +487,7 @@ function render(){
   if(q!==null){root.innerHTML=`<header class="hd"><div class="logo">Tasks</div></header>${searchHTML()}`;const qi=$('q');if(qi&&document.activeElement!==qi){qi.focus();qi.setSelectionRange(qi.value.length,qi.value.length)}return}
   let h=`<header class="hd"><div class="logo">Tasks</div><button class="ib" data-act="tour" aria-label="סיור">i</button><button class="srch-b" data-act="search" aria-label="חיפוש משימה">${SRCH_IC}</button><button class="ov-b" data-act="overview" aria-label="מבט על">${OV_IC}</button></header>${tabsHTML()}<div class="hand">to do</div>${banner}${flashEl}`;
   {const nw=tasks.filter(t=>t[BK_ON]&&!t.arch&&(tab==='all'||t.a===tab)).sort((a,b)=>(a[BK_O]||0)-(b[BK_O]||0));
-    h+=`<section class="sec nowb${bfold.now?' col':''}" id="nowb">${bfBtn('now')}<div class="now-h">now${bfold.now?`<span class="bcnt">${(c=>c?bfN(c,'משימה אחת','משימות'):'ריק')(nw.filter(x=>x.s!=='done').length)}</span>`:''}</div><ul class="sortable nowlist">${nowRows(nw)}</ul>${nw.length?'':'<div class="now-empty" data-act="addNow">גרור לכאן משימות לעכשיו</div>'}</section>`;h+=wkHTML()}
+    h+=`<section class="sec nowb${bfold.now?' col':''}" id="nowb">${bfBtn('now')}<div class="now-h">now${bfold.now?`<span class="bcnt">${(c=>c?bfN(c,'משימה אחת','משימות'):'ריק')(nw.filter(x=>x.s!=='done').length)}</span>`:''}</div><ul class="sortable nowlist">${nowRows(nw)}</ul>${nw.length?'':'<div class="now-empty" data-act="addNow">גרור לכאן משימות לעכשיו</div>'}</section>`}
   h+=fold;
   const shown=tab==='all'?areas():[areaOf(tab)];
   for(const A of shown){
@@ -567,17 +503,15 @@ function render(){
 /* ---------- tour: opens by itself the first time, and again from the i button ---------- */
 const ICHK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const MR=(t,q='',x='')=>`<div class="mr"><span class="mq ${q}">${q==='d'?ICHK:''}</span><span>${t}</span>${x}</div>`;
-const OVILL=()=>`<div class="ovmini">${[['אימונים',['ריצה ארוכה','אינטרוולים']],['לימודים',['לסכם הרצאה','להגיש עבודה']]].map(([a,ts])=>`<div class="ovc"><div class="ova"><span>${a}</span></div><ul>${ts.map(t=>`<li class="ovt" style="--sc:var(--s-todo)">${CHK}<span>${t}</span></li>`).join('')}</ul></div>`).join('')}</div>`;
+const OVILL=()=>`<div class="ovmini">${[['עבודה',['לשלוח מייל','להכין מצגת']],['בית',['כביסה','לקנות חלב']]].map(([a,ts])=>`<div class="ovc"><div class="ova"><span>${a}</span></div><ul>${ts.map(t=>`<li class="ovt" style="--sc:var(--s-todo)">${CHK}<span>${t}</span></li>`).join('')}</ul></div>`).join('')}</div>`;
 const ARILL=()=>'';   // archive (20.12.2026): text and the highlighted button only
 const ILL=[
- ()=>`<div class="mt">${[['all','הכל',1],['pilates','אימונים'],['book','לימודים']].map(([i,n,on])=>`<div class="${on?'on':''}">${icon(i)}${n}</div>`).join('')}</div>`,
+ ()=>`<div class="mt">${[['all','הכל',1],['bag','עבודה'],['home','בית']].map(([i,n,on])=>`<div class="${on?'on':''}">${icon(i)}${n}</div>`).join('')}</div>`,
  ()=>`<div class="row">${[['','לביצוע'],['d','בוצע'],['p','בתהליך']].map(([q,c],k)=>(k?'<span class="ar">←</span>':'')+`<div><div class="mq ${q}" style="width:26px;height:26px;margin:auto">${q==='d'?ICHK:''}</div><div class="cap">${c}</div></div>`).join('')}</div>`,
  ()=>MR('לקנות חלב<span class="caret"></span>')+'<div class="row"><span class="key">אנטר ↵</span><span class="ar">↓</span></div>'+MR('<span class="caret"></span>'),
  ()=>`<div class="mr lift">${'<span class="mq"></span><span>לתאם שיעור</span>'}<span class="tp" style="left:40px;top:6px"></span></div>`+MR('להזמין מזרנים'),
  ()=>`<div class="sw">${MR('מזרנים','','<span class="tp" style="left:14px;top:6px"></span>')}<span class="rb">⋯</span><span class="rb">${TRASH}</span></div><div class="ar">→</div>`,
  ()=>`<div class="nb"><b>now</b>${MR('לתאם שיעור')}</div><div class="ar">↑</div>`+MR('להזמין מזרנים','','<span class="tp" style="left:40px;top:6px"></span>'),
- ()=>`<div style="display:flex;gap:12px;justify-content:center;direction:rtl;padding:2px 4px">${DN.map((d,i)=>`<div style="text-align:center;font-size:13px;${i===4?'color:var(--acc);font-weight:700':''}">${d}<div style="height:6px">${i===1||i===4?'<span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc)"></span>':''}</div></div>`).join('')}</div><div style="margin-top:6px;text-align:center;font-size:14px">ריצה <span class="rp">↻</span></div>`,
- ()=>`<div class="rnmini"><div class="h"><b>2/4</b>משימות חוזרות</div>${[['ג׳','ישיבת צוות',1],['ה׳','דוח שבועי'],['','גיבוי מסמכים']].map(([d,t,dn])=>`<div class="r${dn?' dn':''}"><span class="d">${d||'לשבץ'}</span><span>${t}</span></div>`).join('')}</div>`,
  OVILL,
  ARILL,
  ()=>`<div class="row" style="gap:22px"><div><div class="cb u">${$('undo').innerHTML}</div><div class="cap">ביטול</div></div><div><div class="cb f">+</div><div class="cap">הוספה</div></div></div>`
@@ -589,8 +523,6 @@ const TOUR=[
  {sel:'#root section.sec:not(.nowb)',title:'סידור בגרירה',text:'לחיצה ארוכה וגרירה משנות סדר.'},
  {sel:'#root section.sec:not(.nowb) li.task',title:'מחיקה ועוד',text:'החלקה ימינה על משימה: פח ו־⋯.'},
  {sel:'#nowb',title:'לוח <span class="lat">now</span>',text:'גרור לכאן את מה שלעכשיו. החלקה הצידה מורידה.'},
- {sel:'#wkb',title:'<span class="lat">this week</span>',text:'גוררים משימה ליום. ⋯ ← ↻ הופך משימה לשבועית: בכל יום ראשון היא חוזרת ל״לשבץ השבוע״. ☰ ▦ מחליפים תצוגה.'},
- {sel:'#wkb .rn-b',title:'משימות חוזרות',text:'↻ פותח פתק עם כל המשימות החוזרות של השבוע: מה כבר שובץ, מה מחכה לשיבוץ, ובחירת יום בלחיצה.'},
  {sel:'.ov-b',title:'מבט על',text:'⊞ מציג את כל התחומים זה לצד זה. לחיצה ארוכה וגרירה מזיזות משימה, גם לקטגוריה אחרת.'},
  {sel:'.arch-mini',title:'ארכיון',text:'⋯ ← ״העברה לארכיון״ מוריד משימה מהרשימה ושומר אותה.'},
  {sel:'#fab',sel2:'#undo',title:'הוספה וחזרה',text:'+ להוספה, ↶ לביטול.'}
@@ -705,6 +637,9 @@ function blockToNow(aid,g){
   for(const t of ts){t[BK_ON]=true;t[BK_O]=n+=step;t[BK_B]=b;store.patchTask(t.id,{[BK_ON]:true,[BK_O]:t[BK_O],[BK_B]:b})}
   render();
 }
+function askPop(title,body,btns){const z=document.createElement('div');z.className='qp';
+  z.innerHTML=`<div class="qp-c"><h3>${title}</h3><p>${body}</p>${btns.map((b,i)=>`<button type="button" data-i="${i}" class="${i===0?'on':i===btns.length-1?'qx':''}">${b}</button>`).join('')}</div>`;
+  document.body.append(z);return new Promise(r=>{z.onclick=e=>{const b=e.target.closest('button');if(b||e.target===z){z.remove();r(b?+b.dataset.i:-1)}}})}
 /* a task dropped into another area or category: make sure it was meant (20.12.2026) */
 const placeName=(a,g)=>{const A=areaOf(a);return `<b>${esc(A?A.name:'')}${g?' · '+esc(g):''}</b>`};
 function confirmMove(t,a,g){return askPop('להעביר?',`«${esc(t.t)}»<br>מ${placeName(t.a,t.g)} ל${placeName(a,g)}`,['כן, להעביר','ביטול']).then(i=>i===0)}
@@ -715,10 +650,6 @@ document.addEventListener('click',e=>{
   if(el.dataset.tab){if(Date.now()-dragEnd<300)return;tab=el.dataset.tab;ls.set('tab',tab);render();window.scrollTo(0,0);return}
   const li=el.closest('li.task');const id=li&&li.dataset.id;
   switch(el.dataset.act){
-    case 'rnote':openRN();break;
-    case 'wkv':wkView=el.dataset.v;ls.set('wkView',wkView);render();break;
-    case 'wkp':{const d=+el.dataset.d;wkOff=d?wkOff+d:0;wkSel=null;render();break}
-    case 'wkd':if(Date.now()-dragEnd<500)return;wkSel=el.dataset.day;render();break;
     case 'bfold':{const k=el.dataset.k;bfold[k]=!bfold[k];ls.set('bfold',bfold);render();break}
     case 'cycle':{if(Date.now()-dragEnd<300)return;const onB=!!el.closest('.nowlist');clearTimeout(doneT);cycle(id);const t=get(id);if(onB&&t&&t.s==='done')doneT=setTimeout(()=>{const x=get(id);if(x&&x.s==='done'&&x[BK_ON]&&!x.arch&&!$('sheet').classList.contains('open'))openDoneChoice(x)},1500);break}   // done on a board: ask what next, after a pause (another tap meanwhile goes on to 'in progress', quietly)
     case 'menu':closeRA();openTask(id);break;
@@ -785,7 +716,7 @@ function drawAdd(){
   if($('newTx'))draft.text=$('newTx').value;
   if($('newA'))draft.aName=$('newA').value;
   const gs=draft.newA?[]:groupNames(draft.a);
-  $('panel').innerHTML=`<div class="tape"></div><h3>משימה חדשה${draft.day?` · יום ${DFULL[wkDays().findIndex(d=>isoD(d)===draft.day)]||''}`:''}</h3>
+  $('panel').innerHTML=`<div class="tape"></div><h3>משימה חדשה</h3>
     <form id="addForm"><input type="text" id="newTx" placeholder="מה צריך לעשות?" value="${esc(draft.text)}" autocomplete="off">
     <div class="lbl">תחום</div><div class="opts">${areas().map(A=>`<button type="button" class="opt ${A.id===draft.a&&!draft.newA?'on':''}" data-da="${esc(A.id)}">${nameHTML(A.name)}</button>`).join('')}<button type="button" class="opt ${draft.newA?'on':''}" data-danew="1">+ תחום חדש</button></div>
     ${draft.newA?`<input type="text" id="newA" placeholder="שם התחום, למשל לימודים" value="${esc(draft.aName||'')}" style="margin-top:12px" autocomplete="off">
@@ -795,13 +726,7 @@ function drawAdd(){
       ${gs.map(g=>`<button type="button" class="opt ${draft.g===g?'on':''}" data-dg="${esc(g)}">${esc(g)}</button>`).join('')}
       <button type="button" class="opt ${draft.newG?'on':''}" data-dnew="1">+ קטגוריה חדשה</button></div>
     ${draft.newG?`<input type="text" id="newG" placeholder="שם הקטגוריה, למשל שם חברה" style="margin-top:12px" autocomplete="off">`:''}
-    <div class="lbl">יום השבוע</div><div class="opts"><button type="button" class="opt ${!draft.day?'on':''}" data-dday="">בלי יום</button>${wkDays().map((d,i)=>`<button type="button" class="opt ${draft.day===isoD(d)?'on':''}" data-dday="${isoD(d)}">${DN[i]}</button>`).join('')}</div>
-    <div class="lbl">חוזרת?</div><div class="opts"><button type="button" class="opt ${!draft.rep?'on':''}" data-drep="">פעם אחת</button><button type="button" class="opt ${draft.rep?'on':''}" data-drep="w">↻ כל שבוע</button></div>
-    ${draft.rep?`<div class="lbl">יום קבוע</div><div class="opts"><button type="button" class="opt ${draft.fd==null?'on':''}" data-dfd="">בלי, אשבץ בעצמי</button>${DN.map((d,i)=>`<button type="button" class="opt ${draft.fd===i?'on':''}" data-dfd="${i}">${d}</button>`).join('')}</div>`:''}
     <div class="act"><button class="btn main" type="submit">הוספה</button></div></form>`;
-  $('panel').querySelectorAll('[data-dday]').forEach(b=>b.onclick=()=>{draft.day=b.dataset.dday||null;drawAdd()});
-  $('panel').querySelectorAll('[data-drep]').forEach(b=>b.onclick=()=>{draft.rep=b.dataset.drep||null;if(!draft.rep)draft.fd=null;drawAdd()});
-  $('panel').querySelectorAll('[data-dfd]').forEach(b=>b.onclick=()=>{draft.fd=b.dataset.dfd===''?null:+b.dataset.dfd;drawAdd()});
   $('panel').querySelectorAll('[data-da]').forEach(b=>b.onclick=()=>{draft.a=b.dataset.da;draft.newA=false;draft.g=null;draft.newG=false;drawAdd()});
   $('panel').querySelector('[data-danew]').onclick=()=>{draft.newA=true;draft.aIcon=draft.aIcon||'star';draft.g=null;draft.newG=false;drawAdd();setTimeout(()=>$('newA').focus(),30)};
   $('panel').querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{draft.aIcon=b.dataset.ic;drawAdd()});
@@ -818,8 +743,6 @@ async function saveNew(){
     newArea={id:uid(),name:n,icon:draft.aIcon||'star',order:areas().reduce((m,x)=>Math.max(m,x.order),0)+1};draft.a=newArea.id}
   const t=text?{id:uid(),t:text,a:draft.a,s:'todo',arch:false,order:nextOrder(),created:Date.now()}:null;
   if(t&&g)t.g=g;
-  if(t&&draft.day&&!(draft.rep&&draft.fd!=null)){t.day=draft.day;t.dayO=tasks.filter(x=>x.day===t.day).reduce((m,x)=>Math.max(m,x.dayO||0),0)+1}   // added from a long press on a day
-  if(t&&draft.rep){t.rep='w';t.wk=isoD(wkStart());if(draft.fd!=null){t.fd=draft.fd;t.day=fdDay(draft.fd);t.dayO=tasks.filter(x=>x.day===t.day).reduce((m,x)=>Math.max(m,x.dayO||0),0)+1}}   // weekly, maybe on a fixed day
   safe((async()=>{await ensureAreasStored();
     if(newArea){if(g&&!t)newArea.groups=[g];storedAreas.push(newArea);await store.putArea(newArea);if(tab!=='all'){tab=newArea.id;ls.set('tab',tab)}}
     else if(g&&!t){const A=storedAreas.find(x=>x.id===draft.a);if(A&&!groupNames(A.id).includes(g)){A.groups=[...groupNames(A.id),g];await store.putArea(A)}}
@@ -831,7 +754,7 @@ async function saveNew(){
 
 /* task menu */
 let delArm=false,newGE=false;
-function openTask(id){calOff=0;
+function openTask(id){
   const t=get(id);if(!t)return;delArm=false;newGE=false;$('panel').innerHTML='';
   const draw=()=>{
     const cur=$('edTx')?$('edTx').value:t.t, curN=$('edNote')?$('edNote').value:(t.n||'');
@@ -841,9 +764,6 @@ function openTask(id){calOff=0;
       <div class="lbl">תחום</div><div class="opts">${areas().map(A=>`<button type="button" class="opt ${t.a===A.id?'on':''}" data-ar="${esc(A.id)}">${nameHTML(A.name)}</button>`).join('')}</div>
       <div class="lbl">קטגוריה</div><div class="opts"><button type="button" class="opt ${!t.g?'on':''}" data-gr="">בלי</button>${gs.map(g=>`<button type="button" class="opt ${t.g===g?'on':''}" data-gr="${esc(g)}">${esc(g)}</button>`).join('')}</div>
       <div class="lbl">הערה</div><textarea id="edNote" rows="2" placeholder="הערה קצרה למשימה">${esc(curN)}</textarea>
-      ${calHTML(t)}
-      <div class="act"><button class="btn${t.rep==='w'?' main':''}" data-x="rep">${t.rep==='w'?'↻ חוזרת כל שבוע':'↻ לחזור כל שבוע'}</button></div>
-      ${t.rep==='w'?`<div class="lbl">יום קבוע</div><div class="opts"><button type="button" class="opt ${t.fd==null?'on':''}" data-fd="">בלי, אשבץ בעצמי</button>${DN.map((d,i)=>`<button type="button" class="opt ${t.fd===i?'on':''}" data-fd="${i}">${d}</button>`).join('')}</div>`:''}
       ${t.a?`<div class="act"><button class="btn" data-x="now">${t[BK_ON]?'הסרה מ־now':'הוספה ל־now'}</button></div>`:''}<div class="act" style="margin-top:10px">${t.a&&ARCHIVE?`<button class="btn" data-x="arch">`:'<button class="btn" data-x="arch" hidden>'}${t.arch?'החזרה מהארכיון':'העברה לארכיון'}</button><button class="btn del" data-x="del" style="flex:1">מחיקה</button></div>`;
     const P=$('panel');
     P.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{t.s=b.dataset.st;render();safe(store.patchTask(id,{s:t.s}));draw()});
@@ -851,10 +771,6 @@ function openTask(id){calOff=0;
     P.querySelectorAll('[data-gr]').forEach(b=>b.onclick=()=>{const g=b.dataset.gr||null;if((t.g||null)===g)return;if(g)t.g=g;else delete t.g;render();safe(store.putTask(t));draw()});
     P.querySelector('[data-x=arch]').onclick=()=>{onClose=null;commitText();setArch(id,!t.arch);$('sheet').classList.remove('open')};
     const nb=P.querySelector('[data-x=now]');if(nb)nb.onclick=()=>{toNow(t,!t[BK_ON]);draw()};
-    P.querySelectorAll('[data-dy]').forEach(b=>b.onclick=()=>{pickDay(t,b.dataset.dy||null);draw()});
-    P.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>{calOff=Math.max(0,calOff+ +b.dataset.cal);draw()});
-    P.querySelector('[data-x=rep]').onclick=()=>{const on=t.rep!=='w';if(on){t.rep='w';t.wk=isoD(wkStart())}else delete t.rep;render();safe(store.patchTask(t.id,on?{rep:'w',wk:t.wk}:{rep:null,fd:null}));if(!on)delete t.fd;draw()};
-    P.querySelectorAll('[data-fd]').forEach(b=>b.onclick=()=>{const v=b.dataset.fd===''?null:+b.dataset.fd;if(v==null){delete t.fd;render();safe(store.patchTask(t.id,{fd:null}))}else{t.fd=v;safe(store.patchTask(t.id,{fd:v}));setDay(t,fdDay(v),tasks.filter(x=>x.day===fdDay(v)).reduce((m,x)=>Math.max(m,x.dayO||0),0)+1)}draw()});
     P.querySelector('[data-x=del]').onclick=()=>{
       onClose=null;commitText();tasks=tasks.filter(x=>x.id!==id);$('sheet').classList.remove('open');render();safe(store.delTask(id));flash('נמחק');
     };
@@ -1074,7 +990,7 @@ function saveArea(){
 let editing=null, renderLater=false;
 function caretEnd(el){const r=document.createRange();r.selectNodeContents(el);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}
 function startEdit(li){
-  const tx=li.querySelector('.tx');if(!tx)return;tx.querySelectorAll('.nm,.rp').forEach(x=>x.remove());   // the ↻ (21.12.2026) and (now) mark is not part of the name
+  const tx=li.querySelector('.tx');if(!tx)return;tx.querySelectorAll('.nm').forEach(x=>x.remove());   // the (now) mark is not part of the name
   editing=li.dataset.id;tx.setAttribute('contenteditable','plaintext-only');
   if(tx.contentEditable!=='plaintext-only')tx.setAttribute('contenteditable','true');
   tx.focus();caretEnd(tx);
@@ -1082,7 +998,7 @@ function startEdit(li){
 function endEdit(tx,{keep}={}){
   const id=editing;editing=null;tx.removeAttribute('contenteditable');
   const t=get(id);if(!t)return;
-  const v=tx.innerText.replace(/↻/g,'').replace(/\s+/g,' ').trim();
+  const v=tx.innerText.replace(/\s+/g,' ').trim();
   if(t.fresh){delete t.fresh;
     if(v){t.t=v;safe(store.putTask(t))}else tasks=tasks.filter(x=>x.id!==id)}
   else if(!v){tasks=tasks.filter(x=>x.id!==id);safe(store.delTask(id))}
@@ -1116,10 +1032,8 @@ document.addEventListener('keydown',e=>{
   if(onBoard){const co=cur[BK_O]||0,nx=tasks.filter(x=>x[BK_ON]&&!x.arch&&(up?(x[BK_O]||0)<co:(x[BK_O]||0)>co)).sort((a,b)=>up?b[BK_O]-a[BK_O]:a[BK_O]-b[BK_O])[0];
     n[BK_ON]=true;n[BK_O]=nx?(co+nx[BK_O])/2:co+(up?-1:1);
     if(cur[BK_B]){const [ba,bg]=cur[BK_B].split('|');n[BK_B]=cur[BK_B];n.a=ba;if(bg!=null)n.g=bg}}   // a new line inside a block stays in it
-  const wkD=tx.closest('#wkb [data-day]'),onWk=!onBoard&&tx.closest('#wkb');   // Enter on the weekly board: the new task goes on the same day, right after (21.12.2026)
-  if(onWk){if(wkD){n.day=wkD.dataset.day;n.dayO=(cur.day===n.day?cur.dayO||0:0)+(up?-0.5:0.5)}else if(cur.wkp)n.wkp=cur.wkp}
   tasks.push(n);renderLater=false;render();
-  const li=document.querySelector(`${onWk?'#wkb ':''}li.task[data-id="${n.id}"]`)||document.querySelector(`li.task[data-id="${n.id}"]`);
+  const li=document.querySelector(`li.task[data-id="${n.id}"]`);
   if(li)startEdit(li);
   // Enter on the board adds a task that lives only on the board
   // a new task is stored only once it has text (on Enter or when leaving it)
@@ -1195,144 +1109,6 @@ document.addEventListener('scroll',()=>closeRA(),{passive:true});
   document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest(ed))vp.content=held},true);
   const rel=()=>{const a=document.activeElement;if(!a||!a.matches('input,textarea,[contenteditable="true"]'))vp.content=free};
   document.addEventListener('pointerup',()=>setTimeout(rel,900),true);document.addEventListener('focusout',()=>setTimeout(rel,350))}
-/* ---------- the weekly board (18.12.2026): tasks that come back every week, and a day for each task ---------- */
-const pad2=n=>String(n).padStart(2,'0'),isoD=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
-function wkStart(d=new Date()){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-x.getDay());return x}
-function wkDays(off=0){const s0=wkStart();s0.setDate(s0.getDate()+7*off);return [...Array(7)].map((_,i)=>{const d=new Date(s0);d.setDate(s0.getDate()+i);return d})}
-const DN=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'],DFULL=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
-let wkView=ls.get('wkView','list'),wkSel=null,wkOff=0;   // wkOff: weeks away from this one, while paging
-const fdDay=i=>isoD(wkDays()[i]);   // this week's date of a fixed weekday
-/* a new week: weekly tasks go back to "to schedule", open again; a one-off task's old day is dropped */
-function rollWeek(){if(mode!=='db')return;const W=isoD(wkStart());
-  for(const t of tasks){if(t.arch)continue;
-    if(t.rep==='w'&&t.wk!==W){const pl=t.plan||{},p={wk:W,day:pl[W]||(t.fd!=null?fdDay(t.fd):null)};if(t.plan){const k=Object.keys(pl).filter(x=>x>W);p.plan=k.length?Object.fromEntries(k.map(x=>[x,pl[x]])):null}if(t.wk&&t.s==='done')p.hist=[...(t.hist||[]),t.day||t.wk].slice(-104);if(t.wk&&t.s!=='todo')p.s='todo';
-      Object.assign(t,p);if(!t.day)delete t.day;if(!t.plan)delete t.plan;replaying=true;safe(store.patchTask(t.id,p));replaying=false}
-    else if(t.rep!=='w'&&t.day&&t.day<W){delete t.day;replaying=true;safe(store.patchTask(t.id,{day:null}));replaying=false}}}
-function wkLI(t){const st=STATUS.find(x=>x[0]===t.s)||STATUS[0],A=areaOf(t.a);
-  return `<li class="task s-${st[0]}" data-id="${esc(t.id)}" style="--sc:${st[2]}"><button class="chkb" data-act="cycle" aria-label="סטטוס: ${st[1]}">${CHK}</button>
-    <div class="txw"><div class="tx">${esc(t.t)}${t.rep==='w'?'<span class="rp">↻</span>':''}</div>${noteLine(t,true)}<div class="from">${tab==='all'&&A?nameHTML(A.name):''}${t.g?(tab==='all'&&A?' · ':'')+esc(t.g):''}${t.rep==='w'?((tab==='all'&&A)||t.g?' · ':'')+'כל שבוע':''}</div></div>
-    <button class="dm" data-act="dmenu" aria-label="אפשרויות">⋯</button></li>`}
-function wkHTML(){
-  const W=wkDays(wkOff),today=isoD(new Date()),inA=t=>!t.arch&&(tab==='all'||t.a===tab);
-  const cur=wkOff===0,pool=cur?tasks.filter(t=>inA(t)&&t.rep==='w'&&!t.day):[];const reps=tasks.filter(t=>inA(t)&&t.rep==='w').sort((a,b)=>(a.order||0)-(b.order||0));
-  const onDay=d=>tasks.filter(t=>inA(t)&&t.day===d).sort((a,b)=>(a.dayO||0)-(b.dayO||0));
-  const ws=isoD(W[0]),pd=t=>(t.plan||{})[ws];
-  const gh=(t,dn)=>wkLI({...t,s:dn?'done':'todo'}).replace('<li class="task','<li class="task wk-gh').replace('data-act="cycle"','tabindex="-1"');   // a weekly task in another week looks like any task there
-  const ghDay=(d,i)=>wkOff>0?reps.filter(t=>pd(t)?pd(t)===d:t.fd===i).map(t=>gh(t)).join(''):wkOff<0?reps.filter(t=>(t.hist||[]).includes(d)).map(t=>gh(t,1)).join(''):'';   // later weeks: fixed days to come; earlier weeks: what was done
-  const a=W[0],z=W[6],rng=a.getMonth()===z.getMonth()?`${a.getDate()}–${z.getDate()}.${z.getMonth()+1}`:`${a.getDate()}.${a.getMonth()+1}–${z.getDate()}.${z.getMonth()+1}`;
-  const anyRep=tasks.some(t=>inA(t)&&t.rep==='w');
-  const once=wkOff<0?[]:tasks.filter(t=>inA(t)&&t.rep!=='w'&&t.wkp&&!t.day&&(cur?t.wkp<=ws:t.wkp===ws)).sort((a,b)=>(a.order||0)-(b.order||0));   // one-offs waiting in this week's row; an earlier week's carry on to this one
-  const later=wkOff>0?reps.filter(t=>!pd(t)&&t.fd==null):[];
-  const chip=t=>`<li class="task wk-chip" data-id="${esc(t.id)}">${esc(t.t)}${t.rep==='w'?'<span class="rp">↻</span>':''}</li>`,top=a=>`<div class="wk-pool wk-top${a.length?'':' wk-empty'}" data-day=""><span class="wk-tl">לשבץ:</span><ul class="wkl wk-chips">${a.map(chip).join('')}${a.length?'':'<span class="wk-eh">משחררים כאן</span>'}</ul></div>`;   // weekly tasks still to place: one row of chips above the days (19.12.2026)
-  const poolH=wkOff<0?'':top(cur?[...pool,...once]:[...later,...once]);   // an empty row shows only while dragging
-  let h=`<section class="sec nowb wkb${bfold.wk?' col':''}" id="wkb">${bfBtn('wk')}<button class="rn-b" data-act="rnote" aria-label="משימות חוזרות">↻</button><div class="wk-tg"><button data-act="wkv" data-v="list" class="${wkView==='list'?'on':''}" aria-label="כל הימים">☰</button><button data-act="wkv" data-v="strip" class="${wkView==='strip'?'on':''}" aria-label="פס ימים">▦</button></div>
-    <div class="wk-t">${['last week','this week','next week'][wkOff+1]||'week'}${bfold.wk?`<span class="bcnt">${(a=>[a?bfN(a,'משובצת אחת','משובצות'):'',pool.length?pool.length+' לשבץ':''].filter(Boolean).join(' · ')||'ריק')(W.reduce((m,d)=>m+onDay(isoD(d)).length,0))}</span>`:''}</div><div class="wk-sub"><button class="wk-ar" data-act="wkp" data-d="-1" aria-label="השבוע הקודם"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><span dir="ltr">${rng}</span><button class="wk-ar" data-act="wkp" data-d="1" aria-label="השבוע הבא"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>${cur?'':' <button class="wk-now" data-act="wkp" data-d="0">לשבוע הנוכחי</button>'}${cur&&wkView==='list'?' · גוררים משימה ליום':''}</div>`;
-  if(wkView==='strip'){const sel=wkSel&&W.some(d=>isoD(d)===wkSel)?wkSel:W.some(d=>isoD(d)===today)?today:isoD(W[0]),si=W.findIndex(d=>isoD(d)===sel);
-    h+=poolH+`<div class="wk-strip">${W.map((d,i)=>{const k=isoD(d);return `<div class="wk-c${k===sel?' on':''}${k===today?' today':''}${onDay(k).length||ghDay(k,i)?'':' no'}" data-act="wkd" data-day="${k}"><b>${DN[i]}</b><span>${d.getDate()}.${d.getMonth()+1}</span><i></i></div>`}).join('')}</div>
-      <div class="wk-d1" data-day="${sel}"><ul class="wkl">${onDay(sel).map(wkLI).join('')}${ghDay(sel,si)}</ul></div>`}
-  else h+=poolH+W.map((d,i)=>{const k=isoD(d),L=onDay(k);return `<div class="wk-d${k===today?' today':''}${k<today?' past':''}" data-day="${k}"><div class="wk-dh"><b>${DN[i]}</b><span>${d.getDate()}.${d.getMonth()+1}</span></div><ul class="wkl">${(L.map(wkLI).join('')+ghDay(k,i))||'<li class="wk-e"></li>'}</ul></div>`}).join('');
-  return h+'</section>'}
-
-/* the task menu's calendar: four weeks from this one, paged; a weekly task in a later week is planned there (19.12.2026) */
-let calOff=0;
-const MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
-function wkLabel(k){const n=Math.round((wkStart(new Date(k+'T12:00'))-wkStart())/6048e5);return n===0?'השבוע':n===1?'שבוע הבא':n===2?'בעוד שבועיים':n>2?`בעוד ${n} שבועות`:'עבר'}
-function calHTML(t){const s0=wkStart();s0.setDate(s0.getDate()+28*calOff);const today=isoD(new Date()),cw=wkDays().map(isoD),pl=t.plan||{},pv=Object.values(pl);
-  const ds=[...Array(28)].map((_,i)=>{const d=new Date(s0);d.setDate(s0.getDate()+i);return d}),a=ds[0],z=ds[27];
-  const hd=a.getMonth()===z.getMonth()?`${MONTHS[a.getMonth()]} ${a.getFullYear()}`:`${MONTHS[a.getMonth()]}${a.getFullYear()!==z.getFullYear()?' '+a.getFullYear():''} – ${MONTHS[z.getMonth()]} ${z.getFullYear()}`;
-  const on=k=>t.rep==='w'?(cw.includes(k)?t.day===k:pv.includes(k)):t.day===k;
-  const dd=k=>{const d=new Date(k+'T12:00');return `יום ${DFULL[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}`};
-  const day=t.day&&(t.rep!=='w'||cw.includes(t.day))?t.day:null,more=t.rep==='w'?pv.filter(k=>k>cw[6]).sort():[];
-  const txt=(day?`${dd(day)} · ${wkLabel(day)}`:'בלי יום')+(more.length?` · מתוכנן גם: ${more.map(k=>k.slice(8)*1+'.'+k.slice(5,7)*1).join(', ')}`:'');
-  return `<div class="lbl">מתי</div><div class="cal"><div class="mh"><button type="button" data-cal="-1" aria-label="קודם"${calOff<=0?' disabled':''}><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><span>${hd}</span><button type="button" data-cal="1" aria-label="הבא"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button></div><div class="g">${DN.map(d=>`<i>${d}</i>`).join('')}${ds.map(d=>{const k=isoD(d),ps=k<today;return `<button type="button" class="${ps?'ps':''}${k===today?' td':''}${on(k)?' on':''}"${ps?' disabled':` data-dy="${k}"`}>${d.getDate()}</button>`}).join('')}</div></div><div class="cal-f"><span>${txt}</span>${day?'<button type="button" class="opt" data-dy="">בלי יום</button>':''}</div>`}
-function pickDay(t,k){const o=wkOff;wkOff=0;const cw=wkDays().map(isoD);
-  if(t.rep==='w'&&k&&!cw.includes(k)){const ws=isoD(wkStart(new Date(k+'T12:00')));setPlan(t,ws,(t.plan||{})[ws]===k?null:k)}
-  else setDay(t,k,k?tasks.filter(x=>x.day===k).reduce((m,x)=>Math.max(m,x.dayO||0),0)+1:undefined);
-  wkOff=o;render()}
-
-
-/* dropped on a week's "לשבץ" row: a weekly task just loses its day; any other: once, or every week (19.12.2026) */
-['pointerup','touchend','touchcancel'].forEach(k=>document.addEventListener(k,()=>setTimeout(()=>document.body.classList.remove('wkdrag'),0),true));
-function askPop(title,body,btns){const z=document.createElement('div');z.className='qp';
-  z.innerHTML=`<div class="qp-c"><h3>${title}</h3><p>${body}</p>${btns.map((b,i)=>`<button type="button" data-i="${i}" class="${i===0?'on':i===btns.length-1?'qx':''}">${b}</button>`).join('')}</div>`;
-  document.body.append(z);return new Promise(r=>{z.onclick=e=>{const b=e.target.closest('button');if(b||e.target===z){z.remove();r(b?+b.dataset.i:-1)}}})}
-function poolDrop(t){if(t.rep==='w'){setDay(t,null);return}
-  const W=wkDays(wkOff),ws=isoD(W[0]),a=W[0],z=W[6],rng=a.getMonth()===z.getMonth()?`${a.getDate()}–${z.getDate()}.${z.getMonth()+1}`:`${a.getDate()}.${a.getMonth()+1}–${z.getDate()}.${z.getMonth()+1}`;
-  askPop('לשבץ',`«${esc(t.t)}»`,[`פעם אחת<small>בשבוע <span dir="ltr">${rng}</span></small>`,'↻ קבוע<small>חוזרת כל שבוע</small>','ביטול']).then(i=>{const p={};
-    if(i===0||i===1){if(t.day){delete t.day;p.day=null}}
-    if(i===0){t.wkp=ws;p.wkp=ws}
-    else if(i===1){t.rep='w';t.wk=isoD(wkStart());p.rep='w';p.wk=t.wk;if(t.wkp){delete t.wkp;p.wkp=null}}
-    render();if(Object.keys(p).length)safe(store.patchTask(t.id,p))})}
-function setPlan(t,ws,day){const pl={...(t.plan||{})};if(day)pl[ws]=day;else delete pl[ws];const v=Object.keys(pl).length?pl:null;if(v)t.plan=v;else delete t.plan;render();safe(store.patchTask(t.id,{plan:v}))}
-function setDay(t,day,o){if(t.rep==='w'&&wkOff!==0){const ws=isoD(wkDays(wkOff)[0]);if(wkOff>0)setPlan(t,ws,day&&wkDays(wkOff).some(d=>isoD(d)===day)?day:null);else render();return}   // a later week: plan it
-  if(day&&t.rep==='w'&&!wkDays().some(d=>isoD(d)===day)){flash('משימה שבועית משבצים בשבוע הנוכחי. ליום קבוע: ⋯ ← יום קבוע');render();return}const p={};if((t.day||null)!==(day||null)){if(day)t.day=day;else delete t.day;p.day=day||null}if(day&&t.wkp){delete t.wkp;p.wkp=null}
-  if(o!=null&&o!==t.dayO){t.dayO=o;p.dayO=o}if(t.rep==='w'&&t.wk!==isoD(wkStart())){t.wk=isoD(wkStart());p.wk=t.wk}
-  render();if(Object.keys(p).length)safe(store.patchTask(t.id,p))}
-
-/* ---------- the recurring-tasks note: every weekly task of this week, scheduled or not (19.12.2026) ---------- */
-let rnPick=null;
-function openRN(){rnPick=null;closeRN();document.body.insertAdjacentHTML('beforeend','<div class="rn-bg" id="rnbg"></div><div class="rn" id="rn" role="dialog" aria-label="משימות חוזרות"></div>');
-  $('rnbg').onclick=closeRN;$('rn').onclick=rnClick;drawRN()}
-function closeRN(){['rn','rnbg'].forEach(i=>{const e=$(i);if(e)e.remove()})}
-function drawRN(){const N=$('rn');if(!N)return;const W=wkDays(),ks=W.map(isoD),today=isoD(new Date());
-  const R=tasks.filter(t=>t.rep==='w'&&!t.arch),on=t=>t.day&&ks.includes(t.day);
-  const sch=R.filter(on).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:(a.dayO||0)-(b.dayO||0)),un=R.filter(t=>!on(t)).sort((a,b)=>(a.order||0)-(b.order||0));
-  const dn=R.filter(t=>t.s==='done').length,C=2*Math.PI*22,pct=R.length?dn/R.length:0;
-  const ic=t=>{const A=areaOf(t.a);return `<span class="ic">${icon(A&&A.icon)}</span>`},nm=t=>{const A=areaOf(t.a);return A?esc(A.name):''};
-  const pk=t=>rnPick!==t.id?'':`<div class="rn-pk">${W.map((d,i)=>`<button data-rd="${ks[i]}" class="${t.day===ks[i]?'on':''}${ks[i]<today?' past':''}">${DN[i]}<small>${d.getDate()}.${d.getMonth()+1}</small></button>`).join('')}</div>`;
-  const li=t=>{const i=ks.indexOf(t.day),d=W[i];return `<li class="${t.s==='done'?'dn':''}" data-rid="${esc(t.id)}"><button class="dy" data-rp="1" aria-label="להחליף יום"><b>${DN[i]}</b><small>${d.getDate()}.${d.getMonth()+1}</small></button>${ic(t)}<span class="tt"><b>${esc(t.t)}</b><span class="ar">${nm(t)}${t.fd!=null?'<span class="pin">קבוע</span>':''}</span></span><span class="ok ${t.s==='prog'?'prog':t.s==='done'?'':'todo'}">${t.s==='done'?'✓':''}</span>${pk(t)}</li>`};
-  const ui=t=>`<li data-rid="${esc(t.id)}">${ic(t)}<span class="tt"><b>${esc(t.t)}</b><span class="ar">${nm(t)}</span></span><button class="go" data-rp="1">לשבץ</button>${pk(t)}</li>`;
-  N.innerHTML=`<button class="rn-x" data-rx="1" aria-label="סגירה">✕</button><div class="rn-hd"><div class="rn-ring"><svg viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="27" cy="27" r="22" fill="none" stroke="var(--s-prog)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}"/></svg><b>${dn}/${R.length}</b></div><div><div class="rn-t">משימות חוזרות</div><div class="rn-s">${R.length?`${sch.length} שובצו · ${un.length} מחכות לשיבוץ`:'עוד אין משימות חוזרות'}</div></div></div>`+
-    (R.length?(sch.length?`<div class="rn-h">השבוע</div><ul>${sch.map(li).join('')}</ul>`:'')+(un.length?`<div class="rn-h">מחכות לשיבוץ</div><ul>${un.map(ui).join('')}</ul>`:''):`<div class="rn-e">משימה שחוזרת כל שבוע: ⋯ ← ↻ לחזור כל שבוע</div>`)}
-function rnClick(e){const x=e.target;if(x.closest('[data-rx]')){closeRN();return}
-  const pb=x.closest('[data-push]');if(pb){setPush(pb.dataset.push==='on');return}
-  const L=x.closest('li[data-rid]');if(!L)return;const t=get(L.dataset.rid);if(!t)return;
-  const d=x.closest('[data-rd]');if(d){const o=wkOff;wkOff=0;setDay(t,d.dataset.rd);wkOff=o;rnPick=null;render();drawRN();return}
-  if(x.closest('[data-rp]')){rnPick=rnPick===t.id?null:t.id;drawRN();return}
-  closeRN();openTask(t.id)}
-const wkTarget=ev=>{const b=$('wkb');if(!b)return null;const r=b.getBoundingClientRect();if(ev.clientY<r.top||ev.clientY>r.bottom||ev.clientX<r.left||ev.clientX>r.right)return null;
-  return [...b.querySelectorAll('[data-day]')].find(x=>{const q=x.getBoundingClientRect();return ev.clientX>=q.left&&ev.clientX<=q.right&&ev.clientY>=q.top&&ev.clientY<=q.bottom})||null};
-const wkMark=el=>document.querySelectorAll('#wkb .drop').forEach(x=>{if(x!==el)x.classList.remove('drop')})||(el&&el.classList.add('drop'));
-/* a tap on a day's white card or empty space also opens a new task for that day, like + in the lists (21.12.2026) */
-document.addEventListener('click',e=>{if(page!=='main'||Date.now()-dragEnd<400||document.body.classList.contains('wkdrag'))return;
-  const D=e.target.closest('#wkb .wk-d1')||(e.target.closest('#wkb .wk-d .wkl')&&e.target.closest('#wkb .wk-d'));if(!D||!D.dataset.day||e.target.closest('li.task,button,[data-act]'))return;
-  openAdd(tab==='all'?null:tab);draft.day=D.dataset.day;drawAdd()});
-/* a long press on a day (not on a task) opens a new task for that day (18.12.2026) */
-document.addEventListener('pointerdown',e=>{
-  const D=e.target.closest('#wkb .wk-d,#wkb .wk-c,#wkb .wk-d1');if(!D||e.target.closest('li.task,button'))return;
-  const sx=e.clientX,sy=e.clientY;
-  const timer=setTimeout(()=>{done();dragEnd=Date.now();try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}openAdd(tab==='all'?null:tab);draft.day=D.dataset.day;drawAdd()},450);
-  const mv=ev=>{if(MV(ev,sx,sy))done()},done=()=>{clearTimeout(timer);document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',done);document.removeEventListener('pointercancel',done)};
-  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',done);document.addEventListener('pointercancel',done);
-});
-/* inside the weekly board: a long press (or a mouse drag) moves a task to another day, back to "to schedule", or off the board */
-document.addEventListener('pointerdown',e=>{
-  const li=e.target.closest('#wkb li.task');if(!li||e.target.closest('.chkb,.dm'))return;
-  const sx=e.clientX,sy=e.clientY;let active=false,mv=false,tg=null,out=false;
-  const go=()=>{active=true;document.body.classList.add('wkdrag');li.classList.add('dragging');li.style.touchAction='none';lift(li);li._sx=sx+scrollX;li._sy=sy+scrollY;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},timer=setTimeout(go,380);
-  const fol=ev=>{if(ev.clientY<70)scrollBy(0,-12);else if(ev.clientY>innerHeight-70)scrollBy(0,12);
-    li.style.transform='none';const r=li.getBoundingClientRect();
-    li.style.transform=`translate(${ev.clientX+scrollX-li._sx-(r.left+scrollX-li._p0.x)}px,${ev.clientY+scrollY-li._sy-(r.top+scrollY-li._p0.y)}px) scale(1.03)`};
-  const move=ev=>{
-    if(!active){if(MV(ev,sx,sy)){if(e.pointerType==='mouse'){clearTimeout(timer);go()}else cancel()}return}
-    ev.preventDefault();if(!mv&&MV(ev,sx,sy))mv=true;
-    tg=wkTarget(ev);const t=get(li.dataset.id);
-    out=!tg&&!$('wkb').contains(document.elementFromPoint(ev.clientX,ev.clientY));$('wkb').classList.toggle('out',out);wkMark(tg);fol(ev)};
-  const pc=()=>{if(!active)cancel()};
-  const cancel=()=>{clearTimeout(timer);if(touchDrag&&touchDrag.id===timer)touchDrag=null;document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',pc)};
-  touchDrag={move,end:()=>up(),on:()=>active,id:timer};
-  const up=()=>{cancel();if(!active)return;active=false;li.classList.remove('dragging');li.style.touchAction='';dragEnd=Date.now();wkMark(null);const B=$('wkb');B&&B.classList.remove('out');
-    const t=get(li.dataset.id);if(!t){settle(li);return}
-    if(!mv){settle(li);openTask(t.id);return}
-    if(tg){const day=tg.dataset.day;let o=null;if(day){const L=tasks.filter(x=>x.day===day&&x.id!==t.id).sort((a,b)=>(a.dayO||0)-(b.dayO||0));
-        const y=li.getBoundingClientRect().top+li.offsetHeight/2,ix=[...tg.querySelectorAll('li.task')].filter(x=>x!==li).findIndex(x=>{const q=x.getBoundingClientRect();return y<q.top+q.height/2});
-        const at=ix<0?L.length:ix,po=at>0?L[at-1].dayO||0:null,no=at<L.length?L[at].dayO||0:null;o=po==null&&no==null?0:po==null?no-1:no==null?po+1:(po+no)/2}
-      settle(li,()=>day?setDay(t,day,o):poolDrop(t));return}
-    if(out){settle(li,()=>{if(t.wkp){delete t.wkp;safe(store.patchTask(t.id,{wkp:null}))}setDay(t,null)});return}   // off the board: no day (a weekly task waits in "to schedule")
-    settle(li)};
-  document.addEventListener('pointermove',move,{passive:false});
-  document.addEventListener('pointerup',up);document.addEventListener('pointercancel',pc);
-});
 /* ---------- fold now / this week, on this device (18.12.2026) ---------- */
 let bfold=ls.get('bfold',{});
 const BF_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>';
@@ -1367,12 +1143,11 @@ function flipInsert(box,el,ref){
 function settle(el,then){el.style.transition='transform .18s ease';el.style.transform='';setTimeout(()=>{el.style.transition='';then&&then()},190)}
 document.addEventListener('pointerdown',e=>{
   const li=e.target.closest('li.task');
-  if(li&&li.closest('#wkb'))return;   // the weekly board has its own drag
   if(!li||page==='arch'||e.target.closest('.chkb,.more,.restore,.dm,[contenteditable]'))return;
   const ul=li.parentNode;let active=false,reveal=null,raW0=0;const sx=e.clientX,sy=e.clientY;
   if(!e.target.closest('.ra'))closeRA(li);
-  const inNow=ul.classList.contains('nowlist'), board=$('nowb');let over=false,origNext=null,swiping=false,sdx=0,mv=false,out=false,wkT=null;
-  const go=()=>{active=true;document.body.classList.add('wkdrag');origNext=li.nextElementSibling;if(!inNow)looseSlots();li.classList.add('dragging');li.style.touchAction='none';lift(li);li._sx=sx+scrollX;li._sy=sy+scrollY;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},timer=setTimeout(go,380);
+  const inNow=ul.classList.contains('nowlist'), board=$('nowb');let over=false,origNext=null,swiping=false,sdx=0,mv=false,out=false;
+  const go=()=>{active=true;origNext=li.nextElementSibling;if(!inNow)looseSlots();li.classList.add('dragging');li.style.touchAction='none';lift(li);li._sx=sx+scrollX;li._sy=sy+scrollY;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},timer=setTimeout(go,380);
   const move=ev=>{
     if(reveal){ev.preventDefault();reveal.style.width=Math.max(0,Math.min(RA_W+30,raW0+ev.clientX-sx))+'px';return}
     if(swiping){ev.preventDefault();sdx=ev.clientX-sx;li.style.transform=`translateX(${sdx}px)`;li.style.opacity=Math.max(.2,1-Math.abs(sdx)/260);return}
@@ -1381,7 +1156,6 @@ document.addEventListener('pointerdown',e=>{
       if(!inNow&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){clearTimeout(timer);reveal=raOf(li);raW0=reveal.offsetWidth;reveal.style.transition='none';return}
       if(Math.abs(dx)>8||Math.abs(dy)>8){if(e.pointerType==='mouse'){clearTimeout(timer);go()}else cancel()}return}
     ev.preventDefault();if(!mv&&MV(ev,sx,sy))mv=true;
-    wkT=wkTarget(ev);wkMark(wkT);if(wkT){if(board)board.classList.remove('drop');over=false;out=false;li.style.opacity='';follow(li,ev,false);return}   // over a day of the weekly board
     if(board&&!inNow){const r=board.getBoundingClientRect();over=ev.clientY<r.bottom-8;board.classList.toggle('drop',over)}
     if(inNow&&board){const r=board.getBoundingClientRect();out=ev.clientY>r.bottom+10||ev.clientY<r.top-10;li.style.opacity=out?.55:''}
       if(!inNow){const ch=[...document.querySelectorAll('#root section.sec.closed[data-area]')].find(S=>{const r=S.getBoundingClientRect();return r.height&&ev.clientY>=r.top&&ev.clientY<r.bottom});   // over a folded area: drop into it (21.12.2026)
@@ -1407,7 +1181,6 @@ document.addEventListener('pointerdown',e=>{
       return}
     cancel();if(!active)return;active=false;
     li.classList.remove('dragging');li.style.touchAction='';dragEnd=Date.now();
-    if(wkT&&mv){const day=wkT.dataset.day,t2=get(li.dataset.id);wkMark(null);document.querySelectorAll('.gblk.tmp').forEach(x=>x.remove());if(li.nextElementSibling!==origNext)flipInsert(ul,li,origNext);settle(li,()=>{if(t2)day?setDay(t2,day,tasks.filter(x=>x.day===day).reduce((m,x)=>Math.max(m,x.dayO||0),0)+1):poolDrop(t2)});return}   // dropped on a day
     if(!mv){document.querySelectorAll('.gblk.tmp').forEach(x=>x.remove());settle(li);const t0=get(li.dataset.id);
       if(inNow){if(t0)t0.a?openNowChoice(t0):openTask(t0.id)}else if(t0){closeRA();openTask(t0.id)}return}   // a long press opens what ⋯ opens (a task with no area on now: the task menu, to file it); a swipe shows ⋯ and the bin (16.12.2026)
     if(inNow&&out){li.style.opacity='';const t1=get(li.dataset.id);settle(li,()=>{if(!t1)return;if(t1.a)toNow(t1,false);else{render();openNowChoice(t1)}});return}   // dragged off the board: back to the list
@@ -1443,7 +1216,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('li.task,li.ovt,
 document.addEventListener('pointerdown',e=>{
   const li=page==='ov'&&e.target.closest('li.ovt');if(!li||e.target.closest('.chkb'))return;
   const sx=e.clientX,sy=e.clientY;let active=false,mv=false;
-  const go=()=>{active=true;document.body.classList.add('wkdrag');li.classList.add('dragging');li.style.touchAction='none';lift(li);li._sx=sx+scrollX;li._sy=sy+scrollY;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},timer=setTimeout(go,380);
+  const go=()=>{active=true;li.classList.add('dragging');li.style.touchAction='none';lift(li);li._sx=sx+scrollX;li._sy=sy+scrollY;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},timer=setTimeout(go,380);
   const fol=ev=>{if(ev.clientY<70)scrollBy(0,-12);else if(ev.clientY>innerHeight-70)scrollBy(0,12);
     li.style.transform='none';const r=li.getBoundingClientRect();
     li.style.transform=`translate(${ev.clientX+scrollX-li._sx-(r.left+scrollX-li._p0.x)}px,${ev.clientY+scrollY-li._sy-(r.top+scrollY-li._p0.y)}px) scale(1.03)`};
@@ -1542,7 +1315,7 @@ if(token&&cached){tasks=cached.tasks||[];storedAreas=cached.areas||null;mode='db
 else if(!token)mode='auth';
 render();
 async function boot(){
-  try{await pull();adopt(remote);mode='db';fixRp();
+  try{await pull();adopt(remote);mode='db';
     if(storedAreas&&storedAreas.length){replaying=true;areas().forEach(A=>syncGroups(A.id));replaying=false}
     replaying=true;mergeAnow();replaying=false;
     render();if(pending.length)flush()}
@@ -1595,39 +1368,6 @@ const NC=["#2f4b7c", "#7d8fb0", "#4f6a99", "#a9b6cc", "#3d4f6e", "#8fa1c0", "#6f
 function ncOf(aid){const A=areaOf(aid);if(!A||A.nc==='none')return null;if(A.nc)return A.nc;if(!NC_AUTO)return null;const i=areas().findIndex(x=>x.id===aid);return i<0?null:NC[i%4]}
 function applyNC(){document.querySelectorAll('#nowb li.task').forEach(li=>{const t=get(li.dataset.id),c=t&&t.a?ncOf(t.a):null;if(!c)return;li.style.setProperty('--sc',c);const tx=li.querySelector('.tx');if(tx)tx.style.color=c})}
 {const r1=render;render=function(...a){const x=r1.apply(this,a);try{applyNC()}catch(e){}return x}}
-
-/* ---------- a notification when a weekly task is not scheduled this week (22.12.2026); sent by a weekly job in tasks-data ---------- */
-const VAPID='BOqCKn12rCMbGmfUtonJsP7URm9nyMfW3XFIpoIirvA47FHgoFxUMTlX6xcgQBOZIoGHNv1EDFf1OFEEywQccHM';
-const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
-const pushOn=()=>ls.get('pushOn',false)&&pushOK()&&Notification.permission==='granted';
-function pushRow(){
-  if(!pushOK())return `<div class="rn-push"><span>🔔 כדי לקבל תזכורת על משימות חוזרות שלא שובצו, צריך להוסיף את האפליקציה למסך הבית (שיתוף ← הוספה למסך הבית) ולפתוח אותה משם.</span></div>`;
-  return pushOn()?`<div class="rn-push on"><span>🔔 התראה פעילה: כשיש משימה חוזרת שלא שובצה השבוע</span><button data-push="off">כיבוי</button></div>`
-    :`<div class="rn-push"><span>🔔 לקבל התראה כשיש משימה חוזרת שלא שובצה השבוע</span><button data-push="on">להפעיל</button></div>`}
-const u8=b=>{const r=atob((b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
-function pushOp(op){pending.push(op);ls.set('pending',pending);clearTimeout(flushT);flushT=setTimeout(flush,300)}
-async function setPush(on){
-  try{const pp=on?Notification.requestPermission():null;const reg=await navigator.serviceWorker.ready;
-    if(!on){const s=await reg.pushManager.getSubscription();if(s){pushOp({k:'push',v:{endpoint:s.endpoint},off:true});await s.unsubscribe()}ls.set('pushOn',false);drawRN();flash('ההתראות כובו');return}
-    const p=await pp;if(p!=='granted'){flash('ההתראות חסומות בהגדרות הטלפון');return}
-    const s=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
-    pushOp({k:'push',v:s.toJSON()});ls.set('pushOn',true);ls.set('pushAsk',0);drawRN();flash('ההתראות הופעלו')}
-  catch(e){console.error(e);flash('לא הצלחתי להפעיל התראות')}}
-/* the notification opens the app with ?rn: show the recurring-tasks note once the tasks are in */
-{let wantRN=new URLSearchParams(location.search).has('rn');if(wantRN)history.replaceState(null,'',location.pathname);
-  const r2=render;render=function(...a){const x=r2.apply(this,a);if(wantRN&&mode==='db'){wantRN=false;setTimeout(openRN,300)}return x}}
-
-/* asks once to turn notifications on (22.12.2026, option B); "אחר כך" asks again in 3 days */
-const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-function pushAsk(){
-  if(pushOn()||document.querySelector('.tz,.qp,#rn,.pa-bg,#sheet.open'))return;
-  const last=ls.get('pushAsk',0);if(last<0||Date.now()-last<3*864e5)return;
-  const ios=!pushOK()&&isIOS&&!standalone;if(!pushOK()&&!ios)return;
-  const z=document.createElement('div');z.className='pa-bg';
-  z.innerHTML=`<div class="pa-c"><h3><span class="nw">חדש!</span> התראות לטלפון</h3><p>🔔 כשיש משימה חוזרת שלא שובצה השבוע, תקבל התראה. לחיצה עליה פותחת את המשימות החוזרות.${ios?'<br><br>כדי להפעיל, צריך לפתוח את האפליקציה מהאייקון במסך הבית.':''}</p><div class="pa-b">${ios?'<button class="y" data-pa="n">הבנתי</button>':'<button class="y" data-pa="y">להפעיל</button><button class="n" data-pa="n">אחר כך</button>'}</div></div>`;
-  document.body.append(z);
-  z.onclick=e=>{const b=e.target.closest('[data-pa]');if(!b&&e.target!==z)return;z.remove();
-    if(b&&b.dataset.pa==='y')setPush(true);else ls.set('pushAsk',Date.now())}}
 
 /* ---------- usage numbers, only with consent (22.12.2026): which buttons and on which days; never any text; usage.json in this user's repo ---------- */
 let csTour=false;
