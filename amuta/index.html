@@ -1714,6 +1714,10 @@ function consentAsk(force){
 {let asked=false,opened=false;const r4=render;render=function(...a){const x=r4.apply(this,a);
   if(mode==='db'&&!opened){opened=true;ugAdd('open')}
   if(!asked&&mode==='db'&&ls.get('tourDone',false)){asked=true;setTimeout(()=>{if(ls.get('consent',null)===null&&!consentAsk())asked=false},2600)}return x}}
+
+/* usage: typing and dragging counted too (27.12.2026): only a count, never the text */
+{const q0=queue;let dgT=0;queue=function(op){try{if(!replaying&&op&&op.k==='patch'&&op.v&&('order' in op.v||'nowOrder' in op.v||'dayO' in op.v)&&Date.now()-dgT>1200){dgT=Date.now();ugAdd('drag')}}catch(e){}return q0.apply(this,arguments)}}
+{const e0=endEdit;endEdit=function(tx,...r){let t0=null,old=null,fr=false;try{t0=get(editing);old=t0&&t0.t;fr=!!(t0&&t0.fresh)}catch(e){}const x=e0.call(this,tx,...r);try{if(t0){const t1=get(t0.id);if(t1&&t1.t){if(fr)ugAdd('type:new');else if(t1.t!==old)ugAdd('type:edit')}}}catch(e){}return x}}
 }
 </script>
 </body>
