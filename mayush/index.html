@@ -929,12 +929,13 @@ let doneT=null;
 function openDoneChoice(t){
   $('panel').innerHTML=`<div class="tape"></div><div class="nc-q">בוצע! מה עכשיו?</div><div class="nc-t">${esc(t.t)}</div>
     <div class="act"><button class="btn main" data-x="stay">להשאיר ב־now</button></div>
-    ${t.a?`<div class="act" style="margin-top:10px"><button class="btn" data-x="list" style="flex:1">להוריד לרשימה</button></div>`:''}
+    ${t.a?`<div class="act" style="margin-top:10px"><button class="btn" data-x="list" style="flex:1">להוריד לרשימה</button><button class="btn" data-x="arch" style="flex:1">לארכיון</button></div>`:''}
     <div class="act" style="margin-top:10px"><button class="btn del" data-x="del" style="flex:1">למחוק</button></div>`;
   const P=$('panel');onClose=null;$('sheet').classList.add('center');
   const shut=()=>{onClose=null;$('sheet').classList.remove('open')};
   P.querySelector('[data-x=stay]').onclick=shut;
   const L=P.querySelector('[data-x=list]');if(L)L.onclick=()=>{shut();toNow(t,false)};
+  const AR=P.querySelector('[data-x=arch]');if(AR)AR.onclick=()=>{shut();setArch(t.id,true);flash('הועבר לארכיון')};   // done popup: to the archive (28.12.2026)
   P.querySelector('[data-x=del]').onclick=()=>{shut();tasks=tasks.filter(x=>x.id!==t.id);render();safe(store.delTask(t.id));flash('נמחק')};
   openSheet();
 }
