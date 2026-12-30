@@ -1685,7 +1685,7 @@ let ug=ls.get('ug',{c:{},d:{}}),ugT=null,ugBusy=false;
 const ugDay=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function ugAdd(k){if(ls.get('consent',null)!==true)return;ug.c[k]=(ug.c[k]||0)+1;const d=ugDay();ug.d[d]=(ug.d[d]||0)+1;ls.set('ug',ug);clearTimeout(ugT);ugT=setTimeout(ugSend,60000)}
 async function ugSend(force){
-  const c=ls.get('consent',null);if(!token||c===null||ugBusy)return;if(c===true&&!Object.keys(ug.c).length&&!force)return;ugBusy=true;
+  const c=ls.get('consent',null);if(!token||c===null||ugBusy)return;if(flushing||pending.length){clearTimeout(ugT);ugT=setTimeout(ugSend,20000);return}   // never race the task save (30.12.2026)if(c===true&&!Object.keys(ug.c).length&&!force)return;ugBusy=true;
   try{const H={Authorization:'Bearer '+token,Accept:'application/vnd.github+json'};
     const g=await fetch(UGF+'?t='+Date.now(),{cache:'no-store',headers:H});let cur={users:{}},sh=null;
     if(g.ok){const j=await g.json();sh=j.sha;try{cur=JSON.parse(b64d(j.content))}catch(e){}}
@@ -1699,7 +1699,7 @@ async function ugSend(force){
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&Object.keys(ug.c).length)ugSend()});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act],[data-x],.tc .sk,.tc .nx');if(!el)return;
   ugAdd(el.dataset.act?'a:'+el.dataset.act:el.dataset.x?'x:'+el.dataset.x:el.classList.contains('sk')?'tour:skip':'tour:next')},true);
-{const f0=flash;flash=function(m){if(/לא נשמר|נכשלה|לא תקין/.test(m||''))ugAdd('err');return f0.apply(this,arguments)}}
+{const f0=flash;flash=function(m){const s=m||'';if(/לא תקין/.test(s))ugAdd('err:token');else if(/לא נשמר כרגע/.test(s))ugAdd('err:retry');else if(/נכשלה/.test(s))ugAdd('err:save');return f0.apply(this,arguments)}}   // error kind only (30.12.2026)
 document.addEventListener('click',e=>{if(e.target.closest('[data-csopen]'))consentAsk(true)});
 function consentAsk(force){
   if(!force&&(ls.get('consent',null)!==null||document.querySelector('.tz,.qp,#rn,.pa-bg,.cs-bg,#sheet.open')))return false;
