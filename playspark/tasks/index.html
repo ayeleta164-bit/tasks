@@ -618,9 +618,13 @@ const noteLine=(t,lab)=>t.n?`<div class="tnt">${lab?'<b class="tnl">הערה:</b
 const nowMark=t=>t[BK_ON]&&t.s!=='done'&&!t.arch?'<span class="nm">(now)</span>':'';   // on the board: (now) after its name in the list, until done (16.12.2026)
 const NEXT={todo:'done',done:'prog',prog:'todo'};
 const dayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-function stampS(id,s){const k=s==='done'?'dAt':s==='prog'?'pAt':null;if(!k)return;   // kept only if the status stays a few seconds
-  setTimeout(()=>{const x=get(id);if(!x||x.s!==s||x[k]===dayISO())return;x[k]=dayISO();replaying=true;try{safe(store.patchTask(id,{[k]:x[k]}))}finally{replaying=false}},4000)}
-{const p0=store.patchTask;store.patchTask=(id,p)=>{const r=p0(id,p);if(p&&'s' in p&&!replaying)stampS(id,p.s);return r}}
+function stampS(t,s,p){   // as in hers: the mark goes with the status; a status left within 4s takes it back
+  const r=stampR[t.id];delete stampR[t.id];
+  if(r&&Date.now()-r.at<4000){if(r.prev==null){delete t[r.k];p[r.k]=null}else{t[r.k]=r.prev;p[r.k]=r.prev}}
+  const k=s==='done'?'dAt':s==='prog'?'pAt':null;if(!k||t[k]===dayISO())return;
+  stampR[t.id]={k,prev:t[k]==null?null:t[k],at:Date.now()};t[k]=dayISO();p[k]=t[k]}
+const stampR={};
+{const p0=store.patchTask;store.patchTask=(id,p)=>{const t=get(id);if(p&&'s' in p&&!replaying&&t){p={...p};stampS(t,p.s,p)}return p0(id,p)}}
 function cycle(id){const t=get(id);if(!t)return;t.s=NEXT[t.s]||'done';render();safe(store.patchTask(id,{s:t.s}))}
 function setArch(id,v){const t=get(id);if(!t)return;t.arch=v;
   if(!v){const S=(storedAreas||[]).find(x=>x.id===t.a);if(S&&S.arch){delete S.arch;store.putArea(S)}}   // restoring brings its area back

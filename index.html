@@ -606,10 +606,13 @@ const subLine=(t,lab)=>{const x=[t.sl&&t.s!=='done'?esc(t.sl):'',t.n?(lab?'<b cl
 function setS(t,s){t.s=s;const p={s};if(t.sl){delete t.sl;p.sl=null}stampS(t,s,p);return p}
 /* the day a task was started (pAt) / finished (dAt), for the PlaySpark journal (31.12.2026). Not shown here. */
 const dayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-function stampS(t,s,p){   // after a few seconds, so passing through a status (done→prog) leaves no mark
-  const k=s==='done'?'dAt':s==='prog'?'pAt':null;if(!k)return;const id=t.id;
-  setTimeout(()=>{const x=get(id);if(!x||x.s!==s||x[k]===dayISO())return;x[k]=dayISO();replaying=true;try{safe(store.patchTask(id,{[k]:x[k]}))}finally{replaying=false}},4000)
+function stampS(t,s,p){   // the day a task was started / done, for the PlaySpark journal: written with the status itself (31.12.2026)
+  const r=stampR[t.id];delete stampR[t.id];   // a status left within 4s (todo→done→prog) takes its mark back
+  if(r&&Date.now()-r.at<4000){if(r.prev==null){delete t[r.k];p[r.k]=null}else{t[r.k]=r.prev;p[r.k]=r.prev}}
+  const k=s==='done'?'dAt':s==='prog'?'pAt':null;if(!k||t[k]===dayISO())return;
+  stampR[t.id]={k,prev:t[k]==null?null:t[k],at:Date.now()};t[k]=dayISO();p[k]=t[k];
 }
+const stampR={};
 
 function cycle(id){const t=get(id);if(!t)return;const p=setS(t,NEXT[effS(t)]||'done');render();safe(store.patchTask(id,p))}
 function setArch(id,v){const t=get(id);if(!t)return;t.arch=v;

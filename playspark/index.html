@@ -159,7 +159,7 @@ const view={
  },
  log(q){
   const a=iso(week),b=iso(plus(week,6)),days={};
-  data.log.filter(o=>has(o,q)&&(q||(pick?o.date===pick:o.date>=a&&o.date<=b))).sort((x,y)=>x.at.localeCompare(y.at)).forEach(o=>(days[o.date]??=[]).push(o));
+  data.log.filter(o=>has(o,q)).sort((x,y)=>x.at.localeCompare(y.at)).forEach(o=>(days[o.date]??=[]).push(o));
   return Object.keys(days).sort().reverse().map(d=>`<section class="days"><h2 class="dayh">${esc(long(d))}</h2>${days[d].map(ent).join('')}</section>`).join('');
  },
  terms(q){
@@ -177,7 +177,7 @@ function strip(){
 function placeTF(){const t=Math.round(document.querySelector('header').getBoundingClientRect().bottom+6);$('tf').style.top=t+'px';$('tf').style.height=(innerHeight-t)+'px'}
 addEventListener('resize',()=>{if(tab==='tasks')placeTF()});
 function draw(){
- strip();$('wkc').hidden=tab!=='log';
+ strip();$('wkc').hidden=true;   // no row of dates: a heading per day is enough (her request, 31.12.2026)
  const tt=tab==='tasks';$('tf').hidden=!tt;document.querySelector('.bar').hidden=tt||!$('qb').hidden;if(tt)$('qb').hidden=true;$('list').hidden=tt;$('add').hidden=tt;
  if(tt){if(!$('tf').src)$('tf').src='tasks/';placeTF()}
  $('tabs').innerHTML=Object.keys(K).map(k=>`<button role="tab" data-t="${k}" aria-selected="${k===tab}">${I[k]}<span>${K[k].tab}</span></button>`).join('');
