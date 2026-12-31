@@ -425,6 +425,10 @@ $('tokgo').addEventListener('click',()=>{const v=$('tok').value.trim();if(!v)ret
 draw();load();
 setInterval(()=>{if(!document.hidden&&!$('dlg').open)load()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+/* a new version opens by itself: when the app comes back to the screen and the page changed, reload (not while a form is open) (31.12.2026) */
+{const stamp=()=>fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>r.headers.get('last-modified')||r.headers.get('etag')).catch(()=>null);
+ let v0=null;stamp().then(v=>v0=v);
+ document.addEventListener('visibilitychange',async()=>{if(document.hidden||!v0)return;const v=await stamp();if(v&&v!==v0&&!$('dlg').open)location.reload()})}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
