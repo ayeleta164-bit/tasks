@@ -78,6 +78,7 @@ h1{font:400 30px/1.5 "Gloria Hallelujah",cursive;direction:ltr}
 #tokc{padding-bottom:12px}#tokc p{font-size:13.5px;color:var(--muted);margin-bottom:8px}#tokc .act{margin-top:10px}
 #tf{position:fixed;left:0;right:0;bottom:0;width:100%;border:0;background:var(--bg);z-index:3}   /* the tasks tab: the Tasks app itself, in blue (31.12.2026) */
 .days{margin-top:6px}.dayh{font:700 24px/1.1 "Amatic SC",cursive;color:var(--acc);text-align:center;margin:16px 0 4px}
+.ent{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.ent.drg{position:relative;z-index:5;box-shadow:0 8px 22px rgba(44,44,58,.18)}
 .trm [data-lp]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .12s}.trm [data-lp].drg{position:relative;z-index:5;background:#fff;border-radius:12px;box-shadow:0 8px 22px rgba(44,44,58,.18);transition:none}
 .ent{background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 14px;margin:7px 0;align-items:flex-start}.ent:last-child{border-bottom:1px solid var(--line)}
 .ent .chip{flex:none;font-size:12.5px;line-height:1.5;padding:1px 10px;border-radius:999px;background:var(--c);color:var(--ink);margin-top:1px}
@@ -176,8 +177,8 @@ const view={
  },
  log(q){
   const a=iso(week),b=iso(plus(week,6)),days={};
-  data.log.filter(o=>has(o,q)).sort((x,y)=>x.at.localeCompare(y.at)).forEach(o=>(days[o.date]??=[]).push(o));
-  return Object.keys(days).sort().reverse().map(d=>`<section class="days"><h2 class="dayh">${esc(long(d))}</h2>${days[d].map(ent).join('')}</section>`).join('');
+  data.log.filter(o=>has(o,q)).sort((x,y)=>(x.ord??1e9)-(y.ord??1e9)||x.at.localeCompare(y.at)).forEach(o=>(days[o.date]??=[]).push(o));
+  return Object.keys(days).sort().reverse().map(d=>`<section class="days" data-d="${d}"><h2 class="dayh">${esc(long(d))}</h2>${days[d].map(ent).join('')}</section>`).join('');
  },
  terms(q){
   const lv=K.terms.f[3][3];
@@ -283,13 +284,14 @@ $('ub').addEventListener('click',undo);$('rb').addEventListener('click',redo);
 /* long press on an entry: without moving → its edit form; on a term, moving after the press drags it to a new place (31.12.2026) */
 {let lt=null,lx=0,ly=0,lpDone=0,arm=null,drag=null;
  const stop=()=>{clearTimeout(lt);lt=null};
- const canDrag=()=>tab==='terms'&&!practice&&!$('q').value.trim();
+ const canDrag=()=>(tab==='terms'&&!practice||tab==='log')&&!$('q').value.trim();   // journal too: within a day, or onto another day (31.12.2026)
  $('list').addEventListener('pointerdown',e=>{const a=e.target.closest('[data-lp]');if(!a||e.target.closest('button,a'))return;lx=e.clientX;ly=e.clientY;
   lt=setTimeout(()=>{lt=null;arm={a,k:tab};lpDone=Date.now();navigator.vibrate&&navigator.vibrate(10);a.classList.add('lp')},500)});
  addEventListener('pointermove',e=>{
   if(lt&&Math.hypot(e.clientX-lx,e.clientY-ly)>8)stop();
   if(arm&&!drag&&Math.abs(e.clientY-ly)>8&&canDrag()){const a=arm.a,r=a.getBoundingClientRect();drag={a,dy:ly-r.top};a.classList.add('drg')}
-  if(drag){const a=drag.a,box=a.parentElement;a.style.transform='';const want=e.clientY-drag.dy;
+  if(drag){const a=drag.a;a.style.transform='';const want=e.clientY-drag.dy;
+   let box=a.parentElement;if(tab==='log'){const S=[...$('list').querySelectorAll('section.days')];box=S.find(x=>{const r=x.getBoundingClientRect();return e.clientY<r.bottom})||S[S.length-1]}
    const oth=[...box.querySelectorAll('[data-lp]')].filter(o=>o!==a),n=oth.filter(o=>{const r=o.getBoundingClientRect();return r.top+r.height/2<e.clientY}).length;
    const ref=oth[n]||null;if(a.nextElementSibling!==ref||(!ref&&a!==box.lastElementChild))box.insertBefore(a,ref);
    a.style.transform=`translateY(${want-a.getBoundingClientRect().top}px) scale(1.03)`;
@@ -298,8 +300,9 @@ $('ub').addEventListener('click',undo);$('rb').addEventListener('click',redo);
  const end=e=>{stop();if(!arm)return;const {a,k}=arm;arm=null;a.classList.remove('lp');
   if(drag){drag=null;a.classList.remove('drg');a.style.transform='';
    if(!db){say('אין חיבור לשמירה כרגע.');draw();return}
-   const ids=[...a.parentElement.querySelectorAll('[data-lp]')].map(x=>x.dataset.lp),ops=[],inv=[];
-   ids.forEach((id,i)=>{const o=data.terms.find(x=>x.id===id);if(o&&o.ord!==i){ops.push({k:'patch',c:'terms',id,v:{ord:i}});inv.push({k:'patch',c:'terms',id,v:{ord:o.ord??null}})}});
+   const box=a.parentElement,d=box.dataset.d,ids=[...box.querySelectorAll('[data-lp]')].map(x=>x.dataset.lp),ops=[],inv=[];
+   ids.forEach((id,i)=>{const o=data[k].find(x=>x.id===id);if(!o)return;const v={},w={};if(o.ord!==i){v.ord=i;w.ord=o.ord??null}if(d&&o.date!==d){v.date=d;w.date=o.date}
+    if(Object.keys(v).length){ops.push({k:'patch',c:k,id,v});inv.push({k:'patch',c:k,id,v:w})}});
    if(ops.length){UA(ops,inv);sync()}else draw();return}
   if(e.type==='pointerup'){const o=(data[k]||[]).find(x=>x.id===a.dataset.lp);if(o)openForm(k,o)}};
  addEventListener('pointerup',end);
