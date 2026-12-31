@@ -113,7 +113,7 @@ const plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const fmt=(d,o)=>d.toLocaleDateString('he-IL',o);
 const long=s=>s?fmt(day(s),{weekday:'long',day:'numeric',month:'long'}):'ללא תאריך';
 const short=s=>fmt(day(s),{day:'numeric',month:'numeric'});
-const START='2027-01-03', today=()=>iso(new Date());
+const START='2026-12-31', today=()=>iso(new Date());
 const base=()=>today()<START?START:today();
 const sunday=s=>plus(day(s),-day(s).getDay());
 
