@@ -106,11 +106,11 @@ dialog textarea{min-height:66px;resize:vertical}
 /* close: ✕, or drag the sheet down; asks before losing changes (31.12.2026) */
 #dd{position:absolute;top:14px;left:14px;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:#fff;border:1px solid var(--line);color:var(--acc);display:flex;align-items:center;justify-content:center}#dd[hidden]{display:none}
 #dx{position:absolute;top:14px;right:14px;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:#fff;border:1px solid var(--line);color:var(--acc);display:flex;align-items:center;justify-content:center}
-#ask{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0 2px;margin-top:10px;text-align:center}#ask p{font-size:15.5px}#ask[hidden],#form>.act[hidden]{display:none}
+#ask{position:fixed;inset:0;z-index:10;background:rgba(30,55,72,.3);display:flex;align-items:center;justify-content:center;padding:24px}#ask>div{background:var(--bg);border-radius:20px;padding:20px 18px 16px;width:min(340px,100%);text-align:center;box-shadow:0 10px 30px rgba(30,55,72,.2)}#ask p{font-size:17px;margin-bottom:4px}#ask[hidden],#form>.act[hidden]{display:none}
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-align:right}dialog .act{margin-top:18px}dialog .act button{flex:1;min-height:48px;font-size:15px;border:1px solid var(--acc);border-radius:12px;background:none}dialog .act .go{background:var(--acc);color:#fff}
 #toast{position:fixed;inset:auto 16px 90px;max-width:400px;margin:auto;background:#fff;box-shadow:0 8px 24px rgba(30,60,80,.2);border-radius:18px;padding:6px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:5}
 </style>
-<dialog id="dlg" aria-labelledby="dt"><button type="button" id="dx" aria-label="סגירה"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" id="dd" aria-label="מחיקה"></button><form id="form"><h2 id="dt"></h2><div id="fields"></div><p id="ferr" role="alert"></p><div class="act"><button class="go" id="save">שמירה</button><button type="button" id="cancel">ביטול</button></div><div id="ask" hidden><p>לשמור את השינויים?</p><div class="act"><button class="go" id="askY">שמירה</button><button type="button" id="askN">בלי לשמור</button></div></div></form></dialog>
+<dialog id="dlg" aria-labelledby="dt"><button type="button" id="dx" aria-label="סגירה"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button type="button" id="dd" aria-label="מחיקה"></button><form id="form"><h2 id="dt"></h2><div id="fields"></div><p id="ferr" role="alert"></p><div class="act"><button class="go" id="save">שמירה</button><button type="button" id="cancel">ביטול</button></div><div id="ask" hidden><div><p>לשמור את השינויים?</p><div class="act"><button class="go" id="askY">שמירה</button><button type="button" id="askN">בלי לשמור</button></div></div></div></form></dialog>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="undo">החזרה</button></div>
 <script>
 {
@@ -207,7 +207,7 @@ function openForm(k,o,vals){
  $('dt').textContent=o?'עריכה':K[k].add;$('ferr').textContent='';
  $('fields').innerHTML=K[k].f.map(([n,l,t,op])=>`<label for="f-${n}">${l}</label>`+(t==='area'?`<textarea id="f-${n}">${esc(v[n])}</textarea>`:t==='sel'?`<select id="f-${n}">${op.map(x=>`<option ${x===v[n]?'selected':''}>${x}</option>`).join('')}</select>`:`<input id="f-${n}" type="${t}" value="${esc(v[n])}">`)).join('');
  if(!$('dlg').open)$('dlg').showModal();
- $('dd').hidden=!o;$('ask').hidden=true;$('form').querySelector('.act').hidden=false;snap=JSON.stringify(values());
+ $('dd').hidden=!o;$('ask').hidden=true;snap=JSON.stringify(values());
  $('f-'+K[k].main).focus();
 }
 const values=()=>Object.fromEntries(K[edit.k].f.map(([n])=>[n,$('f-'+n).value.trim()]));
@@ -234,7 +234,7 @@ $('form').addEventListener('submit',async e=>{
 });
 $('cancel').addEventListener('click',()=>$('dlg').close());
 let snap='';
-function tryClose(){if($('dlg').open&&$('ask').hidden&&JSON.stringify(values())!==snap){$('ask').hidden=false;$('form').querySelector('.act').hidden=true;$('ask').scrollIntoView({block:'end'});return}$('dlg').close()}
+function tryClose(){if(!$('dlg').open)return;if(JSON.stringify(values())!==snap){document.activeElement&&document.activeElement.blur();$('ask').hidden=false;return}$('dlg').close()}
 $('dx').addEventListener('click',tryClose);
 $('dd').innerHTML=BIN;
 $('dd').addEventListener('click',()=>{const k=edit.k,o=edit.orig;if(!o)return;if(!db)return say('אין חיבור לשמירה כרגע.');   // delete from the edit sheet, with undo
@@ -243,7 +243,7 @@ $('dd').addEventListener('click',()=>{const k=edit.k,o=edit.orig;if(!o)return;if
 $('askN').addEventListener('click',()=>{$('ask').hidden=true;$('dlg').close()});
 $('dlg').addEventListener('cancel',e=>{e.preventDefault();tryClose()});
 {const D=$('dlg');let y0=null,dy=0;
- D.addEventListener('touchstart',e=>{y0=null;if(e.touches.length!==1||e.target.closest('textarea,input,select,button'))return;const top=e.touches[0].clientY-D.getBoundingClientRect().top<90;if(D.scrollTop>0&&!top)return;y0=e.touches[0].clientY;dy=0},{passive:true});
+ D.addEventListener('touchstart',e=>{y0=null;if(e.touches.length!==1||e.target.closest('textarea,input,select,button,#ask'))return;const top=e.touches[0].clientY-D.getBoundingClientRect().top<90;if(D.scrollTop>0&&!top)return;y0=e.touches[0].clientY;dy=0},{passive:true});
  D.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);D.style.transition='none';D.style.transform=dy?`translateY(${dy}px)`:''},{passive:true});
  D.addEventListener('touchend',()=>{if(y0==null)return;y0=null;D.style.transition='transform .2s';D.style.transform='';if(dy>90)tryClose();dy=0})}
 $('add').addEventListener('click',()=>openForm(tab));
