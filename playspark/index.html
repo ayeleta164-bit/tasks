@@ -205,7 +205,7 @@ function draw(){
  $('tabs').innerHTML=Object.keys(K).map(k=>`<button role="tab" data-t="${k}" aria-selected="${k===tab}">${I[k]}<span>${K[k].tab}</span></button>`).join('');
  $('add').textContent='+';$('add').setAttribute('aria-label',K[tab].add);
  $('ed').innerHTML=PEN;$('ed').setAttribute('aria-label',editing?'סיום עריכה':'עריכה');$('ed').setAttribute('aria-pressed',editing);
- $('extra').textContent={tasks:'',log:'סיכום שבוע',terms:practice?'סיום תרגול':'תרגול'}[tab];$('extra').hidden=tab==='tasks';
+ $('extra').textContent={tasks:'',log:'סיכום שבוע',terms:practice?'סיום תרגול':'תרגול'}[tab];$('extra').hidden=tab!=='log';   // no practice mode in the terms (her request, 31.12.2026)
  const q=$('q').value.trim().toLowerCase();
  $('list').innerHTML=ready[tab]?(view[tab](q)||`<section class="card"><p class="empty">${q?'לא נמצאו תוצאות.':tab==='log'&&data.log.length?'אין רשומות בימים האלה.':K[tab].empty}</p></section>`):'<p class="empty">טוען…</p>';
 }
