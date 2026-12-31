@@ -81,6 +81,7 @@ h1{font:400 30px/1.5 "Gloria Hallelujah",cursive;direction:ltr}
 .ent{background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 14px;margin:7px 0;align-items:flex-start}.ent:last-child{border-bottom:1px solid var(--line)}
 .ent .chip{flex:none;font-size:12.5px;line-height:1.5;padding:1px 10px;border-radius:999px;background:var(--c);color:var(--ink);margin-top:1px}
 .ent .lrn{font-size:12.5px}
+.ur{position:fixed;right:max(22px,calc(50% - 258px));bottom:24px;width:46px;height:46px;border-radius:50%;background:#fff;border:1.5px solid var(--box);color:var(--acc);z-index:4;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(70,109,149,.16);padding:0;min-height:0}.ur.rd{right:calc(max(22px,calc(50% - 258px)) + 56px)}.ur svg{width:24px;height:24px}.ur:disabled{opacity:.35}.ur[hidden]{display:none}
 #add{position:fixed;left:max(18px,calc(50% - 262px));bottom:24px;width:46px;height:46px;border-radius:50%;background:var(--icf);color:var(--acc);font-weight:300;font-size:26px;line-height:1;padding:0;z-index:4;box-shadow:none}
 </style>
 <main class="w">
@@ -92,6 +93,7 @@ h1{font:400 30px/1.5 "Gloria Hallelujah",cursive;direction:ltr}
 <div id="list"></div>
 </main>
 <button id="add"></button>
+<button class="ur" id="ub" aria-label="ביטול הפעולה האחרונה" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="ur rd" id="rb" aria-label="החזרת הפעולה שבוטלה" hidden><svg style="transform:scaleX(-1)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
 <iframe id="tf" title="משימות" hidden></iframe>
 <style>
 dialog{width:min(560px,100%);max-width:100%;max-height:90dvh;overflow:auto;margin:auto auto 0;border:0;border-radius:26px 26px 0 0;padding:22px 20px;background:var(--bg);color:var(--ink)}
@@ -189,7 +191,7 @@ function placeTF(){const t=Math.round(document.querySelector('header').getBoundi
 addEventListener('resize',()=>{if(tab==='tasks')placeTF()});
 function draw(){
  strip();$('wkc').hidden=true;   // no row of dates: a heading per day is enough (her request, 31.12.2026)
- const tt=tab==='tasks';$('tf').hidden=!tt;document.querySelector('.bar').hidden=tt||!$('qb').hidden;if(tt)$('qb').hidden=true;$('list').hidden=tt;$('add').hidden=tt;
+ const tt=tab==='tasks';updU();$('tf').hidden=!tt;document.querySelector('.bar').hidden=tt||!$('qb').hidden;if(tt)$('qb').hidden=true;$('list').hidden=tt;$('add').hidden=tt;
  if(tt){if(!$('tf').src)$('tf').src='tasks/';placeTF()}
  $('tabs').innerHTML=Object.keys(K).map(k=>`<button role="tab" data-t="${k}" aria-selected="${k===tab}">${I[k]}<span>${K[k].tab}</span></button>`).join('');
  $('add').textContent='+';$('add').setAttribute('aria-label',K[tab].add);
@@ -209,7 +211,15 @@ function openForm(k,o,vals){
  $('f-'+K[k].main).focus();
 }
 const values=()=>Object.fromEntries(K[edit.k].f.map(([n])=>[n,$('f-'+n).value.trim()]));
-function patch(k,o,ch){J.op({k:'patch',c:k,id:o.id,v:ch});sync()}
+/* ↶ ↷ as in Tasks: every change in the journal and the terms is one step (31.12.2026) */
+const hist=[],fut=[];
+function UA(ops,inv){ops.forEach(o=>J.op(o));hist.push({ops,inv});if(hist.length>200)hist.shift();fut.length=0;updU()}
+const oldOf=(o,ch)=>Object.fromEntries(Object.keys(ch).map(k=>[k,o[k]===undefined?null:o[k]]));
+const delOps=(k,o)=>[[{k:'del',c:k,id:o.id},...(o.key?[{k:'gone',v:o.key}]:[])],[{k:'put',c:k,v:o},...(o.key?[{k:'ungone',v:o.key}]:[])]];
+function undo(){const h=hist.pop();if(!h)return;h.inv.forEach(o=>J.op(o));fut.push(h);updU();$('toast').hidden=true;sync()}
+function redo(){const h=fut.pop();if(!h)return;h.ops.forEach(o=>J.op(o));hist.push(h);updU();sync()}
+function updU(){const on=tab!=='tasks';$('ub').hidden=!on;$('ub').disabled=!hist.length;$('rb').hidden=!on||!fut.length}
+function patch(k,o,ch){UA([{k:'patch',c:k,id:o.id,v:ch}],[{k:'patch',c:k,id:o.id,v:oldOf(o,ch)}]);sync()}
 
 $('form').addEventListener('submit',async e=>{
  e.preventDefault();
@@ -217,8 +227,8 @@ $('form').addEventListener('submit',async e=>{
  if(!v[K[k].main]||(k==='log'&&!v.date)){$('ferr').textContent='חסר: '+K[k].f.find(f=>f[0]===(v[K[k].main]?'date':K[k].main))[1];return}
  if(!db){$('ferr').textContent='אין חיבור לשמירה כרגע. הטקסט נשאר כאן.';return}
  if(k==='tasks'){if(!saveTask(v,edit.orig)){$('ferr').textContent='המשימות לא נטענו, אי אפשר לשמור כרגע. הטקסט נשאר כאן.';return}$('dlg').close();sync();return}
- if(edit.id)J.op({k:'patch',c:k,id:edit.id,v:k==='log'?{...v,auto:null}:v});   // an entry written by the journal, once edited, is hers
- else J.op({k:'put',c:k,v:{...v,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:new Date().toISOString(),day:today()}});
+ if(edit.id){const ch=k==='log'?{...v,auto:null}:v;UA([{k:'patch',c:k,id:edit.id,v:ch}],[{k:'patch',c:k,id:edit.id,v:oldOf(edit.orig||{},ch)}])}   // an entry written by the journal, once edited, is hers
+ else{const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);UA([{k:'put',c:k,v:{...v,id,at:new Date().toISOString(),day:today()}}],[{k:'del',c:k,id}])}
  if(k==='log'){week=sunday(v.date);if(pick)pick=v.date}
  $('dlg').close();sync();
 });
@@ -228,7 +238,7 @@ function tryClose(){if($('dlg').open&&JSON.stringify(values())!==snap){$('ask').
 $('dx').addEventListener('click',tryClose);
 $('dd').innerHTML=BIN;
 $('dd').addEventListener('click',()=>{const k=edit.k,o=edit.orig;if(!o)return;if(!db)return say('אין חיבור לשמירה כרגע.');   // delete from the edit sheet, with undo
- if(k==='tasks')T.op({k:'del',id:o.id});else{J.op({k:'del',c:k,id:o.id});if(o.key)J.op({k:'gone',v:o.key})}
+ if(k==='tasks')T.op({k:'del',id:o.id});else UA(...delOps(k,o));
  gone={k,o};$('dlg').close();toast('נמחק',true);sync()});
 $('askN').addEventListener('click',()=>{$('ask').hidden=true;$('dlg').close()});
 $('dlg').addEventListener('cancel',e=>{e.preventDefault();tryClose()});
@@ -264,9 +274,8 @@ swipeOn(document,false);
 $('tf').addEventListener('load',()=>{try{swipeOn($('tf').contentDocument,true)}catch(e){}});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;$('q').value='';$('qb').hidden=true;draw()});
 function toast(t,undo){$('tt').textContent=t;$('undo').hidden=!undo;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,7000)}
-$('undo').addEventListener('click',()=>{if(!gone)return;const g=gone;
- if(g.k==='tasks')T.op({k:'put',id:g.o.id,v:g.o});else{J.op({k:'put',c:g.k,v:g.o});if(g.o.key)J.op({k:'ungone',v:g.o.key})}
- gone=null;$('toast').hidden=true;sync()});
+$('undo').addEventListener('click',()=>{gone=null;undo()});
+$('ub').addEventListener('click',undo);$('rb').addEventListener('click',redo);
 {let lt=null,lx=0,ly=0,lpDone=0;   // long press on an entry: its edit form
  const stop=()=>{clearTimeout(lt);lt=null};
  $('list').addEventListener('pointerdown',e=>{const a=e.target.closest('[data-lp]');if(!a||e.target.closest('button,a'))return;lx=e.clientX;ly=e.clientY;
@@ -282,7 +291,7 @@ $('list').addEventListener('click',async e=>{
  else if(a==='show'){$('m-'+o.id).hidden=false;b.remove()}
  else if(!db)say('אין חיבור לשמירה כרגע.');
  else if(a==='st'){if(!T.ok())return say('המשימות לא נטענו. כדאי לפתוח מחדש.');const s=NEXT[o.s]||'done';T.op({k:'patch',id:o.id,v:{s}});stampLater(o.id,s);sync()}
- else if(a==='del'){if(k==='tasks')T.op({k:'del',id:o.id});else{J.op({k:'del',c:k,id:o.id});if(o.key)J.op({k:'gone',v:o.key})}gone={k,o};toast('נמחק',true);sync()}
+ else if(a==='del'){if(k==='tasks')T.op({k:'del',id:o.id});else UA(...delOps(k,o));gone={k,o};toast('נמחק',true);sync()}
  else patch(k,o,{level:K.terms.f[3][3][+a[2]]});
 });
 function summary(){
