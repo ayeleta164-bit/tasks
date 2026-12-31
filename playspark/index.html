@@ -79,7 +79,9 @@ h1{font:400 30px/1.5 "Gloria Hallelujah",cursive;direction:ltr}
 #tf{position:fixed;left:0;right:0;bottom:0;width:100%;border:0;background:var(--bg);z-index:3}   /* the tasks tab: the Tasks app itself, in blue (31.12.2026) */
 .days{margin-top:6px}.dayh{font:700 24px/1.1 "Amatic SC",cursive;color:var(--acc);text-align:center;margin:16px 0 4px}
 .ent{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.ent.drg{position:relative;z-index:5;box-shadow:0 8px 22px rgba(44,44,58,.18)}
-.trm [data-lp]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .12s}.trm [data-lp].drg{position:relative;z-index:5;background:#fff;border-radius:12px;box-shadow:0 8px 22px rgba(44,44,58,.18);transition:none}
+/* terms as separate notes on the light blue page, no white card behind them: a dragged note leaves only blue (31.12.2026) */
+.card.trm{background:none;box-shadow:none;padding:0}.trm .it{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0}.trm .it:last-child{border-bottom:1px solid var(--line)}
+.trm [data-lp]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .12s}.trm [data-lp].drg{position:relative;z-index:5;background:#fff;border-radius:14px;box-shadow:0 8px 22px rgba(44,44,58,.18);transition:none}
 .ent{background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 14px;margin:7px 0;align-items:flex-start}.ent:last-child{border-bottom:1px solid var(--line)}
 .ent .chip{flex:none;font-size:12.5px;line-height:1.5;padding:1px 10px;border-radius:999px;background:var(--c);color:var(--ink);margin-top:1px}
 .ent .lrn{font-size:12.5px}
