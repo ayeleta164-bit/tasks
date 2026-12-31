@@ -294,7 +294,8 @@ $('ub').addEventListener('click',undo);$('rb').addEventListener('click',redo);
    let box=a.parentElement;if(tab==='log'){const S=[...$('list').querySelectorAll('section.days')];box=S.find(x=>{const r=x.getBoundingClientRect();return e.clientY<r.bottom})||S[S.length-1]}
    const oth=[...box.querySelectorAll('[data-lp]')].filter(o=>o!==a),n=oth.filter(o=>{const r=o.getBoundingClientRect();return r.top+r.height/2<e.clientY}).length;
    const ref=oth[n]||null;if(a.nextElementSibling!==ref||(!ref&&a!==box.lastElementChild))box.insertBefore(a,ref);
-   a.style.transform=`translateY(${want-a.getBoundingClientRect().top}px) scale(1.03)`;
+   const lim=(tab==='log'?$('list'):box).getBoundingClientRect(),h=a.offsetHeight,y=Math.min(Math.max(want,lim.top),lim.bottom-h);
+   a.style.transform=`translateY(${y-a.getBoundingClientRect().top}px) scale(1.03)`;
    if(e.clientY>innerHeight-60)scrollBy(0,8);else if(e.clientY<60)scrollBy(0,-8)}});
  addEventListener('touchmove',e=>{if(drag||arm)e.preventDefault()},{passive:false});   // iPhone: keep the page still while dragging
  const end=e=>{stop();if(!arm)return;const {a,k}=arm;arm=null;a.classList.remove('lp');
@@ -307,7 +308,8 @@ $('ub').addEventListener('click',undo);$('rb').addEventListener('click',redo);
   if(e.type==='pointerup'){const o=(data[k]||[]).find(x=>x.id===a.dataset.lp);if(o)openForm(k,o)}};
  addEventListener('pointerup',end);
  addEventListener('pointercancel',e=>{if(drag)return;end(e)});   // iOS cancels the pointer when it thinks of scrolling: a drag goes on
- addEventListener('touchend',e=>{if(drag)end({type:'pointerup'})});
+ addEventListener('touchend',e=>{if(drag)end({type:'pointerup'})});addEventListener('touchcancel',()=>{if(drag)end({type:'pointerup'})});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&drag)end({type:'pointerup'})});
  $('list').addEventListener('scroll',stop,true);addEventListener('scroll',()=>{if(!arm)stop()});
  $('list').addEventListener('click',e=>{if(Date.now()-lpDone<600){e.stopPropagation();e.preventDefault()}},true);
  $('list').addEventListener('contextmenu',e=>{if(e.target.closest('[data-lp]'))e.preventDefault()})}
