@@ -67,6 +67,10 @@ h1{font:400 30px/1.5 "Gloria Hallelujah",cursive;direction:ltr}
 .tk.s-done h3{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
 #tokc{padding-bottom:12px}#tokc p{font-size:13.5px;color:var(--muted);margin-bottom:8px}#tokc .act{margin-top:10px}
 #tf{position:fixed;left:0;right:0;bottom:0;width:100%;border:0;background:var(--bg);z-index:3}   /* the tasks tab: the Tasks app itself, in blue (31.12.2026) */
+.days{margin-top:6px}.dayh{font:700 24px/1.1 "Amatic SC",cursive;color:var(--acc);text-align:center;margin:16px 0 4px}
+.ent{background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 14px;margin:7px 0;align-items:flex-start}.ent:last-child{border-bottom:1px solid var(--line)}
+.ent .chip{flex:none;font-size:12.5px;line-height:1.5;padding:1px 10px;border-radius:999px;background:var(--c);color:var(--ink);margin-top:1px}
+.ent .lrn{font-size:12.5px}
 #add{position:fixed;left:max(18px,calc(50% - 262px));bottom:24px;width:46px;height:46px;border-radius:50%;background:var(--icf);color:var(--acc);font-weight:300;font-size:26px;line-height:1;padding:0;z-index:4;box-shadow:none}
 </style>
 <main class="w">
@@ -108,8 +112,8 @@ const sunday=s=>plus(day(s),-day(s).getDay());
 const K={
  tasks:{tab:'משימות',add:'משימה חדשה',main:'t',empty:'אין עדיין משימות ב־PlaySpark.',get f(){return [
   ['t','המשימה','area'],['n','הערה','area'],['g','קטגוריה','sel',['ללא',...psGroups()]],['s','סטטוס','sel',Object.values(SL)]]}},
- log:{tab:'יומן',add:'רשומה חדשה',main:'did',empty:'עוד אין רשומות. בסוף כל יום מספיקות שתי שורות: מה נעשה ומה יצא מזה.',f:[
-  ['date','תאריך','date'],['did','מה עשיתי','area'],['out','מה יצא מזה (תוצאה, החלטה, קובץ)','area'],['learn','מה למדתי','area']]},
+ log:{tab:'יומן',add:'רשומה חדשה',main:'did',empty:'עוד אין רשומות. בסוף כל יום מספיקות שתי שורות: מה נעשה ומה יצא מזה.',get f(){return [
+  ['date','תאריך','date'],['did','מה עשיתי','area'],['tag','תחום','sel',['ללא',...psGroups()]],['out','מה יצא מזה (תוצאה, החלטה, קובץ)','area'],['learn','מה למדתי','area']]}},
  terms:{tab:'מושגים',add:'מושג חדש',main:'term',empty:'עוד אין מושגים. כדאי לכתוב כל מושג במילים שלך, עם דוגמה ממשחק אמיתי.',f:[
   ['term','המושג','text'],['mean','הסבר במילים שלי','area'],['ex','דוגמה ממשחק','area'],['level','כמה זה יושב','sel',['חדש','מתבסס','יושב טוב']]]}
 };
@@ -133,6 +137,10 @@ const CK={todo:`<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18
  prog:`<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="#fff" ${S}/><rect x="7.500" y="7.500" width="9" height="9" rx="2.500" ${F}/></svg>`,
  done:`<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" ${F}/><rect x="3" y="3" width="18" height="18" rx="5" ${S}/><path d="M8 12.300l2.800 2.800L16.300 9.300" ${S}/></svg>`};
 const trow=o=>`<article class="it tk s-${esc(o.s)}">${btn(o,'st',CK[o.s]||CK.todo,`class="ck" aria-label="${esc(o.t)}: ${SL[o.s]||SL.todo}"`)}<div class="tx"><h3>${esc(o.t)}</h3>${note(o.n)}</div>${editing?`<div class="act">${btn(o,'edit','עריכה')}${btn(o,'del','מחיקה')}</div>`:''}</article>`;
+/* a journal entry as a row of its own with its area as a tag, as in her work-log page (31.12.2026) */
+const TAGC=['#d5ebf7','#e3eef9','#dcefee','#e6e7f6','#e9f1e5','#f4eee2'];
+const tagc=t=>{let h=0;for(const ch of String(t))h=(h*31+ch.charCodeAt(0))>>>0;return TAGC[h%TAGC.length]};
+const ent=o=>`<article class="it ent"><div class="tx"><h3>${esc(o.did)}</h3>${note(o.out)}${o.learn?`<p class="lrn">למדתי: ${esc(o.learn)}</p>`:''}</div>${o.tag?`<span class="chip" style="--c:${tagc(o.tag)}">${esc(o.tag)}</span>`:''}${editing?`<div class="act">${btn(o,'edit','עריכה')}${btn(o,'del','מחיקה')}</div>`:''}</article>`;
 const view={
  tasks(q){
   const L=data.tasks.filter(o=>has(o,q)).sort((x,y)=>(x.order||0)-(y.order||0)),gs=psGroups();
@@ -143,7 +151,7 @@ const view={
  log(q){
   const a=iso(week),b=iso(plus(week,6)),days={};
   data.log.filter(o=>has(o,q)&&(q||(pick?o.date===pick:o.date>=a&&o.date<=b))).sort((x,y)=>x.at.localeCompare(y.at)).forEach(o=>(days[o.date]??=[]).push(o));
-  return Object.keys(days).sort().reverse().map(d=>`<section class="card"><h2 class="day">${esc(long(d))}</h2>${days[d].map(o=>row(o,o.did,note(o.out)+(o.learn?note('למדתי: '+o.learn):''))).join('')}</section>`).join('');
+  return Object.keys(days).sort().reverse().map(d=>`<section class="days"><h2 class="dayh">${esc(long(d))}</h2>${days[d].map(ent).join('')}</section>`).join('');
  },
  terms(q){
   const lv=K.terms.f[3][3];
@@ -184,7 +192,7 @@ function patch(k,o,ch){J.op({k:'patch',c:k,id:o.id,v:ch});sync()}
 
 $('form').addEventListener('submit',async e=>{
  e.preventDefault();
- const v=values(),k=edit.k;
+ const v=values(),k=edit.k;if(v.tag==='ללא')v.tag='';
  if(!v[K[k].main]||(k==='log'&&!v.date)){$('ferr').textContent='חסר: '+K[k].f.find(f=>f[0]===(v[K[k].main]?'date':K[k].main))[1];return}
  if(!db){$('ferr').textContent='אין חיבור לשמירה כרגע. הטקסט נשאר כאן.';return}
  if(k==='tasks'){if(!saveTask(v,edit.orig)){$('ferr').textContent='המשימות לא נטענו, אי אפשר לשמור כרגע. הטקסט נשאר כאן.';return}$('dlg').close();sync();return}
@@ -315,10 +323,10 @@ function autoLog(){
  const seen=k=>gone.has(k)||log.some(o=>o.key===k);
  for(const t of (T.view().tasks||[]).filter(t=>t.a===pid)){
   if(t.dAt&&t.dAt>=START){const k='done:'+t.id;
-   if(!seen(k)){J.op({k:'put',c:'log',v:{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:t.dAt,did:'סיימתי: '+t.t,out:'',learn:'',at:new Date().toISOString(),day:today(),taskId:t.id,key:k,auto:1}});
+   if(!seen(k)){J.op({k:'put',c:'log',v:{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:t.dAt,did:'סיימתי: '+t.t,tag:t.g||'',out:'',learn:'',at:new Date().toISOString(),day:today(),taskId:t.id,key:k,auto:1}});
     const p=log.find(o=>o.key==='prog:'+t.id+':'+t.dAt&&o.auto);if(p)J.op({k:'del',c:'log',id:p.id})}}   // started and done the same day: only 'done'
   if(t.pAt&&t.pAt>=START&&t.pAt!==t.dAt){const k='prog:'+t.id+':'+t.pAt;
-   if(!seen(k))J.op({k:'put',c:'log',v:{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:t.pAt,did:'עבדתי על: '+t.t,out:'',learn:'',at:new Date().toISOString(),day:today(),taskId:t.id,key:k,auto:1}})}
+   if(!seen(k))J.op({k:'put',c:'log',v:{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:t.pAt,did:'עבדתי על: '+t.t,tag:t.g||'',out:'',learn:'',at:new Date().toISOString(),day:today(),taskId:t.id,key:k,auto:1}})}
  }
 }
 function fill(){
