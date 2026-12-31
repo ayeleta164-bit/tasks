@@ -208,6 +208,21 @@ $('ed').addEventListener('click',()=>{editing=!editing;draw()});
 $('prev').addEventListener('click',()=>{week=plus(week,-7);pick='';draw()});
 $('next').addEventListener('click',()=>{week=plus(week,7);pick='';draw()});
 $('strip').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;pick=pick===b.dataset.d?'':b.dataset.d;tab='log';draw()});
+/* a swipe across the screen moves between the tabs: משימות → יומן → מושגים and back (31.12.2026)
+   finger to the right = the next tab (the one on its left), as the tabs sit right to left */
+const ORD=['tasks','log','terms'];
+function swipeOn(doc,inTasks){let x0=null,y0=0,t0=0;
+ doc.addEventListener('touchstart',e=>{x0=null;if(e.touches.length!==1)return;const t=e.target;
+  if($('dlg').open||t.closest('input,textarea,select,[contenteditable=true],dialog'))return;
+  if(inTasks&&(t.closest('li,.sec-h,.grp,nav,.ra,#nowb,.nowlist,.wk,.wkb')||doc.querySelector('#sheet.open')))return;
+  x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now()},{passive:true});
+ doc.addEventListener('touchend',e=>{if(x0==null)return;const p=e.changedTouches[0],dx=p.clientX-x0,dy=p.clientY-y0;x0=null;
+  if(Date.now()-t0>700||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*2)return;
+  if(inTasks&&dx<0)return;   // left in the Tasks app is its own way back from archive and overview
+  const i=ORD.indexOf(tab)+(dx>0?1:-1);if(i<0||i>=ORD.length)return;
+  tab=ORD[i];$('q').value='';draw();scrollTo(0,0)},{passive:true})}
+swipeOn(document,false);
+$('tf').addEventListener('load',()=>{try{swipeOn($('tf').contentDocument,true)}catch(e){}});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;$('q').value='';draw()});
 function toast(t,undo){$('tt').textContent=t;$('undo').hidden=!undo;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,7000)}
 $('undo').addEventListener('click',()=>{if(!gone)return;const g=gone;
