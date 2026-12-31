@@ -50,7 +50,9 @@ h1{font:400 30px/1.5 "Gloria Hallelujah",cursive;direction:ltr}
 #strip button.now{color:var(--acc);font-weight:400}#strip button.on{background:var(--icf)}
 #strip i{display:block;height:8px;font-size:0;margin-top:4px}#strip i b{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc);margin:0 1px}
 .bar{display:flex;align-items:center;gap:4px;margin-top:10px}
-.bar button{font-size:13px;padding:0 8px;flex:none}#ed[aria-pressed=true]{background:var(--icf);border-radius:14px}
+.bar button{font-size:13px;padding:0 8px;flex:none}#ed{width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--muted);border-radius:50%}#ed[aria-pressed=true]{background:var(--icf);color:var(--acc)}
+.act.ib2{width:auto;flex:none;margin:0;gap:4px;align-self:center;flex-wrap:nowrap}.act.ib2 button{width:32px;min-height:32px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--acc);border:0;background:none}
+[data-lp]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* search as in Tasks: a magnifier that opens a field with ✕ and ביטול (31.12.2026) */
 #sb{width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--muted);border-radius:50%;flex:none}
 .qbar{display:flex;gap:8px;align-items:center;margin:10px 0 4px}.qbar[hidden]{display:none}
@@ -137,19 +139,23 @@ const I={
  log:`<svg viewBox="0 0 48 48"><rect x="4" y="7" width="40" height="34" rx="4" fill="#fff" ${S}/><path d="M10 16h16M10 22h16M10 28h12M10 34h14" ${S}/><path d="M39 11c-5 1.5-8 6-9 13l-1 4c2.5-2 4.5-3.5 6-5.5l-2-.3 3.2-1.3-1.3-1c2.5-2 3.8-5 4.1-8.9z" ${F}/><path d="M39 11c-5 1.5-8 6-9 13l-1 4c2.5-2 4.5-3.5 6-5.5l-2-.3 3.2-1.3-1.3-1c2.5-2 3.8-5 4.1-8.9zM29 28l-1.5 3" ${S}/></svg>`,   /* her pick: framed lines and quill, matching the other two (31.12.2026) */
  terms:`<svg viewBox="0 0 48 48"><rect x="4" y="9" width="20" height="20" rx="1.5" transform="rotate(-7 14 19)" ${F}/><rect x="4" y="9" width="20" height="20" rx="1.5" transform="rotate(-7 14 19)" ${S}/><rect x="24" y="17" width="19" height="22" rx="1.5" transform="rotate(6 33.5 28)" ${F}/><rect x="24" y="17" width="19" height="22" rx="1.5" transform="rotate(6 33.5 28)" ${S}/><circle cx="13.5" cy="9.5" r="2.3" fill="#e08a9e"/><circle cx="33.5" cy="17.5" r="2.3" fill="#e08a9e"/><text x="14" y="23" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="600" font-size="9" fill="#466d95">XP</text><text x="33.5" y="32.5" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="600" font-size="12" fill="#466d95">$</text></svg>`   /* her pick: pin board with XP and $ notes (31.12.2026) */
 };
+/* edit and delete as icons, a pencil for the edit mode, a long press opens the edit form (31.12.2026) */
+const PEN='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 4.5l4 4L9 19l-5 1 1-5z"/><path d="M13.5 6.5l4 4"/></svg>';
+const BIN='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>';
+const EB=o=>`<div class="act ib2">${btn(o,'edit',PEN,'aria-label="עריכה"')}${btn(o,'del',BIN,'aria-label="מחיקה"')}</div>`;
 const btn=(o,a,t,x='')=>`<button data-a="${a}" data-id="${esc(o.id)}" ${x}>${t}</button>`;
-const row=(o,t,body)=>`<article class="it"><div class="tx"><h3>${esc(t)}</h3>${body}</div>${editing?`<div class="act">${btn(o,'edit','עריכה')}${btn(o,'del','מחיקה')}</div>`:''}</article>`;
+const row=(o,t,body)=>`<article class="it" data-lp="${esc(o.id)}"><div class="tx"><h3>${esc(t)}</h3>${body}</div>${editing?EB(o):''}</article>`;
 const note=v=>v?`<p>${esc(v)}</p>`:'';
 
 const SL={todo:'לעשות',prog:'בביצוע',done:'בוצע'},NEXT={todo:'done',done:'prog',prog:'todo'};   // the same order as a tap in Tasks
 const CK={todo:`<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="#fff" ${S}/></svg>`,
  prog:`<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="#fff" ${S}/><rect x="7.500" y="7.500" width="9" height="9" rx="2.500" ${F}/></svg>`,
  done:`<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" ${F}/><rect x="3" y="3" width="18" height="18" rx="5" ${S}/><path d="M8 12.300l2.800 2.800L16.300 9.300" ${S}/></svg>`};
-const trow=o=>`<article class="it tk s-${esc(o.s)}">${btn(o,'st',CK[o.s]||CK.todo,`class="ck" aria-label="${esc(o.t)}: ${SL[o.s]||SL.todo}"`)}<div class="tx"><h3>${esc(o.t)}</h3>${note(o.n)}</div>${editing?`<div class="act">${btn(o,'edit','עריכה')}${btn(o,'del','מחיקה')}</div>`:''}</article>`;
+const trow=o=>`<article class="it tk s-${esc(o.s)}">${btn(o,'st',CK[o.s]||CK.todo,`class="ck" aria-label="${esc(o.t)}: ${SL[o.s]||SL.todo}"`)}<div class="tx"><h3>${esc(o.t)}</h3>${note(o.n)}</div>${editing?EB(o):''}</article>`;
 /* a journal entry as a row of its own with its area as a tag, as in her work-log page (31.12.2026) */
 const TAGC=['#d5ebf7','#e3eef9','#dcefee','#e6e7f6','#e9f1e5','#f4eee2'];
 const tagc=t=>{let h=0;for(const ch of String(t))h=(h*31+ch.charCodeAt(0))>>>0;return TAGC[h%TAGC.length]};
-const ent=o=>`<article class="it ent"><div class="tx"><h3>${esc(o.did)}</h3>${note(o.out)}${o.learn?`<p class="lrn">למדתי: ${esc(o.learn)}</p>`:''}</div>${o.tag?`<span class="chip" style="--c:${tagc(o.tag)}">${esc(o.tag)}</span>`:''}${editing?`<div class="act">${btn(o,'edit','עריכה')}${btn(o,'del','מחיקה')}</div>`:''}</article>`;
+const ent=o=>`<article class="it ent" data-lp="${esc(o.id)}"><div class="tx"><h3>${esc(o.did)}</h3>${note(o.out)}${o.learn?`<p class="lrn">למדתי: ${esc(o.learn)}</p>`:''}</div>${o.tag?`<span class="chip" style="--c:${tagc(o.tag)}">${esc(o.tag)}</span>`:''}${editing?EB(o):''}</article>`;
 const view={
  tasks(q){
   const L=data.tasks.filter(o=>has(o,q)).sort((x,y)=>(x.order||0)-(y.order||0)),gs=psGroups();
@@ -182,7 +188,7 @@ function draw(){
  if(tt){if(!$('tf').src)$('tf').src='tasks/';placeTF()}
  $('tabs').innerHTML=Object.keys(K).map(k=>`<button role="tab" data-t="${k}" aria-selected="${k===tab}">${I[k]}<span>${K[k].tab}</span></button>`).join('');
  $('add').textContent='+';$('add').setAttribute('aria-label',K[tab].add);
- $('ed').textContent=editing?'סיום עריכה':'עריכה';$('ed').setAttribute('aria-pressed',editing);
+ $('ed').innerHTML=PEN;$('ed').setAttribute('aria-label',editing?'סיום עריכה':'עריכה');$('ed').setAttribute('aria-pressed',editing);
  $('extra').textContent={tasks:'',log:'סיכום שבוע',terms:practice?'סיום תרגול':'תרגול'}[tab];$('extra').hidden=tab==='tasks';
  const q=$('q').value.trim().toLowerCase();
  $('list').innerHTML=ready[tab]?(view[tab](q)||`<section class="card"><p class="empty">${q?'לא נמצאו תוצאות.':tab==='log'&&data.log.length?'אין רשומות בימים האלה.':K[tab].empty}</p></section>`):'<p class="empty">טוען…</p>';
@@ -242,6 +248,14 @@ function toast(t,undo){$('tt').textContent=t;$('undo').hidden=!undo;$('toast').h
 $('undo').addEventListener('click',()=>{if(!gone)return;const g=gone;
  if(g.k==='tasks')T.op({k:'put',id:g.o.id,v:g.o});else{J.op({k:'put',c:g.k,v:g.o});if(g.o.key)J.op({k:'ungone',v:g.o.key})}
  gone=null;$('toast').hidden=true;sync()});
+{let lt=null,lx=0,ly=0,lpDone=0;   // long press on an entry: its edit form
+ const stop=()=>{clearTimeout(lt);lt=null};
+ $('list').addEventListener('pointerdown',e=>{const a=e.target.closest('[data-lp]');if(!a||e.target.closest('button,a'))return;lx=e.clientX;ly=e.clientY;
+  lt=setTimeout(()=>{lt=null;const k=tab,o=(data[k]||[]).find(x=>x.id===a.dataset.lp);if(o){lpDone=Date.now();navigator.vibrate&&navigator.vibrate(10);openForm(k,o)}},500)});
+ $('list').addEventListener('pointermove',e=>{if(lt&&Math.hypot(e.clientX-lx,e.clientY-ly)>8)stop()});
+ ['pointerup','pointercancel','scroll'].forEach(n=>$('list').addEventListener(n,stop,true));
+ $('list').addEventListener('click',e=>{if(Date.now()-lpDone<600){e.stopPropagation();e.preventDefault()}},true);
+ $('list').addEventListener('contextmenu',e=>{if(e.target.closest('[data-lp]'))e.preventDefault()})}
 $('list').addEventListener('click',async e=>{
  const b=e.target.closest('[data-a]');if(!b)return;
  const k=tab,o=data[k].find(x=>x.id===b.dataset.id),a=b.dataset.a;if(!o)return;
