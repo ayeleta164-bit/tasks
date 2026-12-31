@@ -141,10 +141,10 @@ const sunday=s=>plus(day(s),-day(s).getDay());
 const K={
  tasks:{tab:'משימות',add:'משימה חדשה',main:'t',empty:'אין עדיין משימות ב־PlaySpark.',get f(){return [
   ['t','המשימה','area'],['n','הערה','area'],['g','קטגוריה','sel',['ללא',...psGroups()]],['s','סטטוס','sel',Object.values(SL)]]}},
- log:{tab:'יומן',add:'רשומה חדשה',main:'did',empty:'עוד אין רשומות. בסוף כל יום מספיקות שתי שורות: מה נעשה ומה יצא מזה.',get f(){return [
-  ['date','תאריך','date'],['did','מה עשיתי','area'],['tag','תחום','sel',['ללא',...psGroups()]],['out','מה יצא מזה (תוצאה, החלטה, קובץ)','area'],['learn','מה למדתי','area']]}},
  terms:{tab:'מושגים',add:'מושג חדש',main:'term',empty:'עוד אין מושגים. כדאי לכתוב כל מושג במילים שלך, עם דוגמה ממשחק אמיתי.',f:[
-  ['term','המושג','text'],['mean','הסבר במילים שלי','area'],['ex','דוגמה ממשחק','area'],['level','כמה זה יושב','sel',['חדש','מתבסס','יושב טוב']]]}
+  ['term','המושג','text'],['mean','הסבר במילים שלי','area'],['ex','דוגמה ממשחק','area'],['level','כמה זה יושב','sel',['חדש','מתבסס','יושב טוב']]]},
+ log:{tab:'יומן',add:'רשומה חדשה',main:'did',empty:'עוד אין רשומות. בסוף כל יום מספיקות שתי שורות: מה נעשה ומה יצא מזה.',get f(){return [
+  ['date','תאריך','date'],['did','מה עשיתי','area'],['tag','תחום','sel',['ללא',...psGroups()]],['out','מה יצא מזה (תוצאה, החלטה, קובץ)','area'],['learn','מה למדתי','area']]}}
 };
 const data={tasks:[],log:[],terms:[]}, ready={};
 let db=null,tab='tasks',week=sunday(base()),pick='',practice=false,editing=false,edit=null,gone=null,timer;
@@ -270,8 +270,8 @@ $('prev').addEventListener('click',()=>{week=plus(week,-7);pick='';draw()});
 $('next').addEventListener('click',()=>{week=plus(week,7);pick='';draw()});
 $('strip').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;pick=pick===b.dataset.d?'':b.dataset.d;tab='log';draw()});
 /* a swipe across the screen moves between the tabs: משימות → יומן → מושגים and back (31.12.2026)
-   finger to the right = the next tab (the one on its left), as the tabs sit right to left */
-const ORD=['tasks','log','terms'];
+   finger to the right = the next tab (the one on its left), as the tabs sit right to left; order follows ORD */
+const ORD=['tasks','terms','log'];   // tab order משימות → מושגים → יומן (her request, 31.12.2026)
 function swipeOn(doc,inTasks){let x0=null,y0=0,t0=0;
  doc.addEventListener('touchstart',e=>{x0=null;if(e.touches.length!==1)return;const t=e.target;
   if($('dlg').open||t.closest('input,textarea,select,[contenteditable=true],dialog'))return;
