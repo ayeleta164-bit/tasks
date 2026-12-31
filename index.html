@@ -296,14 +296,15 @@ let flashLaterT;function flashLater(m){clearTimeout(flashLaterT);flashLaterT=set
 /* the shared file seen as my area 'npo' */
 const shArea=(d,id)=>d.areas.find(a=>a.id===id);
 function fromShared(x,d){const o={...x};for(const k of ['a','g','now','nowOrder','nowB','pnow','pnowOrder','pnowB'])delete o[k];
-  const A=shArea(d,x.a);o.a=SH.area;if(A)o.g=A.name;if(x.g!=null)o._sub=x.g;
+  const A=shArea(d,x.a);o.a=SH.area;if(A&&A.name!==GEN)o.g=A.name;if(x.g!=null)o._sub=x.g;
   if(x.now||x.pnow){o.now=true;o.nowOrder=x.now?x.nowOrder:x.pnowOrder;const b=x.now?x.nowB:x.pnowB;   // one now, the same on both sides (old pnow folds in)
     if(b!=null){o._nowB0=b;o.nowB=bFrom(b,d)}}
   return o}
 /* a block on the board: here 'npo|category', there the category's id (or 'id|sub') */
-function bFrom(b,d){const A=shArea(d,String(b).split('|')[0]);return A?SH.area+'|'+A.name:null}
-function bTo(b,d,b0){if(b==null)return null;if(b0!=null&&bFrom(b0,d)===b)return b0;const [a,g]=String(b).split('|');return a===SH.area&&g!=null?catId(d,g):null}
+function bFrom(b,d){const A=shArea(d,String(b).split('|')[0]);return A?(A.name===GEN?SH.area:SH.area+'|'+A.name):null}
+function bTo(b,d,b0){if(b==null)return null;if(b0!=null&&bFrom(b0,d)===b)return b0;const [a,g]=String(b).split('|');return a===SH.area?catId(d,g):null}
 function mergeSh(x,o){const m={...(x||{}),...o};delete m.pnow;delete m.pnowOrder;delete m.pnowB;if(!('nowB' in o))delete m.nowB;return m}
+const GEN='כללי';   // the nonprofit's 'כללי' category shows here as tasks right under the area, with no title (31.12.2026)
 function catId(d,name){name=name||'כללי';let A=d.areas.find(a=>a.name===name);
   if(!A){A={id:'c'+uid().replace(/-/g,'').slice(0,8),name,icon:'star',order:d.areas.reduce((m,x)=>Math.max(m,x.order||0),0)+1};d.areas.push(A)}return A.id}
 function toShared(c,d){const o={...c};for(const k of ['a','g','_sub','now','nowOrder','nowB','_nowB0'])delete o[k];
@@ -315,7 +316,7 @@ function combine(){
   const S=JSON.parse(JSON.stringify(shared)),cats=S.areas.slice().sort((a,b)=>(a.order||0)-(b.order||0));shKnown=new Set(cats.map(a=>a.id));
   d.tasks=d.tasks.filter(t=>t.a!==SH.area).concat(S.tasks.map(x=>fromShared(x,S)));   // the old copies in my file stay there, unseen
   let A=d.areas.find(a=>a.id===SH.area);if(!A){A={id:SH.area,name:'עמותה',icon:'para',order:d.areas.reduce((m,x)=>Math.max(m,x.order||0),0)+1};d.areas.push(A)}
-  A.groups=cats.filter(c=>!c.arch).map(c=>c.name);const gn={};for(const c of cats)if(c.note)gn[c.name]=c.note;   // an archived category stays out (22.12.2026)A.gnotes=gn;delete A.looseAt;
+  A.groups=cats.filter(c=>!c.arch&&c.name!==GEN).map(c=>c.name);const gn={};for(const c of cats)if(c.note)gn[c.name]=c.note;   // an archived category stays out (22.12.2026)A.gnotes=gn;delete A.looseAt;
   return d}
 /* one change, written to the file it belongs to */
 function route(op,d1,d2){
@@ -407,7 +408,7 @@ async function flush(){
       const sent=pending.slice();
       const d1=JSON.parse(JSON.stringify(mine)),d2=shOK?JSON.parse(JSON.stringify(shared)):null;
       lastGroups=null;for(const op of sent)route(JSON.parse(JSON.stringify(op)),d1,d2);
-      if(d2&&lastGroups){const gs=lastGroups;d2.areas=d2.areas.filter(C=>gs.includes(C.name)||!shKnown.has(C.id)||d2.tasks.some(t=>t.a===C.id))}   // a category I removed goes; one the other side just added stays
+      if(d2&&lastGroups){const gs=lastGroups;d2.areas=d2.areas.filter(C=>gs.includes(C.name)||C.name===GEN||!shKnown.has(C.id)||d2.tasks.some(t=>t.a===C.id))}   // a category I removed goes; one the other side just added stays
       const put=async(d,old,api,s0)=>{if(JSON.stringify(d)===JSON.stringify(old))return {ok:true,sha:s0};
         const r=await gh('PUT',{message:'update tasks',content:b64e(JSON.stringify(d,null,1)),...(s0?{sha:s0}:{})},api);
         if(r.ok){const j=await r.json();return {ok:true,sha:j.content.sha}}return {ok:false,status:r.status}};
