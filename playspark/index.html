@@ -63,6 +63,7 @@ h1{font:400 30px/1.5 "Gloria Hallelujah",cursive;direction:ltr}
 .empty{text-align:center;color:var(--muted);padding:18px 6px}
 #msg{color:var(--err);text-align:center;padding-top:10px}
 .ck{flex:none;width:34px;height:34px;min-height:34px;margin:-4px -6px 0 -2px;padding:0;display:grid;place-items:center}.ck svg{width:24px;height:24px;display:block}
+.trm .tx h3{display:inline;padding:0 4px;background:linear-gradient(transparent 35%,var(--icf) 35%,var(--icf) 90%,transparent 90%);box-decoration-break:clone;-webkit-box-decoration-break:clone}.trm .tx h3+p,.trm .tx h3+button{margin-top:4px}   /* a marker on the term, as in the overview (31.12.2026) */
 .tk.s-done h3{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
 #tokc{padding-bottom:12px}#tokc p{font-size:13.5px;color:var(--muted);margin-bottom:8px}#tokc .act{margin-top:10px}
 #add{position:fixed;left:max(18px,calc(50% - 262px));bottom:24px;width:46px;height:46px;border-radius:50%;background:var(--icf);color:var(--acc);font-weight:300;font-size:26px;line-height:1;padding:0;z-index:4;box-shadow:none}
@@ -145,7 +146,7 @@ const view={
  terms(q){
   const lv=K.terms.f[3][3];
   const r=data.terms.filter(o=>has(o,q)).sort((x,y)=>practice?lv.indexOf(x.level)-lv.indexOf(y.level):x.term.localeCompare(y.term,'he')).map(o=>row(o,o.term,practice?btn(o,'show','הצגת ההסבר')+`<div id="m-${esc(o.id)}" hidden>${note(o.mean)}${note(o.ex)}<div class="act">${lv.map((l,i)=>btn(o,'lv'+i,l)).join('')}</div></div>`:note(o.mean)+(o.ex?note('דוגמה: '+o.ex):''))).join('');
-  return r&&`<section class="card">${r}</section>`;
+  return r&&`<section class="card trm">${r}</section>`;
  }
 };
 
