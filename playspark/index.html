@@ -207,7 +207,7 @@ function openForm(k,o,vals){
  $('dt').textContent=o?'עריכה':K[k].add;$('ferr').textContent='';
  $('fields').innerHTML=K[k].f.map(([n,l,t,op])=>`<label for="f-${n}">${l}</label>`+(t==='area'?`<textarea id="f-${n}">${esc(v[n])}</textarea>`:t==='sel'?`<select id="f-${n}">${op.map(x=>`<option ${x===v[n]?'selected':''}>${x}</option>`).join('')}</select>`:`<input id="f-${n}" type="${t}" value="${esc(v[n])}">`)).join('');
  if(!$('dlg').open)$('dlg').showModal();
- $('dd').hidden=!o;$('ask').hidden=true;snap=JSON.stringify(values());
+ $('dd').hidden=true;$('cancel').textContent=o?'מחיקה':'ביטול';$('ask').hidden=true;snap=JSON.stringify(values());
  $('f-'+K[k].main).focus();
 }
 const values=()=>Object.fromEntries(K[edit.k].f.map(([n])=>[n,$('f-'+n).value.trim()]));
@@ -232,7 +232,7 @@ $('form').addEventListener('submit',async e=>{
  if(k==='log'){week=sunday(v.date);if(pick)pick=v.date}
  $('dlg').close();sync();
 });
-$('cancel').addEventListener('click',()=>$('dlg').close());
+$('cancel').addEventListener('click',()=>{if(edit&&edit.orig)$('dd').click();else $('dlg').close()});
 let snap='';
 function tryClose(){if(!$('dlg').open)return;if(JSON.stringify(values())!==snap){document.activeElement&&document.activeElement.blur();$('ask').hidden=false;return}$('dlg').close()}
 $('dx').addEventListener('click',tryClose);
