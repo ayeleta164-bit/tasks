@@ -190,7 +190,7 @@ li.task.flt-h,.gblk.flt-h,section.sec.flt-e{display:none!important}
 .cs-b{display:flex;gap:8px}.cs-b button{flex:1;border:0;border-radius:12px;padding:11px 0;font:500 15px Fredoka,Heebo,sans-serif;cursor:pointer}.cs-b .y{background:var(--acc);color:#fff}.cs-b .n{background:var(--icf);color:var(--acc)}
 .cs-l{display:block;border:0;background:none;color:var(--muted);font:12px Heebo,sans-serif;margin:8px 0 0;padding:0;cursor:pointer;text-decoration:underline}
 nav.tabs.gdrop{background:var(--icf);border-radius:16px;outline:2px dashed var(--acc);outline-offset:2px}.nz{margin:14px 2px;border:2px dashed var(--line);border-radius:22px;padding:18px;text-align:center;color:var(--muted);font-size:15px;transition:all .15s}.nz.on{border-color:var(--acc);color:var(--acc);background:var(--icf)}
-header .logo{visibility:hidden;font-size:30px}.ib,.copy{display:none!important}
+header .logo{visibility:hidden;font-size:30px}.ib,.copy,nav.tabs{display:none!important}
 </style>
 </head>
 <body>
@@ -505,7 +505,7 @@ function tabsHTML(){
   const all=[{id:'all',name:'הכל',icon:'all'},...areas()];
   return `<nav class="tabs">${all.map(a=>`<button class="tab ${tab===a.id?'on':''}" data-tab="${esc(a.id)}">${icon(a.icon)}<span>${a.id==='all'?'הכל':nameHTML(a.name)}</span></button>`).join('')}</nav>`;
 }
-function render(){
+function render(){tab='all';
   if(editing){renderLater=true;return}
   const root=$('root');
   $('fab').hidden=page==='arch'||page==='ov'||mode==='loading'||mode==='error'||mode==='auth';updUndo();
