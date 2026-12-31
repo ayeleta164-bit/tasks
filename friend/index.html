@@ -601,6 +601,18 @@ function groupToArea(aid,g,nm,nn){
     if(S){S.groups=groupNames(aid).filter(x=>x!==g);if(S.gnotes&&S.gnotes[g]!=null){const m={...S.gnotes};delete m[g];S.gnotes=m}store.putArea(S)}
     render();flash('הקטגוריה הפכה לתחום')})());
 }
+/* a whole category moves to another area, with its tasks and note (31.12.2026) */
+function moveGroupTo(aid,g,to){if(!to||aid===to)return;
+  const A=areaOf(aid),B=areaOf(to);
+  askPop('להעביר?',`הקטגוריה <b>${esc(g)}</b><br>מ<b>${esc(A?A.name:'')}</b> ל<b>${esc(B?B.name:'')}</b>`,['כן, להעביר','ביטול']).then(i=>{if(i!==0)return;
+    safe((async()=>{await ensureAreasStored();
+      const S=storedAreas.find(x=>x.id===aid),T=storedAreas.find(x=>x.id===to),nt=noteOf(aid,g),gs=groupNames(to);
+      for(const t of tasks.filter(t=>t.a===aid&&t.g===g)){t.a=to;store.patchTask(t.id,{a:to})}
+      if(S){S.groups=(S.groups||[]).filter(x=>x!==g);if(S.gnotes&&S.gnotes[g]!=null){const m={...S.gnotes};delete m[g];S.gnotes=m}store.putArea(S)}
+      if(T){if(!gs.includes(g))T.groups=[...gs,g];if(nt&&!(T.gnotes&&T.gnotes[g]))T.gnotes={...(T.gnotes||{}),[g]:nt};store.putArea(T)}
+      if(closed[to]){delete closed[to];ls.set('closed',closed)}
+      render();flash('הקטגוריה הועברה')})())});
+}
 function archiveGroup(aid,g){
   safe((async()=>{await ensureAreasStored();
     for(const t of tasks.filter(t=>t.a===aid&&t.g===g&&!t.arch)){t.arch=true;store.patchTask(t.id,{arch:true})}
@@ -1282,7 +1294,7 @@ document.addEventListener('pointerdown',e=>{
   if(!item)return;
   const horiz=!!tb&&!grpBlk, box=item.parentNode, key=x=>grpBlk?x.dataset.gk:horiz?x.dataset.tab:x.dataset.area;
   const peers=()=>[...box.children].filter(x=>x!==item&&key(x)&&key(x)!=='all'&&!(x.classList.contains('tmp')));
-  let active=false,mv=false,over=false,ovT=0,origNext=null;let overT=false;const TBZ=()=>document.querySelector('nav.tabs');const sx=e.clientX,sy=e.clientY,board=!horiz&&$('nowb');
+  let active=false,mv=false,over=false,ovT=0,origNext=null;let overT=false;let overS=null;const TBZ=()=>document.querySelector('nav.tabs');const sx=e.clientX,sy=e.clientY,board=!horiz&&$('nowb');
   const sw0=grpBlk?(gh.dataset.gg!==undefined?gh:null):head&&!tb?head:null;
   const go=()=>{active=true;origNext=item.nextElementSibling;item.classList.add('dragging');item.style.touchAction='none';box.style.touchAction='none';lift(item);item._sx=sx+scrollX;item._sy=sy+scrollY;try{navigator.vibrate&&navigator.vibrate(15)}catch(_){}},timer=setTimeout(go,380);
   let reveal=null,raW0=0;
@@ -1294,6 +1306,8 @@ document.addEventListener('pointerdown',e=>{
       if(Math.abs(dx)>8||Math.abs(dy)>8){if(e.pointerType==='mouse'){clearTimeout(timer);go()}else cancel()}return}
     ev.preventDefault();if(!mv&&MV(ev,sx,sy))mv=true;
     if(grpBlk&&item.dataset.gk!==LOOSE){const tbz=TBZ();if(tbz){const r=tbz.getBoundingClientRect(),inT=ev.clientY>=r.top-12&&ev.clientY<=r.bottom+12;if(inT!==overT){overT=inT;tbz.classList.toggle('gdrop',inT)}if(inT){follow(item,ev,horiz);return}}}   // a category dropped on the tabs becomes an area (31.12.2026)
+    if(grpBlk&&item.dataset.gk!==LOOSE){const own=item.closest('section.sec');let hit=null;for(const el of document.elementsFromPoint(ev.clientX,ev.clientY)){const S=el.closest&&el.closest('section.sec[data-area]');if(S&&S!==own){hit=S;break}}   // a category dragged onto another area moves there (31.12.2026)
+      if(hit!==overS){overS&&overS.classList.remove('cdrop');overS=hit;hit&&hit.classList.add('cdrop')}if(hit){follow(item,ev,horiz);return}}
     if(board){const r=board.getBoundingClientRect(),inB=ev.clientY>=r.top&&ev.clientY<r.bottom-24;   // a whole area or category goes to now only after resting inside the board, not when passing by it
       if(!inB){clearTimeout(ovT);ovT=0;over=false;board.classList.remove('drop')}else if(!over&&!ovT)ovT=setTimeout(()=>{if(active){over=true;board.classList.add('drop')}},550);
       if(inB){follow(item,ev,horiz);return}}
@@ -1313,6 +1327,7 @@ document.addEventListener('pointerdown',e=>{
     if(!mv){settle(item);if(sw0){const d=sw0.dataset;if(d.gg!=null)openGroupMenu(d.ga,d.gg);else if(d.a)openAreaMenu(d.a);else openRA(sw0)}return}   // a long press without moving opens the menu
     if(over){board.classList.remove('drop');if(item.nextElementSibling!==origNext)flipInsert(box,item,origNext);
       settle(item,()=>grpBlk?blockToNow(item.querySelector('ul').dataset.a,item.dataset.gk):blockToNow(item.dataset.area));return}
+    if(overS){const S=overS;S.classList.remove('cdrop');overS=null;if(item.nextElementSibling!==origNext)flipInsert(box,item,origNext);settle(item,()=>moveGroupTo(item.querySelector('ul').dataset.a,item.dataset.gk,S.dataset.area));return}
     if(overT){const tbz=TBZ();tbz&&tbz.classList.remove('gdrop');if(item.nextElementSibling!==origNext)flipInsert(box,item,origNext);settle(item,()=>groupToArea(item.querySelector('ul').dataset.a,item.dataset.gk));return}
     settle(item,finish);
     function finish(){
