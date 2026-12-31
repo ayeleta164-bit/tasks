@@ -78,6 +78,7 @@ h1{font:400 30px/1.5 "Gloria Hallelujah",cursive;direction:ltr}
 #tokc{padding-bottom:12px}#tokc p{font-size:13.5px;color:var(--muted);margin-bottom:8px}#tokc .act{margin-top:10px}
 #tf{position:fixed;left:0;right:0;bottom:0;width:100%;border:0;background:var(--bg);z-index:3}   /* the tasks tab: the Tasks app itself, in blue (31.12.2026) */
 .days{margin-top:6px}.dayh{font:700 24px/1.1 "Amatic SC",cursive;color:var(--acc);text-align:center;margin:16px 0 4px}
+.sumrow{display:flex;justify-content:center;margin:22px 0 6px}.sum-b{display:inline-flex;align-items:center;gap:5px;background:none;border:0;color:var(--muted);font:400 22px 'Amatic SC',cursive;font-weight:700;padding:2px 6px;min-height:0}.sum-b svg{width:20px;height:20px}
 .ent{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.ent.drg{position:relative;z-index:5;box-shadow:0 8px 22px rgba(44,44,58,.18)}
 /* terms as separate notes on the light blue page, no white card behind them: a dragged note leaves only blue (31.12.2026) */
 .card.trm{background:none;box-shadow:none;padding:0}   /* each term a light blue note with a strip of tape, as in her recipe tips (A white, 31.12.2026) */
@@ -182,7 +183,8 @@ const view={
  log(q){
   const a=iso(week),b=iso(plus(week,6)),days={};
   data.log.filter(o=>has(o,q)).sort((x,y)=>(x.ord??1e9)-(y.ord??1e9)||x.at.localeCompare(y.at)).forEach(o=>(days[o.date]??=[]).push(o));
-  return Object.keys(days).sort().reverse().map(d=>`<section class="days" data-d="${d}"><h2 class="dayh">${esc(long(d))}</h2>${days[d].map(ent).join('')}</section>`).join('');
+  const h=Object.keys(days).sort().reverse().map(d=>`<section class="days" data-d="${d}"><h2 class="dayh">${esc(long(d))}</h2>${days[d].map(ent).join('')}</section>`).join('');
+  return h&&h+`<div class="sumrow"><button type="button" class="sum-b" id="sumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 13.5h6M9 17h4"/></svg><span>סיכום שבוע</span></button></div>`;
  },
  terms(q){
   const lv=K.terms.f[3][3];
@@ -205,7 +207,7 @@ function draw(){
  $('tabs').innerHTML=Object.keys(K).map(k=>`<button role="tab" data-t="${k}" aria-selected="${k===tab}">${I[k]}<span>${K[k].tab}</span></button>`).join('');
  $('add').textContent='+';$('add').setAttribute('aria-label',K[tab].add);
  $('ed').innerHTML=PEN;$('ed').setAttribute('aria-label',editing?'סיום עריכה':'עריכה');$('ed').setAttribute('aria-pressed',editing);
- $('extra').textContent={tasks:'',log:'סיכום שבוע',terms:practice?'סיום תרגול':'תרגול'}[tab];$('extra').hidden=tab!=='log';   // no practice mode in the terms (her request, 31.12.2026)
+ $('extra').textContent={tasks:'',log:'סיכום שבוע',terms:practice?'סיום תרגול':'תרגול'}[tab];$('extra').hidden=true;   // no practice mode; 'סיכום שבוע' sits under the journal, like archive in Tasks (31.12.2026)
  const q=$('q').value.trim().toLowerCase();
  $('list').innerHTML=ready[tab]?(view[tab](q)||`<section class="card"><p class="empty">${q?'לא נמצאו תוצאות.':tab==='log'&&data.log.length?'אין רשומות בימים האלה.':K[tab].empty}</p></section>`):'<p class="empty">טוען…</p>';
 }
@@ -318,6 +320,7 @@ $('ub').addEventListener('click',undo);$('rb').addEventListener('click',redo);
  $('list').addEventListener('click',e=>{if(Date.now()-lpDone<600){e.stopPropagation();e.preventDefault()}},true);
  $('list').addEventListener('contextmenu',e=>{if(e.target.closest('[data-lp]'))e.preventDefault()})}
 $('list').addEventListener('click',async e=>{
+ if(e.target.closest('#sumb')){try{await navigator.clipboard.writeText(summary());toast('סיכום השבוע הועתק')}catch(x){say('ההעתקה נחסמה בדפדפן.')}return}
  const b=e.target.closest('[data-a]');if(!b)return;
  const k=tab,o=data[k].find(x=>x.id===b.dataset.id),a=b.dataset.a;if(!o)return;
  if(a==='edit')openForm(k,o);
