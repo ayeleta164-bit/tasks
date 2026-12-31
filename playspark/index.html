@@ -51,7 +51,15 @@ h1{font:400 30px/1.5 "Gloria Hallelujah",cursive;direction:ltr}
 #strip i{display:block;height:8px;font-size:0;margin-top:4px}#strip i b{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--acc);margin:0 1px}
 .bar{display:flex;align-items:center;gap:4px;margin-top:10px}
 .bar button{font-size:13px;padding:0 8px;flex:none}#ed[aria-pressed=true]{background:var(--icf);border-radius:14px}
-#q{border:0;border-bottom:1px solid #cbe0ec;border-radius:0;background:none;padding-inline:4px}
+/* search as in Tasks: a magnifier that opens a field with ✕ and ביטול (31.12.2026) */
+#sb{width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--muted);border-radius:50%;flex:none}
+.qbar{display:flex;gap:8px;align-items:center;margin:10px 0 4px}.qbar[hidden]{display:none}
+.qw{flex:1;position:relative;display:flex;min-width:0}
+.qbar input{flex:1;font-size:17px;border:1px solid var(--line);border-radius:14px;padding:11px 14px 11px 42px;background:#fff;color:var(--ink);outline:none;min-width:0}
+.qbar input:focus{border-color:var(--acc)}.qbar input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
+.qc{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:26px;height:26px;min-height:0;border-radius:50%;border:0;background:var(--icf);color:var(--acc);font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+.qw input:placeholder-shown+.qc{display:none}
+.qx{border:0;background:none;color:var(--muted);font-size:13.5px;padding:6px;flex:none}
 #list{padding-bottom:120px}
 .sh svg{width:34px;height:34px;flex:none}.sh h2{font:700 30px/1.1 "Amatic SC",cursive;flex:1}.sh span{color:var(--muted)}
 .day{font:700 20px/1.1 "Amatic SC",cursive;color:var(--acc)}
@@ -77,7 +85,8 @@ h1{font:400 30px/1.5 "Gloria Hallelujah",cursive;direction:ltr}
 <p id="msg" role="status" hidden></p>
 <section class="card" id="tokc" hidden><p>כדי לחבר את היומן צריך להדביק פעם אחת את הטוקן של Tasks (אותו טוקן).</p><input id="tok" type="password" autocomplete="off" dir="ltr" placeholder="github_pat_…" aria-label="טוקן"><div class="act"><button id="tokgo">חיבור</button></div></section>
 <section class="card" id="wkc"><div class="wk"><button id="prev">הקודם</button><span id="range"></span><button id="next">הבא</button></div><div id="strip"></div></section>
-<div class="bar"><input id="q" type="search" aria-label="חיפוש" placeholder="חיפוש"><button id="extra"></button><button id="ed">עריכה</button></div>
+<div class="bar"><button id="sb" aria-label="חיפוש"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></button><span style="flex:1"></span><button id="extra"></button><button id="ed">עריכה</button></div>
+<div class="qbar" id="qb" hidden><span class="qw"><input id="q" type="search" aria-label="חיפוש" placeholder="חיפוש" autocomplete="off"><button type="button" class="qc" aria-label="ניקוי החיפוש">✕</button></span><button class="qx" id="qx">ביטול</button></div>
 <div id="list"></div>
 </main>
 <button id="add"></button>
@@ -169,7 +178,7 @@ function placeTF(){const t=Math.round(document.querySelector('header').getBoundi
 addEventListener('resize',()=>{if(tab==='tasks')placeTF()});
 function draw(){
  strip();$('wkc').hidden=tab!=='log';
- const tt=tab==='tasks';$('tf').hidden=!tt;document.querySelector('.bar').hidden=tt;$('list').hidden=tt;$('add').hidden=tt;
+ const tt=tab==='tasks';$('tf').hidden=!tt;document.querySelector('.bar').hidden=tt||!$('qb').hidden;if(tt)$('qb').hidden=true;$('list').hidden=tt;$('add').hidden=tt;
  if(tt){if(!$('tf').src)$('tf').src='tasks/';placeTF()}
  $('tabs').innerHTML=Object.keys(K).map(k=>`<button role="tab" data-t="${k}" aria-selected="${k===tab}">${I[k]}<span>${K[k].tab}</span></button>`).join('');
  $('add').textContent='+';$('add').setAttribute('aria-label',K[tab].add);
@@ -204,6 +213,11 @@ $('form').addEventListener('submit',async e=>{
 $('cancel').addEventListener('click',()=>$('dlg').close());
 $('add').addEventListener('click',()=>openForm(tab));
 $('q').addEventListener('input',draw);
+const qOpen=on=>{$('qb').hidden=!on;if(!on)$('q').value='';draw();if(on)$('q').focus()};
+$('sb').addEventListener('click',()=>qOpen(true));$('qx').addEventListener('click',()=>qOpen(false));
+$('q').addEventListener('keydown',e=>{if(e.key==='Escape')qOpen(false)});
+document.querySelector('.qc').addEventListener('pointerdown',e=>e.preventDefault());
+document.querySelector('.qc').addEventListener('click',()=>{$('q').value='';$('q').focus();draw()});
 $('ed').addEventListener('click',()=>{editing=!editing;draw()});
 $('prev').addEventListener('click',()=>{week=plus(week,-7);pick='';draw()});
 $('next').addEventListener('click',()=>{week=plus(week,7);pick='';draw()});
@@ -220,10 +234,10 @@ function swipeOn(doc,inTasks){let x0=null,y0=0,t0=0;
   if(Date.now()-t0>700||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*2)return;
   if(inTasks&&dx<0)return;   // left in the Tasks app is its own way back from archive and overview
   const i=ORD.indexOf(tab)+(dx>0?1:-1);if(i<0||i>=ORD.length)return;
-  tab=ORD[i];$('q').value='';draw();scrollTo(0,0)},{passive:true})}
+  tab=ORD[i];$('q').value='';$('qb').hidden=true;draw();scrollTo(0,0)},{passive:true})}
 swipeOn(document,false);
 $('tf').addEventListener('load',()=>{try{swipeOn($('tf').contentDocument,true)}catch(e){}});
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;$('q').value='';draw()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;$('q').value='';$('qb').hidden=true;draw()});
 function toast(t,undo){$('tt').textContent=t;$('undo').hidden=!undo;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,7000)}
 $('undo').addEventListener('click',()=>{if(!gone)return;const g=gone;
  if(g.k==='tasks')T.op({k:'put',id:g.o.id,v:g.o});else{J.op({k:'put',c:g.k,v:g.o});if(g.o.key)J.op({k:'ungone',v:g.o.key})}
