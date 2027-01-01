@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="PlaySpark">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f1f8fc">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Fredoka:wght@300;400&family=Gloria+Hallelujah&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Caveat:wght@500&family=Fredoka:wght@300;400&family=Gloria+Hallelujah&display=swap">
 <style>
 /* Look taken from the Tasks app, in sky blue: white cards, hand-drawn icons. Light only, like the app. */
 :root{--bg:#f1f8fc;--card:#fff;--ink:#466d95;--muted:#6b87a5;--line:#e0eef6;--acc:#466d95;--icf:#d5ebf7;--box:#b5d3e3;--err:#b0506f}
@@ -78,7 +78,18 @@ h1{font:400 30px/1.5 "Gloria Hallelujah",cursive;direction:ltr}
 #tokc{padding-bottom:12px}#tokc p{font-size:13.5px;color:var(--muted);margin-bottom:8px}#tokc .act{margin-top:10px}
 #tf{position:fixed;left:0;right:0;bottom:0;width:100%;border:0;background:var(--bg);z-index:3}   /* the tasks tab: the Tasks app itself, in blue (31.12.2026) */
 .days{margin-top:6px}.dayh{font:700 24px/1.1 "Amatic SC",cursive;color:var(--acc);text-align:center;margin:16px 0 4px}
-.sumrow{display:flex;justify-content:center;margin:22px 0 6px}.sum-b{display:inline-flex;align-items:center;gap:5px;background:none;border:0;color:var(--muted);font:400 15px 'Amatic SC',cursive;font-weight:700;padding:2px 6px;min-height:0}.sum-b svg{width:13px;height:13px}
+.sumrow{display:flex;justify-content:center;margin:22px 0 6px}.sum-b{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--muted);font:500 16px Caveat,cursive;direction:ltr;padding:2px 6px;min-height:0}.sum-b svg{width:18px;height:18px}
+/* פתקים: a floating window from any tab, notes one under another, written at once and saved as she types (demo 01.01.2027) */
+#ntb{position:fixed;left:50%;transform:translateX(-50%);bottom:44px;z-index:4;display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--muted);padding:2px 6px;font:500 16px Caveat,cursive;direction:ltr;min-height:0;box-shadow:none}#ntb svg{width:18px;height:18px}   /* as 'archive' in Tasks */
+#nw{position:fixed;left:12px;right:12px;bottom:86px;max-height:62dvh;z-index:20;background:var(--bg);border-radius:18px;box-shadow:0 12px 36px rgba(40,70,100,.28);display:flex;flex-direction:column;padding:18px 14px 12px}
+#nw[hidden]{display:none}#nw .tape{position:absolute;top:-10px;left:50%;width:84px;height:22px;background:rgba(181,211,227,.75);transform:translateX(-50%) rotate(-2deg)}
+.nwh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.nwh h2{font:700 28px 'Amatic SC',cursive;color:var(--acc);margin:0}
+#nadd{background:var(--icf);color:var(--acc);border:0;border-radius:16px;padding:5px 12px;font-size:15px;min-height:0}#nx{background:none;border:0;color:var(--acc);padding:4px;min-height:0;display:flex}
+#nl{overflow:auto;padding:4px 4px 6px;margin:0 -4px}
+.nt{position:relative;background:#fff;border-radius:4px;box-shadow:0 2px 7px rgba(50,90,120,.12);margin:20px 2px 0;padding:14px 14px 8px}.nt::before{content:'';position:absolute;top:-9px;right:18%;width:64px;height:17px;transform:rotate(2deg);background:rgba(181,211,227,.8)}
+.nt textarea{width:100%;border:0;background:none;resize:none;font:inherit;font-size:16px;color:var(--ink);padding:0;min-height:44px;outline:none;overflow:hidden}
+.nt .nf{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}.nt .nf button{background:none;border:0;color:var(--muted);padding:2px;min-height:0;display:flex}
+.nempty{color:var(--muted);text-align:center;padding:22px 0 10px}
 .ent{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.ent.drg{position:relative;z-index:5;box-shadow:0 8px 22px rgba(44,44,58,.18)}
 /* terms as separate notes on the light blue page, no white card behind them: a dragged note leaves only blue (31.12.2026) */
 .card.trm{background:none;box-shadow:none;padding:0}   /* each term a light blue note with a strip of tape, as in her recipe tips (A white, 31.12.2026) */
@@ -101,6 +112,8 @@ h1{font:400 30px/1.5 "Gloria Hallelujah",cursive;direction:ltr}
 <div id="list"></div>
 </main>
 <button id="add"></button>
+<button type="button" id="ntb" aria-label="פתקים"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8.5 9h7M8.5 12.5h4"/></svg><span>notes</span></button>
+<div id="nw" hidden><span class="tape"></span><div class="nwh"><button type="button" id="nadd">+ פתק</button><h2>פתקים</h2><button type="button" id="nx" aria-label="סגירה"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="nl"></div></div>
 <button class="ur" id="ub" aria-label="ביטול הפעולה האחרונה" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button class="ur rd" id="rb" aria-label="החזרת הפעולה שבוטלה" hidden><svg style="transform:scaleX(-1)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
 <iframe id="tf" title="משימות" hidden></iframe>
 <style>
@@ -185,7 +198,7 @@ const view={
   const a=iso(week),b=iso(plus(week,6)),days={};
   data.log.filter(o=>has(o,q)).sort((x,y)=>(x.ord??1e9)-(y.ord??1e9)||x.at.localeCompare(y.at)).forEach(o=>(days[o.date]??=[]).push(o));
   const h=Object.keys(days).sort().reverse().map(d=>`<section class="days" data-d="${d}"><h2 class="dayh">${esc(long(d))}</h2>${days[d].map(ent).join('')}</section>`).join('');
-  return h&&h+`<div class="sumrow"><button type="button" class="sum-b" id="sumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 13.5h6M9 17h4"/></svg><span>סיכום שבוע</span></button></div>`;
+  return h&&h+`<div class="sumrow"><button type="button" class="sum-b" id="sumb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 13.5h6M9 17h4"/></svg><span>weekly summary</span></button></div>`;
  },
  terms(q){
   const lv=K.terms.f[3][3];
@@ -285,6 +298,16 @@ function swipeOn(doc,inTasks){let x0=null,y0=0,t0=0;
 swipeOn(document,false);
 $('tf').addEventListener('load',()=>{try{swipeOn($('tf').contentDocument,true)}catch(e){}});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;$('q').value='';$('qb').hidden=true;draw()});
+const nwhen=a=>{const d=new Date(a);return isNaN(d)?'':d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})+' · '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})};
+function drawN(){const L=data.notes||[];$('nl').innerHTML=L.length?L.map(o=>`<div class="nt" data-id="${esc(o.id)}"><textarea rows="2" placeholder="כתבי כאן…">${esc(o.text||'')}</textarea><div class="nf"><span>${nwhen(o.at)}</span><button type="button" class="ndel" aria-label="מחיקת הפתק">${BIN}</button></div></div>`).join(''):'<p class="nempty">אין פתקים. ״+ פתק״ וכותבים.</p>';$('nl').querySelectorAll('textarea').forEach(fit)}
+const fit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
+function keepN(){$('nl').querySelectorAll('.nt').forEach(n=>{const id=n.dataset.id,v=n.querySelector('textarea').value,o=(data.notes||[]).find(x=>x.id===id);if(o&&(o.text||'')!==v){J.op({k:'patch',c:'notes',id,v:{text:v}});o.text=v}})}   // what is typed is never lost on a redraw
+function newNote(){if(!db)return say('אין חיבור לשמירה כרגע.');keepN();const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);J.op({k:'put',c:'notes',v:{id,text:'',at:new Date().toISOString()}});fill();drawN();const t=$('nl').querySelector(`[data-id="${id}"] textarea`);t&&t.focus()}
+function closeN(){document.activeElement?.blur?.();keepN();(data.notes||[]).filter(o=>!(o.text||'').trim()).forEach(o=>J.op({k:'del',c:'notes',id:o.id}));$('nw').hidden=true;fill()}   // an empty note is not kept
+$('ntb').addEventListener('click',()=>{if(!$('nw').hidden)return closeN();$('nw').hidden=false;drawN();if(!(data.notes||[]).length)newNote()});
+$('nx').addEventListener('click',closeN);$('nadd').addEventListener('click',newNote);
+{const tm={};$('nl').addEventListener('input',e=>{const t=e.target.closest('textarea');if(!t)return;fit(t);const id=t.closest('.nt').dataset.id;clearTimeout(tm[id]);tm[id]=setTimeout(()=>{J.op({k:'patch',c:'notes',id,v:{text:t.value}});const o=(data.notes||[]).find(x=>x.id===id);if(o)o.text=t.value},500)})}
+$('nl').addEventListener('click',e=>{const b=e.target.closest('.ndel');if(!b)return;keepN();const id=b.closest('.nt').dataset.id,o=(data.notes||[]).find(x=>x.id===id);if(!o)return;if(!db)return say('אין חיבור לשמירה כרגע.');UA([{k:'del',c:'notes',id}],[{k:'put',c:'notes',v:{...o}}]);fill();drawN();toast('הפתק נמחק',true)});
 function toast(t,undo){$('tt').textContent=t;$('undo').hidden=!undo;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,7000)}
 $('undo').addEventListener('click',()=>{gone=null;undo()});
 $('ub').addEventListener('click',undo);$('rb').addEventListener('click',redo);
@@ -441,9 +464,10 @@ function fill(){
  const j=J.view();
  data.tasks=(T.view().tasks||[]).filter(t=>t.a===psId()&&!t.arch);
  data.log=(j.log||[]).map(o=>({at:'',date:'',...o}));
+ data.notes=(j.notes||[]).slice().sort((x,y)=>(y.at||'').localeCompare(x.at||''));
  data.terms=(j.terms||[]).map(o=>({at:'',level:'חדש',term:'',...o}));
 }
-function sync(){autoLog();fill();draw()}
+function sync(){autoLog();fill();draw();if(!$('nw').hidden&&!document.activeElement.closest?.('#nl'))drawN()}
 
 let loading=false;
 async function load(){
