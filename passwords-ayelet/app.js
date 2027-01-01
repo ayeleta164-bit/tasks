@@ -3,7 +3,7 @@
    GitHub holds only the encrypted file. Files with v:1 were made with a family code (until 26.12.2026); a phone that
    can still open one saves it again with the token's key. ls 'kt' = this phone's key is the token's key. */
 const DEMO=false;
-const LOCK=true, LOCK_AFTER=3*60*1000;   // LOCK: ask for a code on every entry (her own list only)
+const LOCK=false, LOCK_AFTER=3*60*1000;   // LOCK: ask for a code on every entry. Off in both apps (1.1.2027)
 const REPO='ayeleta164-bit/passwords-ayelet-data';
 const API='https://api.github.com/repos/'+REPO, FILE=API+'/contents/data.json';
 const ITER=600000;
@@ -136,7 +136,8 @@ async function enter(){
 }
 async function boot(){
   if(DEMO){remote={items:DEMO_ITEMS};rebuild();screen='list';render();return}
-  if(LOCK&&!token&&ls.get('lock')){screen='code';render();return}
+  if(!token&&ls.get('lock')){   // with LOCK off: once more, to get the token out
+    screen='code';render();return}
   if(!token){screen='token';render();return}
   key=await keyGet();const blob=ls.get('blob');
   if(!key&&blob&&blob.v===2){key=await derive(token,blob.salt);await keyPut(key);ls.set('kt',true)}
@@ -175,7 +176,7 @@ function render(err=''){
     <label>קוד (לפחות 4 תווים)<input class="in ltr" name="c" type="password" autocomplete="new-password"></label>
     <label>שוב אותו קוד<input class="in ltr" name="c2" type="password" autocomplete="new-password"></label>
     <div class="err"></div><button class="btn">שמירה</button></form>`;
-  if(screen==='code'){r.innerHTML=H+`<form class="sec setup" data-form="code"><h2>מה הקוד?</h2>
+  if(screen==='code'){r.innerHTML=H+`<form class="sec setup" data-form="code"><h2>מה הקוד?</h2>${LOCK?'':'<p>בפעם האחרונה. אחרי זה האפליקציה תיפתח בלי קוד.</p>'}
     <input class="in ltr" name="c" type="password" autocomplete="current-password" aria-label="קוד כניסה">
     <div class="err">${esc(err)}</div><button class="btn">כניסה</button><button type="button" class="lnk" data-act="forgot">שכחתי את הקוד</button></form>`;r.querySelector('[name=c]').focus()}
   if(screen==='list'){
@@ -305,7 +306,7 @@ document.addEventListener('submit',async e=>{
       btn.disabled=true;lockSalt=b64(crypto.getRandomValues(new Uint8Array(16)));lockKey=await derive(c,lockSalt);await saveToken();await enter();break}
     case 'code':{const c=v('c'),L=ls.get('lock');if(!c||!L)return;btn.disabled=true;const k=await derive(c,L.salt);
       try{token=await unseal(L,k)}catch(x){return render('הקוד לא נכון, נסי שוב')}
-      lockKey=k;lockSalt=L.salt;await boot();break}
+      lockKey=k;lockSalt=L.salt;if(!LOCK){await saveToken();ls.del('lock')}await boot();break}
     case 'ren':{const g=v('g'),from=f.dataset.g;if(!g)return;closeSheet();if(g!==from){if(open.delete('g:'+from))open.add('g:'+g);push({k:'ren',from,to:g})}break}
     case 'item':{const er=$('ferr');
       if(!v('n'))return er.textContent='חסר שם: למה הסיסמה?';
