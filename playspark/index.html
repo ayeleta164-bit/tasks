@@ -251,7 +251,7 @@ function openForm(k,o,vals){
  $('fields').innerHTML=K[k].f.map(([n,l,t,op])=>`<label for="f-${n}">${l}</label>`+(t==='area'?`<textarea id="f-${n}">${esc(v[n])}</textarea>`:t==='sel'?`<select id="f-${n}">${op.map(x=>`<option ${x===v[n]?'selected':''}>${x}</option>`).join('')}</select>`:`<input id="f-${n}" type="${t}" value="${esc(v[n])}">`)).join('');
  if(!$('dlg').open)$('dlg').showModal();
  $('dd').hidden=true;$('cancel').textContent=o?'מחיקה':'ביטול';$('ask').hidden=true;snap=JSON.stringify(values());
- if(!o)$('f-'+K[k].main).focus();   // editing: no keyboard until she taps a field, so מחיקה stays in sight (31.12.2026)
+ // no keyboard until she taps a field, new or editing (01.01.2027)
 }
 const values=()=>Object.fromEntries(K[edit.k].f.map(([n])=>[n,$('f-'+n).value.trim()]));
 /* ↶ ↷ as in Tasks: every change in the journal and the terms is one step (31.12.2026) */
