@@ -80,7 +80,7 @@ h1{font:400 30px/1.5 "Gloria Hallelujah",cursive;direction:ltr}
 .days{margin-top:6px}.dayh{font:700 24px/1.1 "Amatic SC",cursive;color:var(--acc);text-align:center;margin:16px 0 4px}
 .sumrow{display:flex;justify-content:center;margin:22px 0 6px}.sum-b{display:inline-flex;align-items:center;gap:4px;background:none;border:0;color:var(--muted);font:500 16px Caveat,cursive;direction:ltr;padding:2px 6px;min-height:0}.sum-b svg{width:18px;height:18px}
 /* פתקים: a floating window from any tab, notes one under another, written at once and saved as she types (demo 01.01.2027) */
-#ntb{position:fixed;left:50%;transform:translateX(-50%) rotate(-3deg);bottom:40px;z-index:4;display:inline-flex;align-items:center;background:#fff;border:0;border-radius:3px;color:var(--acc);padding:5px 13px 3px;font:500 17px Caveat,cursive;direction:ltr;min-height:0;box-shadow:0 2px 6px rgba(50,90,120,.14)}#ntb svg{display:none}#ntb::before{content:'';position:absolute;top:-6px;left:50%;width:30px;height:11px;background:rgba(181,211,227,.85);transform:translateX(-50%) rotate(4deg)}   /* a little taped note (option 4) with 'notes' in the archive hand */   /* as 'archive' in Tasks */
+#ntb{position:fixed;left:50%;transform:translateX(-50%) rotate(-3deg);bottom:34px;z-index:4;display:inline-flex;align-items:center;background:#fff;border:0;border-radius:3px;color:var(--acc);padding:5px 13px 3px;font:500 17px Caveat,cursive;direction:ltr;min-height:0;box-shadow:0 2px 6px rgba(50,90,120,.14)}#ntb svg{display:none}#ntb::before{content:'';position:absolute;top:-6px;left:50%;width:30px;height:11px;background:rgba(181,211,227,.85);transform:translateX(-50%) rotate(4deg)}   /* a little taped note (option 4) with 'notes' in the archive hand */   /* as 'archive' in Tasks */
 #nw{position:fixed;left:12px;right:12px;bottom:86px;touch-action:pan-y;max-height:62dvh;z-index:20;background:var(--bg);border-radius:18px;box-shadow:0 0 0 100vmax rgba(30,55,72,.28),0 12px 36px rgba(40,70,100,.28);display:flex;flex-direction:column;padding:18px 14px 12px}
 #nw[hidden]{display:none}#nw.full{top:calc(env(safe-area-inset-top) + 28px);bottom:10px;max-height:none}#nw .tape{position:absolute;top:-10px;left:50%;width:84px;height:22px;background:rgba(181,211,227,.75);transform:translateX(-50%) rotate(-2deg)}
 .nwh{display:flex;flex-direction:column;align-items:stretch;margin-bottom:2px}.nwh h2{font:700 28px 'Amatic SC',cursive;color:var(--acc);margin:0;text-align:center}.nwh #nadd{align-self:flex-start;margin-top:2px}
@@ -95,6 +95,10 @@ h1{font:400 30px/1.5 "Gloria Hallelujah",cursive;direction:ltr}
 .card.trm{background:none;box-shadow:none;padding:0}   /* each term a light blue note with a strip of tape, as in her recipe tips (A white, 31.12.2026) */
 .trm .it{position:relative;background:#fff;border:0;border-radius:4px;padding:18px 18px 14px;margin:26px 4px 0;box-shadow:0 2px 7px rgba(50,90,120,.12)}.trm .it:last-child{border-bottom:0}
 .trm .it::before{content:'';position:absolute;top:-10px;right:18%;width:80px;height:20px;transform:rotate(2deg);pointer-events:none;background:rgba(181,211,227,.8)}
+.tadd-r{display:flex;margin:4px 4px -10px}#tadd{background:none;color:var(--muted);border:0;padding:2px;font:500 17px Caveat,cursive;direction:ltr;min-height:0}   /* '+ term', as '+ note' (01.01.2027) */
+.ted .tx{display:flex;flex-direction:column;gap:4px}.ted input,.ted textarea{width:100%;border:0;outline:0;background:none;font:inherit;color:var(--ink);padding:0 4px;margin:0;resize:none;border-radius:0}
+.ted input{align-self:flex-start;field-sizing:content;min-width:5em;max-width:100%;width:auto;font-size:15px;line-height:1.45;background:linear-gradient(transparent 35%,var(--icf) 35%,var(--icf) 90%,transparent 90%)}.ted textarea{font-size:13.5px;color:var(--muted);line-height:1.5;overflow:hidden;min-height:2.4em}
+.ted input::placeholder,.ted textarea::placeholder{color:#a9bccb}
 .trm [data-lp]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .12s}.trm [data-lp].drg{position:relative;z-index:5;background:#fff;border-radius:4px;box-shadow:0 8px 22px rgba(44,44,58,.18);transition:none}
 .ent{background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 14px;margin:7px 0;align-items:flex-start}.ent:last-child{border-bottom:1px solid var(--line)}
 .ent .chip{flex:none;font-size:12.5px;line-height:1.5;padding:1px 10px;border-radius:999px;background:var(--c);color:var(--ink);margin-top:1px}
@@ -177,6 +181,19 @@ const EB=o=>`<div class="act ib2">${btn(o,'edit',PEN,'aria-label="עריכה"')}
 const btn=(o,a,t,x='')=>`<button data-a="${a}" data-id="${esc(o.id)}" ${x}>${t}</button>`;
 const row=(o,t,body)=>`<article class="it" data-lp="${esc(o.id)}"><div class="tx"><h3>${esc(t)}</h3>${body}</div>${editing?EB(o):''}</article>`;
 const note=v=>v?`<p>${esc(v)}</p>`:'';
+/* a term is written and edited inside its own note: tap it to edit, '+ term' for a new one; saved when she taps outside (01.01.2027) */
+let ted=null;
+const tedRow=()=>`<article class="it ted"><div class="tx"><input data-f="term" placeholder="המושג" value="${esc(ted.term)}" autocomplete="off"><textarea data-f="mean" rows="2" placeholder="הסבר במילים שלי">${esc(ted.mean)}</textarea></div></article>`;
+function tedFit(){const t=document.querySelector('.ted textarea');if(t){t.style.height='auto';t.style.height=t.scrollHeight+'px'}}
+function tedOpen(o,f){if(ted)tedDone();ted=o?{id:o.id,term:o.term||'',mean:o.mean||''}:{id:null,term:'',mean:''};draw();tedFit();
+ const el=f&&document.querySelector(`.ted [data-f="${f}"]`);if(el){el.focus();const n=el.value.length;el.setSelectionRange?.(n,n)}}
+function tedDone(){if(!ted)return;const t=ted;ted=null;document.activeElement?.blur?.();const term=t.term.trim(),mean=t.mean.trim();
+ if(!db){if(term)say('אין חיבור לשמירה כרגע.');draw();return}
+ if(!t.id){if(term){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6),ord=Math.min(0,...data.terms.map(x=>x.ord??0))-1;
+   UA([{k:'put',c:'terms',v:{id,term,mean,level:'חדש',at:new Date().toISOString(),day:today(),ord}}],[{k:'del',c:'terms',id}])}else if(mean)say('מושג בלי שם לא נשמר.')}
+ else{const o=data.terms.find(x=>x.id===t.id);if(o){if(!term)say('מושג בלי שם לא נשמר.');else{const ch={};if(term!==o.term)ch.term=term;if(mean!==(o.mean||''))ch.mean=mean;
+   if(Object.keys(ch).length)UA([{k:'patch',c:'terms',id:o.id,v:ch}],[{k:'patch',c:'terms',id:o.id,v:oldOf(o,ch)}])}}}
+ sync()}
 
 const SL={todo:'לעשות',prog:'בביצוע',done:'בוצע'},NEXT={todo:'done',done:'prog',prog:'todo'};   // the same order as a tap in Tasks
 const CK={todo:`<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="#fff" ${S}/></svg>`,
@@ -202,8 +219,9 @@ const view={
  },
  terms(q){
   const lv=K.terms.f[3][3];
-  const r=data.terms.filter(o=>has(o,q)).sort((x,y)=>practice?lv.indexOf(x.level)-lv.indexOf(y.level):(x.ord??1e9)-(y.ord??1e9)||x.term.localeCompare(y.term,'he')).map(o=>row(o,o.term,practice?btn(o,'show','הצגת ההסבר')+`<div id="m-${esc(o.id)}" hidden>${note(o.mean)}${note(o.ex)}<div class="act">${lv.map((l,i)=>btn(o,'lv'+i,l)).join('')}</div></div>`:note(o.mean)+(o.ex?note('דוגמה: '+o.ex):''))).join('');
-  return r&&`<section class="card trm">${r}</section>`;
+  const r=data.terms.filter(o=>has(o,q)).sort((x,y)=>practice?lv.indexOf(x.level)-lv.indexOf(y.level):(x.ord??1e9)-(y.ord??1e9)||x.term.localeCompare(y.term,'he')).map(o=>ted&&ted.id===o.id?tedRow():row(o,o.term,practice?btn(o,'show','הצגת ההסבר')+`<div id="m-${esc(o.id)}" hidden>${note(o.mean)}${note(o.ex)}<div class="act">${lv.map((l,i)=>btn(o,'lv'+i,l)).join('')}</div></div>`:note(o.mean)+(o.ex?note('דוגמה: '+o.ex):''))).join('');
+  const nw=ted&&!ted.id?tedRow():'';
+  return (practice?'':`<div class="tadd-r"><button type="button" id="tadd" aria-label="מושג חדש">+ term</button></div>`)+(nw||r?`<section class="card trm">${nw}${r}</section>`:`<section class="card"><p class="empty">${q?'לא נמצאו תוצאות.':K.terms.empty}</p></section>`);
  }
 };
 
@@ -297,7 +315,7 @@ function swipeOn(doc,inTasks){let x0=null,y0=0,t0=0;
   tab=ORD[i];$('q').value='';$('qb').hidden=true;draw();scrollTo(0,0)},{passive:true})}
 swipeOn(document,false);
 $('tf').addEventListener('load',()=>{try{swipeOn($('tf').contentDocument,true)}catch(e){}});
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;$('q').value='';$('qb').hidden=true;draw()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;if(ted)tedDone();tab=b.dataset.t;$('q').value='';$('qb').hidden=true;draw()});
 const nwhen=a=>{const d=new Date(a);return isNaN(d)?'':d.toLocaleDateString('he-IL',{day:'numeric',month:'numeric'})+' · '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})};
 function drawN(){const L=data.notes||[];$('nl').innerHTML=L.length?L.map(o=>`<div class="nt" data-id="${esc(o.id)}"><textarea rows="2" placeholder="כתבי כאן…">${esc(o.text||'')}</textarea><div class="nf"><span>${nwhen(o.at)}</span><button type="button" class="ndel" aria-label="מחיקת הפתק">${BIN}</button></div></div>`).join(''):'<p class="nempty">אין פתקים. ״+ פתק״ וכותבים.</p>';$('nl').querySelectorAll('textarea').forEach(fit)}
 const fit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
@@ -351,7 +369,12 @@ $('ub').addEventListener('click',undo);$('rb').addEventListener('click',redo);
  $('list').addEventListener('scroll',stop,true);addEventListener('scroll',()=>{if(!arm)stop()});
  $('list').addEventListener('click',e=>{if(Date.now()-lpDone<600){e.stopPropagation();e.preventDefault()}},true);
  $('list').addEventListener('contextmenu',e=>{if(e.target.closest('[data-lp]'))e.preventDefault()})}
+$('list').addEventListener('input',e=>{const el=e.target.closest('.ted [data-f]');if(!el||!ted)return;ted[el.dataset.f]=el.value;if(el.tagName==='TEXTAREA')tedFit()});
+document.addEventListener('pointerdown',e=>{if(ted&&!e.target.closest('.ted,#tadd'))tedDone()},true);   // a tap outside the note saves it
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ted)tedDone()});
 $('list').addEventListener('click',async e=>{
+ if(e.target.closest('#tadd')){tedOpen(null);return}   // no keyboard until she taps the note, as in notes
+ if(tab==='terms'&&!practice&&!e.target.closest('button,a,.ted')){const a=e.target.closest('[data-lp]');if(a){const o=data.terms.find(x=>x.id===a.dataset.lp);if(o){tedOpen(o,e.target.closest('h3')?'term':'mean');return}}}
  if(e.target.closest('#sumb')){try{await navigator.clipboard.writeText(summary());toast('סיכום השבוע הועתק')}catch(x){say('ההעתקה נחסמה בדפדפן.')}return}
  const b=e.target.closest('[data-a]');if(!b)return;
  const k=tab,o=data[k].find(x=>x.id===b.dataset.id),a=b.dataset.a;if(!o)return;
@@ -475,7 +498,7 @@ function fill(){
  data.notes=(j.notes||[]).slice().sort((x,y)=>(y.at||'').localeCompare(x.at||''));
  data.terms=(j.terms||[]).map(o=>({at:'',level:'חדש',term:'',...o}));
 }
-function sync(){autoLog();fill();draw();if(!$('nw').hidden&&!document.activeElement.closest?.('#nl'))drawN()}
+function sync(){autoLog();fill();if(!(ted&&document.activeElement?.closest?.('.ted')))draw();if(!$('nw').hidden&&!document.activeElement.closest?.('#nl'))drawN()}
 
 let loading=false;
 async function load(){
